@@ -1,0 +1,5315 @@
+[
+  {
+    "camera": "MiddleGoldPad",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 4.00097,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 10.5109,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 8.94091,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 13.86333,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 12.45149,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 12.6794,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 11.40395,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 11.04301,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 9.75114,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 32.8207,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 31.72195,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 32.14288,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 31.00068,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 0.18,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 1.55,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 1.95,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 14.95084,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 14.19952,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 14.57235,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 13.60013,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 12.8414,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "MiddleGoldPad",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 13.20753,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 4.00096,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 2.47164,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 6.13954,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 13.71165,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 7.53602,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 18.2132,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 14.35049,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 13.24118,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 23.14875,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 21.86161,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 10.24621,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 9.24619,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 20.64479,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 19.33606,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 19.14039,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 18.88854,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 18.92549,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 8.98602,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 8.2653,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 8.57534,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 19.16785,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 18.4843,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "CornerGoldPad",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 18.82103,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 4.00096,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 1.86279,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 3.38295,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 3.66279,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 2.66279,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 5.28295,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 4.28295,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 9.20849,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 8.19611,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 10.04297,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 9.00619,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 0.18,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 0.4,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 3.31279,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 3.15777,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 2.92383,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 4.67304,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 4.39477,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "PCB",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 4.16461,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 10.93783,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 6.21254,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 18.5206,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 19.56279,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 18.87247,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 22.0637,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 14.6482,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 13.6664,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 18.77385,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 17.94181,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 40.57725,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 39.96356,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 42.35789,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 41.85395,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 7.51769,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 7.49057,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 7.44527,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 19.82253,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 19.08231,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 19.47804,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 22.95126,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 22.4962,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LeftWireSocket",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 22.62198,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 11.61304,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 7.40066,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 18.99604,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 23.10248,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 19.55196,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 26.58531,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 15.59132,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 14.49009,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 24.45583,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 23.16497,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 41.40967,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 40.49891,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 45.51138,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 44.86523,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 10.55938,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 10.64637,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 10.78842,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 20.68644,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 19.78672,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 20.32026,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 27.55844,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 26.82698,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin1",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 27.22524,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 11.61304,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 7.40066,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 19.03106,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 22.53163,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 19.85886,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 25.88871,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 16.01746,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 14.97614,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 23.63945,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 22.35717,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 41.57441,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 40.67535,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 45.07877,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 44.40712,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 9.95,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 10.05444,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 10.27476,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 20.98406,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 20.12746,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 20.61974,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 26.87411,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 26.15038,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin2",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 26.53836,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 11.61304,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 7.40066,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 19.12168,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 21.99433,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 20.20854,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 25.21301,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 16.49406,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 15.49161,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 22.83971,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 21.56842,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 41.76284,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 40.87704,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 44.66496,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 43.96842,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 9.40173,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 9.52375,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 9.78256,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 21.32351,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 20.51442,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 20.96125,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 26.21091,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 25.49752,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin3",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 25.87257,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 11.61304,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 7.40066,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 19.26713,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 21.49307,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 20.59907,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 24.55978,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 17.01711,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 16.00712,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 22.05834,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 20.80086,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 41.97465,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 41.10361,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 44.27043,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 43.54971,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 8.92378,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 9.06284,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 9.29288,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 21.70298,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 20.94502,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 21.34295,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 25.57039,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 24.87028,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin4",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 25.22941,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 11.61304,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 7.19705,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 19.46616,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 21.03045,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 21.02841,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 23.93067,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 17.58269,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 16.52608,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 21.29727,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 20.05695,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 42.20951,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 41.35464,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 43.8957,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 43.15157,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 8.52577,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 8.68044,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 8.82778,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 22.12061,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 21.41663,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 21.76295,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 24.95415,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 24.27064,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin5",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 24.61052,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 11.61304,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 6.87676,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 19.71717,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 20.60907,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 21.49447,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 23.32746,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 18.18704,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 17.08255,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 20.55865,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 19.3394,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 42.46705,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 41.62971,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 43.54124,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 42.77459,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 8.21708,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 8.38484,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 8.45883,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 22.57446,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 21.92421,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 22.21927,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 24.36389,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 23.7007,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "ConnectorPin6",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 24.01759,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 2.1938,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 0.0,
+    "overlap_mm3": 1.518
+  },
+  {
+    "camera": "LensBase",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 1.74642,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 1.6,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 4.30301,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 4.20456,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 8.89949,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 7.69204,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 8.89949,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 7.69204,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 8.89949,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 7.69204,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 8.89949,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 7.69204,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 10.55,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 10.47294,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 10.385,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 5.75301,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 4.65004,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 5.82,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 5.65456,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 4.55005,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBase",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 5.74297,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 2.0404,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 1.95156,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 4.96129,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 4.58027,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 7.14127,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 7.06007,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 12.04188,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 10.85129,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 12.04188,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 10.85129,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 12.04188,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 10.85129,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 12.04188,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 10.85129,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 11.02054,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 11.53621,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 11.53605,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 8.1759,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 6.86653,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 9.21643,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 8.08962,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 6.78031,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensShoulder",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 9.15111,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 2.24989,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 2.25156,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 5.95528,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 5.60426,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 7.80534,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 7.72776,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 11.42001,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 11.26648,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 11.42001,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 11.26648,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 11.42001,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 11.26648,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 11.42001,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 11.26648,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 11.32054,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 12.19288,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 12.22165,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 8.4759,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 7.16653,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 10.1109,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 8.38962,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 7.08031,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensBarrel",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 10.04881,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 2.24989,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 4.07793,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 9.56375,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 9.34921,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 10.20408,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 10.14487,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 11.39366,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 12.54327,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 11.39366,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 12.54327,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 11.39366,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 12.54327,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 11.39366,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 12.54327,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 11.84925,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 14.30617,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 14.44191,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 9.20874,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 8.04249,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 13.19963,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 9.12939,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 7.96576,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensRim",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 13.15213,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 3.24989,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 4.70454,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 9.94663,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 9.66801,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 10.91674,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 10.85346,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 12.39685,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 13.4379,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 12.39685,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 13.4379,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 12.39685,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 13.4379,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 12.39685,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 13.4379,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 12.80803,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 15.09661,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 15.21502,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 10.1367,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 8.9451,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 13.77759,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 10.05609,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 8.86645,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LensGlass",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 13.72581,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 2.70096,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.58755
+  },
+  {
+    "camera": "LowerIC",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 9.10906,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 1.61096,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 12.46744,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 4.4876,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 14.26744,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 13.26744,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 6.3876,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 5.3876,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 24.73502,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 23.63706,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 20.99484,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 19.83477,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 3.37638,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 3.471,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 3.58868,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 13.63065,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 12.94538,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 13.23641,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 5.9376,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 5.01023,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerIC",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 5.96613,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 3.82096,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.01757
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 8.89165,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 1.6,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 12.24652,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 4.26669,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 14.04651,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 13.04651,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 6.16667,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 5.16667,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 24.84349,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 23.7594,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 21.20022,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 20.02834,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 4.02696,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 3.70325,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 3.78156,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 13.42065,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 12.84844,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 13.02395,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 5.71669,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 5.11154,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "LowerICPins",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 5.7915,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 2.90096,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 0.30659,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 1.601,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 10.03688,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 3.55659,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 14.20853,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 5.42097,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 4.35659,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 16.13255,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 15.10853,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 20.31857,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 19.12662,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 25.58528,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 24.42708,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 5.95944,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 5.89618,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 6.13016,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 5.00659,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 4.14189,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 5.25384,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 15.29643,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 14.69609,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperIC",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 14.91937,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 3.82096,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 0.08566,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 1.6,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 9.81884,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 3.33858,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 13.98862,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 5.2522,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 4.13592,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 15.93029,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 14.88767,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 20.53594,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 19.33345,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 25.67098,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 24.52449,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 6.29686,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 6.01376,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 6.26707,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 4.78858,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 4.26757,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 5.09724,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 15.0851,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 14.57138,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "UpperICPins",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 14.70607,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 10.21563,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 5.02883,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 19.60013,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 17.62501,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 22.28121,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 19.58002,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 19.71632,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 18.45729,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 16.36413,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 15.24665,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 42.26711,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 41.4011,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 40.80037,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 39.82961,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 6.45807,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 6.31496,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 6.30768,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 23.16514,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 22.65239,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 22.83675,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 20.51456,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 20.06379,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive1",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 20.17382,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 10.07301,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 4.88359,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 19.47101,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 17.48131,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 22.16525,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 19.44976,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 19.6194,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 18.3577,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 16.24838,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 15.12594,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 42.12998,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 41.26465,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 40.65854,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 39.68776,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 6.31358,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 6.17407,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 6.17097,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 23.05111,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 22.53265,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 22.72224,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 20.38707,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 19.93585,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder1",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 20.04567,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 8.28936,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 3.00502,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 17.81813,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 15.61928,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 20.69019,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 17.77764,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 18.41711,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 17.12576,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 14.79149,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 13.60443,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 40.37949,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 39.4979,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 38.84512,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 37.84747,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 4.49216,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 4.3778,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 4.45547,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 21.60241,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 21.01734,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 21.2671,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 18.75399,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 18.28302,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive2",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 18.40318,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 8.15029,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 2.86155,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 17.69318,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 15.47658,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 20.57941,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 17.65081,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 18.32939,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 17.03622,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 14.6835,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 13.49154,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 40.24343,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 39.36257,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 38.70394,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 37.70622,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 4.35166,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 4.24357,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 4.33043,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 21.49375,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 20.90276,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 21.15792,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 18.6304,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 18.15507,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder2",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 18.27882,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 6.5111,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 1.2025,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 16.33357,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 13.64623,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 19.43897,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 15.96971,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 17.54868,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 16.23991,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 13.22903,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 11.98543,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 38.68944,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 37.80113,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 36.91021,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 35.87948,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 2.79378,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 2.74392,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 3.05395,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 20.37652,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 19.71803,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 20.03505,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 16.99681,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 16.45681,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive3",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 16.63395,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 6.37918,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 1.06825,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 16.21523,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 13.50436,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 19.33526,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 15.84636,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 17.47269,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 16.16358,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 13.12983,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 11.88181,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 38.55494,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 37.66748,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 36.76955,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 35.73864,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 2.66915,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 2.63271,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 2.95874,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 20.27505,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 19.61079,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 19.93305,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 16.8773,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 16.32887,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder3",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 16.51354,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 10.21563,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 5.53542,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 20.53433,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 17.36802,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 23.45435,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 18.84466,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 21.13273,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 19.8494,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 15.37465,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 14.34627,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 42.94769,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 42.12769,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 40.40844,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 39.4083,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 6.90356,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 6.75641,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 6.89312,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 24.31977,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 23.77329,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 23.99594,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 19.79535,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 19.25556,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive4",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 19.45071,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 10.07301,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 5.39932,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 20.41113,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 17.22217,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 23.34367,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 18.70987,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 21.04203,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 19.75684,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 15.25186,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 14.21872,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 42.81264,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 41.9936,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 40.26529,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 39.26493,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 6.76636,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 6.62241,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 6.76824,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 24.21075,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 23.65922,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 23.88651,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 19.66365,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 19.12345,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder4",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 19.31827,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 7.61864,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 3.16885,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 18.38971,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 14.54709,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 21.57737,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 16.08645,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 19.70974,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 18.40145,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 12.79873,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 11.68984,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 40.52208,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 39.69367,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 37.6177,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 36.56636,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 4.54173,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 4.42629,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 4.7205,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 22.47332,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 21.84096,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 22.14199,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 17.10995,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 16.54811,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive5",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 16.74794,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 7.4816,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 3.04859,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 18.2746,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 14.4013,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 21.47523,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 15.95386,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 19.63277,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 18.32407,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 12.68294,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 11.56764,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 40.38904,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 39.56175,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 37.47488,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 36.42312,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 4.41905,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 4.30936,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 4.60528,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 22.37299,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 21.73571,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 22.04121,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 16.98145,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 16.41931,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder5",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 16.61847,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 9.59032,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 5.89103,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 21.10649,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 16.61385,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 24.28195,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 17.47519,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 22.29122,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 20.98795,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 13.74943,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 12.74127,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 43.13463,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 42.36315,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 39.37718,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 38.33668,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 7.17124,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 7.02193,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 7.25349,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 25.13533,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 24.54797,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 24.81448,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 18.45934,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 17.81541,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive6",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 18.10668,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 9.44859,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 5.77229,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 20.99129,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 16.46726,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 24.17837,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 17.33601,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 22.20926,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 20.90509,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 13.61966,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 12.61371,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 43.00231,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 42.23212,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 39.23282,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 38.19184,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 7.04889,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 6.90248,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 7.13097,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 25.03322,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 24.44151,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 24.712,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 18.32384,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 17.67805,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder6",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 17.97029,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 6.63874,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 3.80757,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 18.88312,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 13.39224,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 22.33478,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 14.33391,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 20.91176,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 19.60721,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 10.82018,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 9.78779,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 40.42293,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 39.65186,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 36.19945,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 35.09789,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 4.99592,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 4.87177,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 4.91301,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 23.21782,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 22.55207,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 22.88965,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 15.41703,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 14.73233,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Passive7",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 15.04108,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "WristBase",
+    "group": "wrist",
+    "gap_mm": 6.50607,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "TrayInstalled",
+    "group": "tray",
+    "gap_mm": 3.72498,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "UpperFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 18.7797,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "LowerFingerInstalled",
+    "group": "clamp",
+    "gap_mm": 13.24602,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "UpperPivotShim",
+    "group": "clamp",
+    "gap_mm": 22.24236,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "LowerPivotShim",
+    "group": "clamp",
+    "gap_mm": 14.19713,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "FrameScrew1",
+    "group": "fixing",
+    "gap_mm": 20.84647,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "FrameNut1",
+    "group": "fixing",
+    "gap_mm": 19.54293,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "FrameScrew2",
+    "group": "fixing",
+    "gap_mm": 10.69872,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "FrameNut2",
+    "group": "fixing",
+    "gap_mm": 9.66024,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "FrameScrew3",
+    "group": "fixing",
+    "gap_mm": 40.29342,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "FrameNut3",
+    "group": "fixing",
+    "gap_mm": 39.52392,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "FrameScrew4",
+    "group": "fixing",
+    "gap_mm": 36.0556,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "FrameNut4",
+    "group": "fixing",
+    "gap_mm": 34.95328,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "MiddleScrew",
+    "group": "fixing",
+    "gap_mm": 4.90456,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "MiddleInsulator",
+    "group": "fixing",
+    "gap_mm": 4.78478,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "MiddleNut",
+    "group": "fixing",
+    "gap_mm": 4.82092,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "UpperFingerScrew",
+    "group": "fixing",
+    "gap_mm": 23.12693,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "UpperFingerNut",
+    "group": "fixing",
+    "gap_mm": 22.4574,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "UpperWasher",
+    "group": "fixing",
+    "gap_mm": 22.79839,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "LowerFingerScrew",
+    "group": "fixing",
+    "gap_mm": 15.28547,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "LowerFingerNut",
+    "group": "fixing",
+    "gap_mm": 14.59865,
+    "overlap_mm3": 0
+  },
+  {
+    "camera": "Solder7",
+    "other": "LowerWasher",
+    "group": "fixing",
+    "gap_mm": 14.90832,
+    "overlap_mm3": 0
+  }
+]

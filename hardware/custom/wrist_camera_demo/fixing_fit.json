@@ -1,0 +1,614 @@
+[
+  {
+    "fixing": "FrameScrew1",
+    "other": "WristBase",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.06689
+  },
+  {
+    "fixing": "FrameScrew1",
+    "other": "TrayInstalled",
+    "gap_mm": 0.18,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew1",
+    "other": "UpperFingerInstalled",
+    "gap_mm": 2.525,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew1",
+    "other": "LowerFingerInstalled",
+    "gap_mm": 19.11133,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew1",
+    "other": "UpperPivotShim",
+    "gap_mm": 2.38551,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew1",
+    "other": "LowerPivotShim",
+    "gap_mm": 23.73148,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut1",
+    "other": "WristBase",
+    "gap_mm": 2.40096,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut1",
+    "other": "TrayInstalled",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut1",
+    "other": "UpperFingerInstalled",
+    "gap_mm": 2.0094,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut1",
+    "other": "LowerFingerInstalled",
+    "gap_mm": 18.02826,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut1",
+    "other": "UpperPivotShim",
+    "gap_mm": 1.08298,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut1",
+    "other": "LowerPivotShim",
+    "gap_mm": 22.54028,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew2",
+    "other": "WristBase",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.06689
+  },
+  {
+    "fixing": "FrameScrew2",
+    "other": "TrayInstalled",
+    "gap_mm": 0.18,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew2",
+    "other": "UpperFingerInstalled",
+    "gap_mm": 19.99799,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew2",
+    "other": "LowerFingerInstalled",
+    "gap_mm": 2.525,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew2",
+    "other": "UpperPivotShim",
+    "gap_mm": 23.82917,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew2",
+    "other": "LowerPivotShim",
+    "gap_mm": 2.39236,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut2",
+    "other": "WristBase",
+    "gap_mm": 1.88855,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut2",
+    "other": "TrayInstalled",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut2",
+    "other": "UpperFingerInstalled",
+    "gap_mm": 18.91741,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut2",
+    "other": "LowerFingerInstalled",
+    "gap_mm": 2.0094,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut2",
+    "other": "UpperPivotShim",
+    "gap_mm": 22.63853,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut2",
+    "other": "LowerPivotShim",
+    "gap_mm": 1.09428,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew3",
+    "other": "WristBase",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.06689
+  },
+  {
+    "fixing": "FrameScrew3",
+    "other": "TrayInstalled",
+    "gap_mm": 0.18,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew3",
+    "other": "UpperFingerInstalled",
+    "gap_mm": 17.875,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew3",
+    "other": "LowerFingerInstalled",
+    "gap_mm": 26.35518,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew3",
+    "other": "UpperPivotShim",
+    "gap_mm": 17.72789,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew3",
+    "other": "LowerPivotShim",
+    "gap_mm": 30.51002,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut3",
+    "other": "WristBase",
+    "gap_mm": 2.40096,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut3",
+    "other": "TrayInstalled",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut3",
+    "other": "UpperFingerInstalled",
+    "gap_mm": 16.64269,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut3",
+    "other": "LowerFingerInstalled",
+    "gap_mm": 25.16762,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut3",
+    "other": "UpperPivotShim",
+    "gap_mm": 16.41885,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut3",
+    "other": "LowerPivotShim",
+    "gap_mm": 29.2283,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew4",
+    "other": "WristBase",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.06689
+  },
+  {
+    "fixing": "FrameScrew4",
+    "other": "TrayInstalled",
+    "gap_mm": 0.18,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew4",
+    "other": "UpperFingerInstalled",
+    "gap_mm": 27.01349,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew4",
+    "other": "LowerFingerInstalled",
+    "gap_mm": 17.875,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew4",
+    "other": "UpperPivotShim",
+    "gap_mm": 30.58826,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameScrew4",
+    "other": "LowerPivotShim",
+    "gap_mm": 17.72978,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut4",
+    "other": "WristBase",
+    "gap_mm": 1.88855,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut4",
+    "other": "TrayInstalled",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut4",
+    "other": "UpperFingerInstalled",
+    "gap_mm": 25.81199,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut4",
+    "other": "LowerFingerInstalled",
+    "gap_mm": 16.64269,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut4",
+    "other": "UpperPivotShim",
+    "gap_mm": 29.30586,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "FrameNut4",
+    "other": "LowerPivotShim",
+    "gap_mm": 16.42097,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleScrew",
+    "other": "WristBase",
+    "gap_mm": 0.10097,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleScrew",
+    "other": "TrayInstalled",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleScrew",
+    "other": "UpperFingerInstalled",
+    "gap_mm": 10.81838,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleScrew",
+    "other": "LowerFingerInstalled",
+    "gap_mm": 9.33968,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleScrew",
+    "other": "UpperPivotShim",
+    "gap_mm": 13.79412,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleScrew",
+    "other": "LowerPivotShim",
+    "gap_mm": 12.4006,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleInsulator",
+    "other": "WristBase",
+    "gap_mm": 5.60097,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleInsulator",
+    "other": "TrayInstalled",
+    "gap_mm": 1.6,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleInsulator",
+    "other": "UpperFingerInstalled",
+    "gap_mm": 9.96599,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleInsulator",
+    "other": "LowerFingerInstalled",
+    "gap_mm": 8.37553,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleInsulator",
+    "other": "UpperPivotShim",
+    "gap_mm": 13.43333,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleInsulator",
+    "other": "LowerPivotShim",
+    "gap_mm": 12.02149,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleNut",
+    "other": "WristBase",
+    "gap_mm": 6.00097,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleNut",
+    "other": "TrayInstalled",
+    "gap_mm": 2.0,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleNut",
+    "other": "UpperFingerInstalled",
+    "gap_mm": 9.94753,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleNut",
+    "other": "LowerFingerInstalled",
+    "gap_mm": 8.52402,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleNut",
+    "other": "UpperPivotShim",
+    "gap_mm": 13.31182,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "MiddleNut",
+    "other": "LowerPivotShim",
+    "gap_mm": 11.93684,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperFingerScrew",
+    "other": "WristBase",
+    "gap_mm": 0.20097,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperFingerScrew",
+    "other": "TrayInstalled",
+    "gap_mm": 0.15,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperFingerScrew",
+    "other": "UpperFingerInstalled",
+    "gap_mm": 0.15,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperFingerScrew",
+    "other": "LowerFingerInstalled",
+    "gap_mm": 17.51028,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperFingerScrew",
+    "other": "UpperPivotShim",
+    "gap_mm": 0.18,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperFingerScrew",
+    "other": "LowerPivotShim",
+    "gap_mm": 21.9545,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperFingerNut",
+    "other": "WristBase",
+    "gap_mm": 0.25096,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperFingerNut",
+    "other": "TrayInstalled",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperFingerNut",
+    "other": "UpperFingerInstalled",
+    "gap_mm": 3.75,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperFingerNut",
+    "other": "LowerFingerInstalled",
+    "gap_mm": 17.84839,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperFingerNut",
+    "other": "UpperPivotShim",
+    "gap_mm": 2.15,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperFingerNut",
+    "other": "LowerPivotShim",
+    "gap_mm": 21.85601,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperWasher",
+    "other": "WristBase",
+    "gap_mm": 7.60096,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperWasher",
+    "other": "TrayInstalled",
+    "gap_mm": 3.6,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperWasher",
+    "other": "UpperFingerInstalled",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperWasher",
+    "other": "LowerFingerInstalled",
+    "gap_mm": 17.27,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperWasher",
+    "other": "UpperPivotShim",
+    "gap_mm": 2.0,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "UpperWasher",
+    "other": "LowerPivotShim",
+    "gap_mm": 21.66252,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerFingerScrew",
+    "other": "WristBase",
+    "gap_mm": 0.20096,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerFingerScrew",
+    "other": "TrayInstalled",
+    "gap_mm": 0.15,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerFingerScrew",
+    "other": "UpperFingerInstalled",
+    "gap_mm": 18.30983,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerFingerScrew",
+    "other": "LowerFingerInstalled",
+    "gap_mm": 0.15,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerFingerScrew",
+    "other": "UpperPivotShim",
+    "gap_mm": 21.9545,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerFingerScrew",
+    "other": "LowerPivotShim",
+    "gap_mm": 0.18,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerFingerNut",
+    "other": "WristBase",
+    "gap_mm": 0.25096,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerFingerNut",
+    "other": "TrayInstalled",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerFingerNut",
+    "other": "UpperFingerInstalled",
+    "gap_mm": 18.63129,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerFingerNut",
+    "other": "LowerFingerInstalled",
+    "gap_mm": 3.75,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerFingerNut",
+    "other": "UpperPivotShim",
+    "gap_mm": 21.85601,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerFingerNut",
+    "other": "LowerPivotShim",
+    "gap_mm": 2.15,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerWasher",
+    "other": "WristBase",
+    "gap_mm": 3.92078,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerWasher",
+    "other": "TrayInstalled",
+    "gap_mm": 3.6,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerWasher",
+    "other": "UpperFingerInstalled",
+    "gap_mm": 18.07,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerWasher",
+    "other": "LowerFingerInstalled",
+    "gap_mm": 0.0,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerWasher",
+    "other": "UpperPivotShim",
+    "gap_mm": 21.66252,
+    "overlap_mm3": 0
+  },
+  {
+    "fixing": "LowerWasher",
+    "other": "LowerPivotShim",
+    "gap_mm": 2.0,
+    "overlap_mm3": 0
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "units": "mm",
+  "frame": "original wrist global",
+  "parts": [
+    {
+      "file": "MinimalWrist.stl",
+      "group": "wrist",
+      "color": [
+        102,
+        110,
+        118
+      ]
+    },
+    {
+      "file": "RearM2x5.stl",
+      "group": "fixing",
+      "color": [
+        115,
+        120,
+        125
+      ]
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "removed_mm3": 16.74000000000001,
+  "cut_inner_edge_y_mm": 6.85,
+  "remaining_land_pcb_contact_width_mm": 0.3670542635658922,
+  "remaining_land_pcb_contact_area_mm2": 1.7068023255813989,
+  "remaining_directly_sandwiched_area_mm2": 1.688449612403104,
+  "camera_vs_installed_pairs": 759,
+  "maximum_overlap_mm3": 0,
+  "tray_pairs": [
+    {
+      "camera": "MiddleGoldPad",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 0.0,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "CornerGoldPad",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 2.47164,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "PCB",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 0.0,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "LeftWireSocket",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 6.21254,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin1",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 7.40066,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin2",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 7.40066,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin3",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 7.40066,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin4",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 7.40066,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin5",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 7.19705,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin6",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 6.87676,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "LensBase",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 0.35,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "LensShoulder",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 2.64166,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "LensBarrel",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 2.94166,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "LensRim",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 4.49593,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "LensGlass",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 5.20545,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "LowerIC",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 0.7376,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "LowerICPins",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 0.51667,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "UpperIC",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 0.30659,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "UpperICPins",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 0.08566,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "Passive1",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 5.02883,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "Solder1",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 4.88359,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "Passive2",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 3.00502,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "Solder2",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 2.86155,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "Passive3",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 1.2025,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "Solder3",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 1.06825,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "Passive4",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 5.53542,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "Solder4",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 5.39932,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "Passive5",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 3.16885,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "Solder5",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 3.04859,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "Passive6",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 5.89103,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "Solder6",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 5.77229,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "Passive7",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 3.80757,
+      "overlap_mm3": 0
+    },
+    {
+      "camera": "Solder7",
+      "other": "TrayInstalled",
+      "group": "tray",
+      "gap_mm": 3.72498,
+      "overlap_mm3": 0
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "shell_tray_intersection_mm3": 0.0,
+  "shell_tray_distance_mm": 0.0009632669119555974,
+  "shell_pcb_intersection_mm3": 0.0,
+  "tray_pcb_intersection_mm3": 0.0,
+  "barrel_shell_gap_mm": 1.9998932667797322,
+  "barrel_tray_gap_mm": 2.001562347441902,
+  "tray_volume_mm3": 1414.598092976967,
+  "small_part_count": 18,
+  "photo_to_world": {
+    "origin": [
+      -18.302,
+      -13.319,
+      0.0
+    ],
+    "x": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "y": [
+      0.9063077870366499,
+      -0.42261826174069944,
+      0.0
+    ],
+    "inward": [
+      0.42261826174069944,
+      0.9063077870366499,
+      0.0
+    ],
+    "tray_depth": 4.201,
+    "pcb_front_depth": 8.201
+  }
+}

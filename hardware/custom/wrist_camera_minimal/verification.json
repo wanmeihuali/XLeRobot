@@ -1,0 +1,404 @@
+{
+  "camera_count": 33,
+  "root_overlap_mm3": 112.86744791666683,
+  "solid_volume_mm3": 12151.975253853778,
+  "parts": [
+    {
+      "camera": "MiddleGoldPad",
+      "other": "MinimalWrist",
+      "gap_mm": 0.0,
+      "common_mm3": 0
+    },
+    {
+      "camera": "MiddleGoldPad",
+      "other": "RearM2x5",
+      "gap_mm": 0.181,
+      "common_mm3": 0
+    },
+    {
+      "camera": "CornerGoldPad",
+      "other": "MinimalWrist",
+      "gap_mm": 3.995,
+      "common_mm3": 0
+    },
+    {
+      "camera": "CornerGoldPad",
+      "other": "RearM2x5",
+      "gap_mm": 19.137711,
+      "common_mm3": 0
+    },
+    {
+      "camera": "PCB",
+      "other": "MinimalWrist",
+      "gap_mm": 0.0,
+      "common_mm3": 0
+    },
+    {
+      "camera": "PCB",
+      "other": "RearM2x5",
+      "gap_mm": 0.0,
+      "common_mm3": 0
+    },
+    {
+      "camera": "LeftWireSocket",
+      "other": "MinimalWrist",
+      "gap_mm": 0.426357,
+      "common_mm3": 0
+    },
+    {
+      "camera": "LeftWireSocket",
+      "other": "RearM2x5",
+      "gap_mm": 7.734981,
+      "common_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin1",
+      "other": "MinimalWrist",
+      "gap_mm": 1.37114,
+      "common_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin1",
+      "other": "RearM2x5",
+      "gap_mm": 10.889087,
+      "common_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin2",
+      "other": "MinimalWrist",
+      "gap_mm": 2.290673,
+      "common_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin2",
+      "other": "RearM2x5",
+      "gap_mm": 10.296273,
+      "common_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin3",
+      "other": "MinimalWrist",
+      "gap_mm": 3.201,
+      "common_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin3",
+      "other": "RearM2x5",
+      "gap_mm": 9.764637,
+      "common_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin4",
+      "other": "MinimalWrist",
+      "gap_mm": 3.201,
+      "common_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin4",
+      "other": "RearM2x5",
+      "gap_mm": 9.30277,
+      "common_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin5",
+      "other": "MinimalWrist",
+      "gap_mm": 3.201,
+      "common_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin5",
+      "other": "RearM2x5",
+      "gap_mm": 8.919447,
+      "common_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin6",
+      "other": "MinimalWrist",
+      "gap_mm": 3.201,
+      "common_mm3": 0
+    },
+    {
+      "camera": "ConnectorPin6",
+      "other": "RearM2x5",
+      "gap_mm": 8.623057,
+      "common_mm3": 0
+    },
+    {
+      "camera": "LensBase",
+      "other": "MinimalWrist",
+      "gap_mm": 1.595,
+      "common_mm3": 0
+    },
+    {
+      "camera": "LensBase",
+      "other": "RearM2x5",
+      "gap_mm": 10.720075,
+      "common_mm3": 0
+    },
+    {
+      "camera": "LensShoulder",
+      "other": "MinimalWrist",
+      "gap_mm": 2.521215,
+      "common_mm3": 0
+    },
+    {
+      "camera": "LensShoulder",
+      "other": "RearM2x5",
+      "gap_mm": 11.771018,
+      "common_mm3": 0
+    },
+    {
+      "camera": "LensBarrel",
+      "other": "MinimalWrist",
+      "gap_mm": 2.75,
+      "common_mm3": 0
+    },
+    {
+      "camera": "LensBarrel",
+      "other": "RearM2x5",
+      "gap_mm": 12.271541,
+      "common_mm3": 0
+    },
+    {
+      "camera": "LensRim",
+      "other": "MinimalWrist",
+      "gap_mm": 2.75,
+      "common_mm3": 0
+    },
+    {
+      "camera": "LensRim",
+      "other": "RearM2x5",
+      "gap_mm": 12.907002,
+      "common_mm3": 0
+    },
+    {
+      "camera": "LensGlass",
+      "other": "MinimalWrist",
+      "gap_mm": 3.75,
+      "common_mm3": 0
+    },
+    {
+      "camera": "LensGlass",
+      "other": "RearM2x5",
+      "gap_mm": 13.861233,
+      "common_mm3": 0
+    },
+    {
+      "camera": "LowerIC",
+      "other": "MinimalWrist",
+      "gap_mm": 2.680238,
+      "common_mm3": 0
+    },
+    {
+      "camera": "LowerIC",
+      "other": "RearM2x5",
+      "gap_mm": 3.694656,
+      "common_mm3": 0
+    },
+    {
+      "camera": "LowerICPins",
+      "other": "MinimalWrist",
+      "gap_mm": 2.939769,
+      "common_mm3": 0
+    },
+    {
+      "camera": "LowerICPins",
+      "other": "RearM2x5",
+      "gap_mm": 3.930196,
+      "common_mm3": 0
+    },
+    {
+      "camera": "UpperIC",
+      "other": "MinimalWrist",
+      "gap_mm": 2.895,
+      "common_mm3": 0
+    },
+    {
+      "camera": "UpperIC",
+      "other": "RearM2x5",
+      "gap_mm": 6.137172,
+      "common_mm3": 0
+    },
+    {
+      "camera": "UpperICPins",
+      "other": "MinimalWrist",
+      "gap_mm": 3.815,
+      "common_mm3": 0
+    },
+    {
+      "camera": "UpperICPins",
+      "other": "RearM2x5",
+      "gap_mm": 6.255102,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Passive1",
+      "other": "MinimalWrist",
+      "gap_mm": 3.781,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Passive1",
+      "other": "RearM2x5",
+      "gap_mm": 6.557108,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Solder1",
+      "other": "MinimalWrist",
+      "gap_mm": 3.771,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Solder1",
+      "other": "RearM2x5",
+      "gap_mm": 6.415859,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Passive2",
+      "other": "MinimalWrist",
+      "gap_mm": 3.674938,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Passive2",
+      "other": "RearM2x5",
+      "gap_mm": 4.611408,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Solder2",
+      "other": "MinimalWrist",
+      "gap_mm": 3.530377,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Solder2",
+      "other": "RearM2x5",
+      "gap_mm": 4.476109,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Passive3",
+      "other": "MinimalWrist",
+      "gap_mm": 1.829152,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Passive3",
+      "other": "RearM2x5",
+      "gap_mm": 2.950626,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Solder3",
+      "other": "MinimalWrist",
+      "gap_mm": 1.690735,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Solder3",
+      "other": "RearM2x5",
+      "gap_mm": 2.83532,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Passive4",
+      "other": "MinimalWrist",
+      "gap_mm": 2.406008,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Passive4",
+      "other": "RearM2x5",
+      "gap_mm": 6.99955,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Solder4",
+      "other": "MinimalWrist",
+      "gap_mm": 2.33489,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Solder4",
+      "other": "RearM2x5",
+      "gap_mm": 6.865266,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Passive5",
+      "other": "MinimalWrist",
+      "gap_mm": 2.459302,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Passive5",
+      "other": "RearM2x5",
+      "gap_mm": 4.660266,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Solder5",
+      "other": "MinimalWrist",
+      "gap_mm": 2.459302,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Solder5",
+      "other": "RearM2x5",
+      "gap_mm": 4.542435,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Passive6",
+      "other": "MinimalWrist",
+      "gap_mm": 0.912791,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Passive6",
+      "other": "RearM2x5",
+      "gap_mm": 7.265575,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Solder6",
+      "other": "MinimalWrist",
+      "gap_mm": 0.912791,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Solder6",
+      "other": "RearM2x5",
+      "gap_mm": 7.145903,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Passive7",
+      "other": "MinimalWrist",
+      "gap_mm": 0.618217,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Passive7",
+      "other": "RearM2x5",
+      "gap_mm": 5.108564,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Solder7",
+      "other": "MinimalWrist",
+      "gap_mm": 0.618217,
+      "common_mm3": 0
+    },
+    {
+      "camera": "Solder7",
+      "other": "RearM2x5",
+      "gap_mm": 5.021083,
+      "common_mm3": 0
+    }
+  ],
+  "thread_envelope_overlap_mm3": 3.8239572593645326
+}
