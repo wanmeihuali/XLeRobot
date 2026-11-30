@@ -67,5 +67,32 @@
       "span_deg": 128.4,
       "note": "25=closed, 1486=open"
     }
-  ]
+  ],
+  "head": {
+    "bus": "A (same board as arm 1)",
+    "joints": [
+      {
+        "id": 7,
+        "name": "head_motor_1 (pan)",
+        "homing": -1613,
+        "range": [
+          209,
+          3069
+        ],
+        "span_deg": 251.4,
+        "status": "id written 2026-11-29 (was factory 1); measured with active sweep"
+      },
+      {
+        "id": 8,
+        "name": "head_motor_2 (tilt)",
+        "homing": 1794,
+        "range": [
+          400,
+          2820
+        ],
+        "span_deg": 212.5,
+        "status": "id written 2026-11-29 (was factory 1); measured with active sweep"
+      }
+    ]
+  }
 }
