@@ -49,12 +49,17 @@
     {
       "id": 5,
       "name": "wrist_roll",
-      "homing": -1761,
+      "homing": 651,
       "range": [
-        20,
+        60,
         3800
       ],
-      "span_deg": 332.1
+      "hard_limits": [
+        29,
+        3839
+      ],
+      "span_deg": 334.7,
+      "status": "re-measured 2026-11-30 after the gripper was re-seated on the horn; range crosses register zero"
     },
     {
       "id": 6,

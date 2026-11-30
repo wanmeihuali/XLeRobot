@@ -51,13 +51,17 @@
     {
       "id": 5,
       "name": "wrist_roll",
-      "homing": 669,
+      "homing": -661,
       "range": [
-        150,
-        4000
+        60,
+        3900
       ],
-      "span_deg": 338.5,
-      "status": "calibrated 2026-11-29; near full turn; window chosen with margin because mechanical travel exceeds register span"
+      "hard_limits": [
+        23,
+        3936
+      ],
+      "span_deg": 344,
+      "status": "re-measured 2026-11-29 after the gripper was re-seated; lower end soft, upper end hard"
     },
     {
       "id": 6,
