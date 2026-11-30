@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XLeRobot 整机装配示意</title>
+<style>
+  :root{
+    --ink:#111827; --sub:#4b5563; --line:#374151;
+    --plate:#e5e7eb; --plate2:#f3f4f6; --motor:#f59e0b; --motor2:#fbbf24;
+    --wheel:#6366f1; --cable:#10b981; --warn:#ef4444; --accent:#2563eb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink);background:#f9fafb}
+  header{background:#111827;color:#fff;padding:28px 24px 22px}
+  header h1{margin:0 0 6px;font-size:26px;letter-spacing:.5px}
+  header p{margin:0;color:#9ca3af;font-size:14px}
+  nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #e5e7eb;padding:10px 24px;display:flex;gap:8px;flex-wrap:wrap}
+  nav a{font-size:14px;color:var(--sub);text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid #e5e7eb;white-space:nowrap}
+  nav a:hover{background:#f3f4f6;color:var(--ink)}
+  main{max-width:1080px;margin:0 auto;padding:28px 24px 80px}
+  section{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:24px 26px 26px;margin-bottom:26px}
+  section h2{margin:0 0 4px;font-size:21px;display:flex;align-items:center;gap:10px}
+  .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:var(--ink);color:#fff;font-size:15px;font-weight:600}
+  .lede{color:var(--sub);font-size:14px;margin:0 0 18px}
+  figure{margin:0 0 18px;background:var(--plate2);border:1px solid #e5e7eb;border-radius:12px;padding:14px}
+  figure svg{display:block;width:100%;height:auto}
+  figcaption{font-size:13px;color:var(--sub);margin-top:8px;text-align:center}
+  ol,ul{margin:0 0 14px;padding-left:22px}
+  li{margin:5px 0}
+  code{background:#f3f4f6;border:1px solid #e5e7eb;border-radius:5px;padding:1px 6px;font-size:14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:760px){.cols{grid-template-columns:1fr}}
+  .box{border-radius:10px;padding:12px 14px;font-size:14px}
+  .warn{background:#fef2f2;border:1px solid #fecaca}
+  .warn b{color:#b91c1c}
+  .tip{background:#eff6ff;border:1px solid #bfdbfe}
+  .tip b{color:#1d4ed8}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 14px}
+  th,td{border:1px solid #e5e7eb;padding:7px 10px;text-align:left}
+  th{background:#f9fafb;font-weight:600}
+  td.n{font-variant-numeric:tabular-nums}
+  .chk{list-style:none;padding-left:0}
+  .chk li{padding-left:26px;position:relative}
+  .chk li:before{content:"";position:absolute;left:0;top:5px;width:15px;height:15px;border:1.5px solid #9ca3af;border-radius:4px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-top:10px}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+  footer{text-align:center;color:#9ca3af;font-size:13px;padding:20px}
+  @media print{nav{display:none}body{background:#fff}section{break-inside:avoid;border-color:#d1d5db}}
+</style>
+</head>
+<body>
+<header>
+  <h1>XLeRobot 整机装配示意</h1>
+  <p>三轮全向底盘 · 双臂 · 可动头部 · 17 个 STS3215 舵机 · 两块驱动板</p>
+</header>
+
+<nav>
+  <a href="#s1">① 轮子底盘</a>
+  <a href="#s2">② 装到小车</a>
+  <a href="#s3">③ 上板 / 手臂 / 头部</a>
+  <a href="#s4">④ 电气接线</a>
+  <a href="#s5">⑤ 验证顺序</a>
+  <a href="#s6">ID 对照</a>
+</nav>
+
+<main>
+
+<section id="s1">
+  <h2><span class="num">1</span>轮子底盘</h2>
+  <p class="lede">三明治结构：下板装电机 → 电机接线 → 上板 → 三个支撑连接件。三个全向轮是<strong>两前一后</strong>的三角布局。</p>
+
+  <figure>
+    <svg viewBox="0 0 640 460" role="img" aria-label="底盘轮子布局俯视图">
+      <defs>
+        <marker id="arw" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 z" fill="#111827"/>
+        </marker>
+      </defs>
+
+      <!-- 车体轮廓 -->
+      <rect x="80" y="70" width="480" height="320" rx="10" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="7 6"/>
+      <text x="92" y="92" font-size="12.5" fill="#94a3b8">IKEA RÅSKOG 车身投影</text>
+
+      <!-- 底盘板 -->
+      <circle cx="320" cy="230" r="150" fill="#e5e7eb" stroke="#374151" stroke-width="2"/>
+      <circle cx="320" cy="230" r="118" fill="#f9fafb" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 5"/>
+      <text x="320" y="286" font-size="13" fill="#64748b" text-anchor="middle">底盘板（三明治上下板）</text>
+
+      <!-- 中心 -->
+      <circle cx="320" cy="230" r="7" fill="#111827"/>
+
+      <!-- 三个轮子：角度 150 / -90 / 30 -->
+      <!-- 左前 150° -->
+      <g transform="translate(190,155) rotate(150)">
+        <rect x="-46" y="-11" width="92" height="22" rx="11" fill="#c7d2fe" stroke="#4f46e5" stroke-width="2"/>
+        <line x1="-30" y1="0" x2="30" y2="0" stroke="#4f46e5" stroke-width="1.2" stroke-dasharray="4 4"/>
+      </g>
+      <circle cx="190" cy="155" r="15" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+      <text x="190" y="160" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+      <text x="170" y="105" font-size="13.5" font-weight="600" text-anchor="middle" fill="#111827">左前 · 150°</text>
+
+      <!-- 后方 -90° -->
+      <g transform="translate(320,380) rotate(-90)">
+        <rect x="-46" y="-11" width="92" height="22" rx="11" fill="#c7d2fe" stroke="#4f46e5" stroke-width="2"/>
+        <line x1="-30" y1="0" x2="30" y2="0" stroke="#4f46e5" stroke-width="1.2" stroke-dasharray="4 4"/>
+      </g>
+      <circle cx="320" cy="380" r="15" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+      <text x="320" y="385" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">8</text>
+      <text x="320" y="434" font-size="13.5" font-weight="600" text-anchor="middle" fill="#111827">后方 · −90°</text>
+
+      <!-- 右前 30° -->
+      <g transform="translate(450,155) rotate(30)">
+        <rect x="-46" y="-11" width="92" height="22" rx="11" fill="#c7d2fe" stroke="#4f46e5" stroke-width="2"/>
+        <line x1="-30" y1="0" x2="30" y2="0" stroke="#4f46e5" stroke-width="1.2" stroke-dasharray="4 4"/>
+      </g>
+      <circle cx="450" cy="155" r="15" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+      <text x="450" y="160" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">9</text>
+      <text x="470" y="105" font-size="13.5" font-weight="600" text-anchor="middle" fill="#111827">右前 · 30°</text>
+
+      <!-- 前进方向 -->
+      <line x1="320" y1="70" x2="320" y2="26" stroke="#111827" stroke-width="2" marker-end="url(#arw)"/>
+      <text x="332" y="40" font-size="12.5" fill="#374151">车头方向</text>
+
+      <text x="470" y="300" font-size="12" fill="#b45309">每个轮子连接件 3× M4 螺丝</text>
+    </svg>
+    <figcaption>俯视：三个全向轮按 150° / −90° / 30° 安装，编号必须与位置对应</figcaption>
+  </figure>
+
+  <div class="cols">
+    <div>
+      <ol>
+        <li>下板装三个电机：<strong>按板上预留孔位</strong>，不要装反</li>
+        <li>每个轮子连接件用 <strong>3× M4 螺丝</strong>固定</li>
+        <li>三个电机按 LeKiwi 方式菊花链连线</li>
+        <li>换上<strong>延长线/连接件套装</strong>（线要穿到上层）</li>
+        <li>盖上上板，电机线<strong>先垂着</strong></li>
+        <li>装 3 个支撑连接件</li>
+      </ol>
+    </div>
+    <div>
+      <div class="box tip"><b>高度检查：</b>把底盘放到车底试一下，<strong>四个车轮要还都能着地</strong>。如果顶起来了，就在切片软件里只调连接件的 Z 轴比例重打（保持 XY 不变）。</div>
+      <div class="box warn" style="margin-top:12px"><b>别选错板：</b>每块板有固定顺序，装反了螺丝孔位对不上。</div>
+    </div>
+  </div>
+</section>
+
+<section id="s2">
+  <h2><span class="num">2</span>装到 IKEA 小车</h2>
+  <p class="lede">把车翻过来装。底盘带连接件固定在车底，薄板在另一侧，然后用尖嘴钳在金属网上开走线孔。</p>
+
+  <figure>
+    <svg viewBox="0 0 640 420" role="img" aria-label="车体剖面示意图">
+      <defs>
+        <marker id="arw2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 z" fill="#10b981"/>
+        </marker>
+      </defs>
+
+      <!-- 车体 -->
+      <path d="M150,60 L470,60 L455,300 L165,300 Z" fill="#f8fafc" stroke="#374151" stroke-width="2"/>
+      <text x="310" y="46" font-size="13" fill="#374151" text-anchor="middle">IKEA RÅSKOG 车身（剖面）</text>
+
+      <!-- 三层网格 -->
+      <g stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4">
+        <line x1="160" y1="140" x2="462" y2="140"/>
+        <line x1="157" y1="220" x2="458" y2="220"/>
+      </g>
+      <text x="470" y="144" font-size="11.5" fill="#94a3b8">中层</text>
+      <text x="470" y="224" font-size="11.5" fill="#94a3b8">下层</text>
+
+      <!-- 走线孔 -->
+      <circle cx="310" cy="220" r="11" fill="#fff" stroke="#10b981" stroke-width="2"/>
+      <text x="332" y="212" font-size="11.5" fill="#047857">剪掉中间「X」留边框</text>
+
+      <!-- 底盘 -->
+      <rect x="215" y="300" width="190" height="14" rx="3" fill="#e5e7eb" stroke="#374151" stroke-width="2"/>
+      <rect x="215" y="326" width="190" height="10" rx="3" fill="#e5e7eb" stroke="#374151" stroke-width="2"/>
+      <text x="415" y="316" font-size="11.5" fill="#64748b">三明治底盘</text>
+
+      <!-- 连接件 -->
+      <g fill="#f59e0b" stroke="#b45309" stroke-width="1.5">
+        <rect x="228" y="304" width="12" height="22" rx="2"/>
+        <rect x="380" y="304" width="12" height="22" rx="2"/>
+      </g>
+
+      <!-- 轮子 -->
+      <g fill="#c7d2fe" stroke="#4f46e5" stroke-width="2">
+        <circle cx="250" cy="362" r="18"/>
+        <circle cx="310" cy="366" r="18"/>
+        <circle cx="370" cy="362" r="18"/>
+      </g>
+      <line x1="150" y1="392" x2="470" y2="392" stroke="#374151" stroke-width="2"/>
+      <text x="480" y="396" font-size="11.5" fill="#64748b">地面</text>
+
+      <!-- 5264 走线 -->
+      <path d="M310,336 C310,300 310,260 310,231" fill="none" stroke="#10b981" stroke-width="2.4" marker-end="url(#arw2)"/>
+      <text x="322" y="278" font-size="12" fill="#047857">5264 延长线向上</text>
+
+      <!-- 车把手 -->
+      <rect x="150" y="52" width="320" height="9" rx="4" fill="#94a3b8"/>
+    </svg>
+    <figcaption>底盘吊装到车底，线缆通过金属网开孔向上引到上层</figcaption>
+  </figure>
+
+  <ol>
+    <li><strong>把车翻过来</strong>再装（省力且不易装偏）</li>
+    <li>底盘带连接件装到车底，<strong>薄板在另一侧</strong></li>
+    <li>12 个 M3 螺丝应该都能轻松拧上</li>
+    <li>尖嘴钳剪掉上板对应孔位的金属网<strong>中间「X」</strong>，保留边框</li>
+    <li>把延长线从下往上穿到中层</li>
+  </ol>
+
+  <div class="box tip"><b>为什么要留边框：</b>整块剪掉会让车体变软，只挖中间十字既开孔又保住结构强度。</div>
+</section>
+
+<section id="s3">
+  <h2><span class="num">3</span>上板 / 手臂 / 头部</h2>
+  <p class="lede">上板是两条手臂和头部的共同基座。建议<strong>翻面装配</strong>，全部装好再卡进车里。</p>
+
+  <figure>
+    <svg viewBox="0 0 640 430" role="img" aria-label="上板俯视布局">
+      <rect x="110" y="100" width="420" height="250" rx="18" fill="#e5e7eb" stroke="#374151" stroke-width="2"/>
+      <text x="128" y="126" font-size="13" fill="#374151">上板（Top Base）</text>
+
+      <line x1="540" y1="100" x2="540" y2="58" stroke="#111827" stroke-width="2"/>
+      <path d="M532,66 L540,50 L548,66 z" fill="#111827"/>
+      <text x="552" y="62" font-size="12" fill="#374151">车头</text>
+
+      <rect x="150" y="160" width="120" height="86" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="210" y="196" font-size="13.5" font-weight="600" text-anchor="middle" fill="#1e40af">臂 1</text>
+      <text x="210" y="216" font-size="11.5" text-anchor="middle" fill="#3b82f6">A 板 · ID 1–6</text>
+      <circle cx="210" cy="232" r="5" fill="#2563eb"/>
+
+      <rect x="370" y="160" width="120" height="86" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="430" y="196" font-size="13.5" font-weight="600" text-anchor="middle" fill="#1e40af">臂 2</text>
+      <text x="430" y="216" font-size="11.5" text-anchor="middle" fill="#3b82f6">B 板 · ID 1–6</text>
+      <circle cx="430" cy="232" r="5" fill="#2563eb"/>
+
+      <circle cx="320" cy="200" r="44" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <text x="320" y="196" font-size="13" font-weight="600" text-anchor="middle" fill="#92400e">头部</text>
+      <text x="320" y="214" font-size="11" text-anchor="middle" fill="#b45309">A 板 · 7 / 8</text>
+      <line x1="320" y1="163" x2="320" y2="237" stroke="#b45309" stroke-width="1.2" stroke-dasharray="4 4" opacity=".45"/>
+      <line x1="283" y1="200" x2="357" y2="200" stroke="#b45309" stroke-width="1.2" stroke-dasharray="4 4" opacity=".45"/>
+
+      <rect x="186" y="250" width="26" height="15" rx="3" fill="#10b981"/>
+      <rect x="408" y="250" width="26" height="15" rx="3" fill="#10b981"/>
+      <text x="199" y="286" font-size="11" text-anchor="middle" fill="#047857">腕部相机</text>
+      <text x="421" y="286" font-size="11" text-anchor="middle" fill="#047857">腕部相机</text>
+
+      <rect x="305" y="132" width="26" height="15" rx="3" fill="#059669"/>
+      <text x="340" y="126" font-size="11" fill="#047857">头部相机</text>
+
+      <text x="320" y="336" font-size="11.5" fill="#4b5563" text-anchor="middle">腕部相机随臂动；头部 pan 绕竖轴、tilt 绕横轴，抓取时保持固定</text>
+    </svg>
+    <figcaption>上板布局：两条手臂分列左右，头部居中靠前，三路相机位置</figcaption>
+  </figure>
+
+  <div class="cols">
+    <div>
+      <h3 style="font-size:15px;margin:0 0 8px">上板</h3>
+      <ul>
+        <li>翻面装配更方便</li>
+        <li>先把两块驱动板固定好</li>
+        <li>所有走线在卡进车前完成</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:15px;margin:0 0 8px">头部</h3>
+      <ul>
+        <li>结构与 SO-101 前两个关节一致</li>
+        <li>pan 在下（绕竖轴）、tilt 在上（绕横轴）</li>
+        <li>装完先手动转一下，别急着上电</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="box warn"><b>顺序很重要：</b>上板卡进 IKEA 车之后就很难再走线了。所有线缆、驱动板固定、相机线，全部在上板阶段完成。</div>
+</section>
+
+<section id="s4">
+  <h2><span class="num">4</span>电气接线</h2>
+  <p class="lede">两块驱动板各自一条总线：A 板 8 台（臂 1 + 头部），B 板 9 台（臂 2 + 三轮）。</p>
+
+  <figure>
+    <svg viewBox="0 0 700 440" role="img" aria-label="电气连接框图">
+      <!-- 笔记本 -->
+      <rect x="245" y="18" width="210" height="58" rx="9" fill="#111827"/>
+      <text x="350" y="42" font-size="14" fill="#fff" text-anchor="middle" font-weight="600">笔记本</text>
+      <text x="350" y="61" font-size="11" fill="#9ca3af" text-anchor="middle">lerobot / 你的脚本</text>
+
+      <!-- A 板 -->
+      <rect x="110" y="140" width="220" height="88" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="220" y="168" font-size="14" font-weight="600" text-anchor="middle" fill="#1e40af">A 板 · bus1</text>
+      <text x="220" y="188" font-size="12" text-anchor="middle" fill="#3b82f6">臂 1（1–6）+ 头部（7、8）</text>
+      <text x="220" y="208" font-size="12" text-anchor="middle" fill="#6b7280">共 8 台舵机</text>
+
+      <!-- B 板 -->
+      <rect x="370" y="140" width="220" height="88" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="480" y="168" font-size="14" font-weight="600" text-anchor="middle" fill="#1e40af">B 板 · bus2</text>
+      <text x="480" y="188" font-size="12" text-anchor="middle" fill="#3b82f6">臂 2（1–6）+ 三轮（7、8、9）</text>
+      <text x="480" y="208" font-size="12" text-anchor="middle" fill="#6b7280">共 9 台舵机</text>
+
+      <!-- USB -->
+      <path d="M300,76 L300,108 L220,108 L220,140" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+      <path d="M400,76 L400,108 L480,108 L480,140" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+      <text x="196" y="124" font-size="11.5" fill="#1d4ed8">USB-C 数据</text>
+      <text x="490" y="124" font-size="11.5" fill="#1d4ed8">USB-C 数据</text>
+
+      <!-- 电源 -->
+      <rect x="250" y="320" width="200" height="72" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <text x="350" y="348" font-size="14" font-weight="600" text-anchor="middle" fill="#92400e">Anker C300</text>
+      <text x="350" y="368" font-size="11.5" text-anchor="middle" fill="#b45309">300 W · 两个快充口</text>
+      <path d="M220,228 L220,290 L300,290 L300,320" fill="none" stroke="#f59e0b" stroke-width="2.2"/>
+      <path d="M480,228 L480,290 L400,290 L400,320" fill="none" stroke="#f59e0b" stroke-width="2.2"/>
+      <text x="208" y="270" font-size="11.5" fill="#b45309" text-anchor="end">USB-C → DC 12V</text>
+      <text x="492" y="270" font-size="11.5" fill="#b45309">USB-C → DC 12V</text>
+
+      <!-- A 板舵机链 -->
+      <g fill="#e5e7eb" stroke="#374151" stroke-width="1.3">
+        <rect x="18" y="164" width="26" height="18" rx="3"/>
+        <rect x="50" y="164" width="26" height="18" rx="3"/>
+        <rect x="82" y="164" width="20" height="18" rx="3"/>
+      </g>
+      <path d="M104,173 L110,173" stroke="#10b981" stroke-width="2.2"/>
+      <text x="18" y="206" font-size="11" fill="#047857">菊花链 · 8 台</text>
+
+      <!-- B 板舵机链 -->
+      <g fill="#e5e7eb" stroke="#374151" stroke-width="1.3">
+        <rect x="596" y="164" width="26" height="18" rx="3"/>
+        <rect x="628" y="164" width="26" height="18" rx="3"/>
+        <rect x="660" y="164" width="20" height="18" rx="3"/>
+      </g>
+      <path d="M590,173 L596,173" stroke="#10b981" stroke-width="2.2"/>
+      <text x="596" y="206" font-size="11" fill="#047857">菊花链 · 9 台</text>
+
+      <text x="350" y="420" font-size="12" fill="#6b7280" text-anchor="middle">两块板独立供电；USB 只走数据</text>
+    </svg>
+    <figcaption>电气拓扑：两条独立总线，各自供电，USB 分别进笔记本</figcaption>
+  </figure>
+
+  <div class="cols">
+    <div class="box warn">
+      <b>5264 延长线极性：</b>官方明确提醒接反会出错。插之前拍照对比原线的线序（红黑黄的位置）。
+    </div>
+    <div class="box tip">
+      <b>端口识别：</b>A 板 8 台、B 板 9 台。如果报 <code>need 9 motors, but 8 detected</code>，就是两个端口填反了，互换即可。
+    </div>
+  </div>
+
+  <table style="margin-top:14px">
+    <tr><th>线</th><th>从</th><th>到</th><th>数量</th></tr>
+    <tr><td>USB-C 数据</td><td>A / B 板</td><td>笔记本</td><td class="n">2</td></tr>
+    <tr><td>USB-C → DC 12V</td><td>电源快充口</td><td>A / B 板 DC 口</td><td class="n">2</td></tr>
+    <tr><td>5264 三针</td><td>底盘三轮</td><td>B 板总线</td><td class="n">1 组（延长）</td></tr>
+    <tr><td>3-pin 菊花链</td><td>各关节</td><td>同板下一台</td><td class="n">15</td></tr>
+  </table>
+</section>
+
+<section id="s5">
+  <h2><span class="num">5</span>验证顺序</h2>
+  <p class="lede">装完不要一次性全接上电。按下面的顺序，每一步都能定位问题。</p>
+
+  <figure>
+    <svg viewBox="0 0 640 360" role="img" aria-label="验证流程">
+      <defs>
+        <marker id="arw3" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 z" fill="#94a3b8"/>
+        </marker>
+      </defs>
+      <g font-size="12.5">
+        <rect x="40" y="30" width="230" height="54" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+        <text x="155" y="52" text-anchor="middle" font-weight="600" fill="#1e40af">只接 A 板</text>
+        <text x="155" y="71" text-anchor="middle" fill="#3b82f6">应扫到 8 台</text>
+
+        <rect x="370" y="30" width="230" height="54" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+        <text x="485" y="52" text-anchor="middle" font-weight="600" fill="#1e40af">只接 B 板</text>
+        <text x="485" y="71" text-anchor="middle" fill="#3b82f6">应扫到 9 台</text>
+
+        <rect x="40" y="120" width="230" height="54" rx="9" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+        <text x="155" y="142" text-anchor="middle" font-weight="600" fill="#15803d">两块同时接</text>
+        <text x="155" y="161" text-anchor="middle" fill="#22c55e">确认端口不混</text>
+
+        <rect x="370" y="120" width="230" height="54" rx="9" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
+        <text x="485" y="142" text-anchor="middle" font-weight="600" fill="#c2410c">掉电复验</text>
+        <text x="485" y="161" text-anchor="middle" fill="#f97316">17 个零偏对上</text>
+
+        <rect x="205" y="212" width="230" height="54" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+        <text x="320" y="234" text-anchor="middle" font-weight="600" fill="#b91c1c">lerobot-calibrate</text>
+        <text x="320" y="253" text-anchor="middle" fill="#ef4444">逐关节 min/max</text>
+
+        <rect x="205" y="288" width="230" height="50" rx="9" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.6"/>
+        <text x="320" y="318" text-anchor="middle" font-weight="600" fill="#374151">遥操作验证</text>
+      </g>
+      <g stroke="#94a3b8" stroke-width="1.8" fill="none">
+        <path d="M270,57 L366,57" marker-end="url(#arw3)"/>
+        <path d="M155,84 L155,116" marker-end="url(#arw3)"/>
+        <path d="M274,147 L366,147" marker-end="url(#arw3)"/>
+        <path d="M485,174 L440,208" marker-end="url(#arw3)"/>
+        <path d="M320,266 L320,284" marker-end="url(#arw3)"/>
+      </g>
+    </svg>
+    <figcaption>先单板验证，再双板；校准放最后</figcaption>
+  </figure>
+
+  <ul class="chk">
+    <li>只接 A 板 → 扫到 <code>1–6, 7, 8</code>（8 台）</li>
+    <li>只接 B 板 → 扫到 <code>1–6, 7, 8, 9</code>（9 台）</li>
+    <li>两块同时接 → 两个端口都枚举，不串台</li>
+    <li>拔插 12V → 17 个 <code>Homing_Offset</code> 全部保持</li>
+    <li>跑 <code>lerobot-calibrate</code>，生成 calibration JSON</li>
+    <li>遥操作：手臂能动、轮子能走、头部能转</li>
+  </ul>
+
+  <div class="box tip"><b>扫链命令：</b><code>python3 tools/xl.py scan --port &lt;端口&gt;</code>　不需要装 LeRobot，只要 pyserial。</div>
+</section>
+
+<section id="s6">
+  <h2><span class="num">6</span>ID 对照表</h2>
+  <p class="lede">装线时最容易搞混的就是“哪台该是哪块板的哪个号”。这张表可以对着贴标签。</p>
+
+  <div class="cols">
+    <div>
+      <h3 style="font-size:15px;margin:0 0 8px">A 板 · bus1（8 台）</h3>
+      <table>
+        <tr><th>ID</th><th>关节</th></tr>
+        <tr><td class="n">1</td><td>臂 1 底座回转</td></tr>
+        <tr><td class="n">2</td><td>臂 1 肩部抬升</td></tr>
+        <tr><td class="n">3</td><td>臂 1 肘部</td></tr>
+        <tr><td class="n">4</td><td>臂 1 腕部俯仰</td></tr>
+        <tr><td class="n">5</td><td>臂 1 腕部回转</td></tr>
+        <tr><td class="n">6</td><td>臂 1 夹爪</td></tr>
+        <tr><td class="n">7</td><td>头部 左右（pan）</td></tr>
+        <tr><td class="n">8</td><td>头部 俯仰（tilt）</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3 style="font-size:15px;margin:0 0 8px">B 板 · bus2（9 台）</h3>
+      <table>
+        <tr><th>ID</th><th>关节</th></tr>
+        <tr><td class="n">1</td><td>臂 2 底座回转</td></tr>
+        <tr><td class="n">2</td><td>臂 2 肩部抬升</td></tr>
+        <tr><td class="n">3</td><td>臂 2 肘部</td></tr>
+        <tr><td class="n">4</td><td>臂 2 腕部俯仰</td></tr>
+        <tr><td class="n">5</td><td>臂 2 腕部回转</td></tr>
+        <tr><td class="n">6</td><td>臂 2 夹爪</td></tr>
+        <tr><td class="n">7</td><td>轮 左前（150°）</td></tr>
+        <tr><td class="n">8</td><td>轮 后方（−90°）</td></tr>
+        <tr><td class="n">9</td><td>轮 右前（30°）</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="box warn"><b>两条臂都是 1–6：</b>这是设计如此，靠两块板各自的总线隔离。所以<strong>绝不能让两块板并到同一条总线</strong>，否则会立刻撞号。</div>
+
+  <div class="legend">
+    <span><i class="sw" style="background:#f59e0b"></i>舵机 / 电机</span>
+    <span><i class="sw" style="background:#c7d2fe"></i>全向轮</span>
+    <span><i class="sw" style="background:#e5e7eb;border:1px solid #374151"></i>打印件 / 板件</span>
+    <span><i class="sw" style="background:#10b981"></i>线缆</span>
+  </div>
+</section>
+
+<footer>XLeRobot 装配示意 · 依据官方装配文档与实测标定数据整理</footer>
+</main>
+</body>
+</html>
