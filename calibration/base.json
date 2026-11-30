@@ -1,0 +1,35 @@
+{
+  "board": "B",
+  "note": "three-wheel omni base on the same bus as arm 2 (ids 7/8/9)",
+  "mode": "velocity (Mode=1); Goal_Speed at 0x2E is SIGN-MAGNITUDE, bit 15 = direction",
+  "wheels": [
+    {
+      "id": 7,
+      "name": "base_left_wheel",
+      "position": "front left (150 deg)",
+      "status": "id written 2026-11-29 (was factory 1), mode 1, verified +-300 counts/s"
+    },
+    {
+      "id": 8,
+      "name": "base_back_wheel",
+      "position": "rear centre (-90 deg)",
+      "status": "not connected yet"
+    },
+    {
+      "id": 9,
+      "name": "base_right_wheel",
+      "position": "front right (30 deg)",
+      "status": "id written, mode 1, 20 revolutions continuous test passed"
+    }
+  ],
+  "geometry": {
+    "wheel_radius_m": 0.05,
+    "base_radius_m": 0.125,
+    "angles_deg": [
+      150,
+      -90,
+      30
+    ]
+  },
+  "measured": "300 units -> ~302 counts/s per direction"
+}

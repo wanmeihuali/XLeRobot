@@ -19,6 +19,7 @@ REG = {
     "mode": 33, "protection": 34, "torque": 40, "goal": 42,
     "torque_limit": 48, "lock": 55, "pos": 56, "load": 60, "volt_temp": 62,
     "p": 21, "d": 22, "i": 23, "punch": 24,
+    "speed": 46,
 }
 BAUD_CODE = {0: 1_000_000, 1: 500_000, 2: 250_000, 3: 128_000, 4: 115_200}
 
@@ -109,6 +110,11 @@ class Bus:
                     self.write(i, "torque", 0)
             except IOError:
                 pass
+
+    def set_speed(self, sid, speed):
+        """Wheel/speed-mode target. Bit 15 is the direction (sign-magnitude)."""
+        raw = (abs(int(speed)) & 0x7FFF) | (0x8000 if speed < 0 else 0)
+        self.write(sid, "speed", raw, 2)
 
     def ramp(self, sid, target, step=4, dwell=0.03, on_tick=None):
         goal = self.read(sid, "goal", 2)
