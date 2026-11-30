@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XLeRobot 整机装配 3D</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#151b23; --panel2:#1b232d; --line:#28313d;
+    --ink:#e8edf3; --sub:#93a1b3; --muted:#6b7a8d;
+    --accent:#f0a63a; --blue:#5c9dff; --green:#4ade80; --violet:#b18cff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
+  body{
+    font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--ink); -webkit-font-smoothing:antialiased;
+  }
+  #canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+  #hud{
+    position:fixed;left:18px;top:18px;width:286px;z-index:20;
+    background:rgba(21,27,35,.92);border:1px solid var(--line);border-radius:14px;
+    padding:16px 16px 12px;backdrop-filter:blur(10px);
+    box-shadow:0 18px 50px rgba(0,0,0,.35);
+  }
+  #hud h1{margin:0;font-size:19px;font-weight:700;letter-spacing:.3px;display:flex;align-items:baseline;gap:8px}
+  #hud h1 em{font-style:normal;font-size:11px;color:var(--accent);border:1px solid rgba(240,166,58,.45);border-radius:999px;padding:1px 7px;font-weight:600}
+  #hud .sub{margin:3px 0 14px;color:var(--sub);font-size:12px}
+  #steps{display:flex;flex-direction:column;gap:5px}
+  .step{
+    display:flex;align-items:center;gap:9px;width:100%;text-align:left;cursor:pointer;
+    background:transparent;border:1px solid transparent;border-radius:9px;color:var(--sub);
+    padding:7px 8px;font:inherit;transition:background .12s,border-color .12s,color .12s;
+  }
+  .step:hover{background:rgba(255,255,255,.04);color:var(--ink)}
+  .step .no{
+    flex:0 0 22px;height:22px;border-radius:6px;display:grid;place-items:center;
+    background:#222b36;color:#9fb0c4;font-size:11.5px;font-weight:700;
+  }
+  .step .tx{font-size:13px;font-weight:600}
+  .step .ds{display:block;font-size:10.5px;color:var(--muted);font-weight:400;margin-top:1px}
+  .step.active{background:rgba(240,166,58,.10);border-color:rgba(240,166,58,.35);color:var(--ink)}
+  .step.active .no{background:var(--accent);color:#171207}
+  .step.active .ds{color:#c8a878}
+  .divider{height:1px;background:var(--line);margin:13px 0 11px}
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .tool{
+    display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+    background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--sub);
+    padding:8px 6px;font:inherit;font-size:12px;transition:all .12s;
+  }
+  .tool:hover{color:var(--ink);border-color:#3a4656}
+  .tool.wide{grid-column:1 / -1}
+  .tool.on{color:#171207;background:var(--accent);border-color:var(--accent);font-weight:600}
+  .tool .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.75}
+  #meta{margin-top:11px;color:var(--muted);font-size:11.5px;line-height:1.55;min-height:34px}
+  #meta b{color:var(--sub);font-weight:600}
+  #legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;color:var(--muted);font-size:10.5px}
+  #legend span{display:flex;align-items:center;gap:4px}
+  #legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+  #hint{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);color:#5f6d7e;font-size:11px}
+  #stagebar{
+    position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:18;
+    display:flex;align-items:center;gap:12px;max-width:calc(100vw - 360px);
+    background:rgba(21,27,35,.86);border:1px solid var(--line);border-radius:999px;
+    padding:8px 18px;backdrop-filter:blur(8px);white-space:nowrap;overflow:hidden;
+  }
+  #stagebar .t{font-size:13px;font-weight:700;letter-spacing:.2px}
+  #stagebar .d{font-size:11.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis}
+  #stagebar .n{font-size:11px;color:var(--accent);border-left:1px solid var(--line);padding-left:12px}
+  #labels{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
+  .lab{
+    position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;
+    background:rgba(13,17,23,.86);border:1px solid #334052;border-left-width:3px;
+    border-radius:5px;padding:2px 7px;font-size:10.5px;font-weight:600;color:#dbe4ef;
+    transform:translate(12px,-50%);will-change:transform;letter-spacing:.1px;
+  }
+  .lab::before{
+    content:"";position:absolute;left:-14px;top:50%;width:5px;height:5px;border-radius:50%;
+    background:currentColor;transform:translateY(-50%);box-shadow:0 0 0 3px rgba(13,17,23,.55);
+  }
+  .lab.flip{transform:translate(calc(-100% - 12px),-50%)}
+  .lab.flip::before{left:auto;right:-14px}
+  .lab.wheel{border-left-color:var(--accent);color:#f5c579}
+  .lab.arm{border-left-color:var(--blue);color:#a9c8ff}
+  .lab.head{border-left-color:var(--green);color:#a5f3bf}
+  .lab.cam{border-left-color:var(--violet);color:#d3c0ff}
+  #loading{
+    position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:14px;background:#0d1117;color:var(--sub);font-size:13px;
+    transition:opacity .2s;letter-spacing:.3px;
+  }
+  #loading.hidden{opacity:0;pointer-events:none}
+  .spinner{width:26px;height:26px;border-radius:50%;border:2px solid #27313d;border-top-color:var(--accent);animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #errorBox{
+    position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;display:none;
+    max-width:680px;background:#2a1417;border:1px solid #7f2a33;border-radius:12px;
+    padding:18px 20px;color:#ffd9dd;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;
+    white-space:pre-wrap;box-shadow:0 20px 60px rgba(0,0,0,.5);
+  }
+  #errorBox b{display:block;font:600 14px/1.4 -apple-system,"PingFang SC",sans-serif;margin-bottom:8px;color:#ff9aa5}
+  @media (max-width:760px){
+    #hud{left:10px;top:10px;width:250px;padding:13px}
+    #hud h1{font-size:17px}
+    #stagebar{max-width:calc(100vw - 24px);bottom:10px;padding:7px 12px}
+    #stagebar .d{display:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="labels"></div>
+
+<aside id="hud">
+  <h1>XLeRobot <em>3D</em></h1>
+  <p class="sub">整机装配 · 真实 STL 零件几何</p>
+  <div id="steps"></div>
+  <div class="divider"></div>
+  <div class="tools">
+    <button class="tool wide" id="btn-explode"><span class="dot"></span>爆炸视图</button>
+    <button class="tool" id="btn-rotate"><span class="dot"></span>自动旋转</button>
+    <button class="tool" id="btn-reset">重置视角</button>
+  </div>
+  <div id="meta"></div>
+  <div id="legend">
+    <span><i style="background:#f0a63a"></i>轮</span>
+    <span><i style="background:#5c9dff"></i>臂</span>
+    <span><i style="background:#4ade80"></i>头</span>
+    <span><i style="background:#b18cff"></i>相机</span>
+  </div>
+  <div id="hint">← → 切换阶段 · 拖动旋转 · 滚轮缩放</div>
+</aside>
+
+<div id="stagebar">
+  <span class="t" id="sb-title">① 轮子底盘</span>
+  <span class="d" id="sb-desc"></span>
+  <span class="n" id="sb-count"></span>
+</div>
+
+<div id="loading"><div class="spinner"></div><div id="loading-text">正在解码真实零件几何…</div></div>
+<div id="errorBox"><b>页面初始化失败</b><span id="errorText"></span></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="data/parts.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var failed = false;
+  function fail(err){
+    if (failed) return;
+    failed = true;
+    var msg = (err && (err.stack || err.message)) ? (err.stack || err.message) : String(err);
+    document.title = "ERR: " + String(msg).split("\n")[0];
+    var box = document.getElementById("errorBox");
+    var tx = document.getElementById("errorText");
+    if (tx) tx.textContent = msg;
+    if (box) box.style.display = "block";
+    var ld = document.getElementById("loading");
+    if (ld) ld.classList.add("hidden");
+    // 便于 --dump-dom 读取真实错误
+    var st = document.createElement("div");
+    st.id = "status";
+    st.style.display = "none";
+    st.textContent = "ERROR: " + msg;
+    document.body.appendChild(st);
+  }
+  window.addEventListener("error", function(e){ fail(e.error || e.message); });
+  window.addEventListener("unhandledrejection", function(e){ fail(e.reason); });
+
+  var STAGE_VIEW = {
+    1: { dir: [-1.18, -1.55, 0.58], pad: 1.28 },
+    2: { dir: [-1.15, -1.50, 0.72], pad: 1.22 },
+    3: { dir: [-1.55, -0.90, 0.70], pad: 1.10 },
+    4: { dir: [-1.55, -0.95, 0.58], pad: 1.08 },
+    5: { dir: [-1.30, -1.55, 0.68], pad: 1.08 }
+  };
+
+  function init(){
+    if (!window.PARTS_DATA) throw new Error("data/parts.js 未加载（window.PARTS_DATA 不存在）");
+    if (!window.THREE) throw new Error("three.js 未加载");
+    var D = window.PARTS_DATA;
+    var stages = D.stages;
+
+    var canvas = document.getElementById("canvas");
+    var labelsLayer = document.getElementById("labels");
+
+    // ---------- three.js 基础 ----------
+    var renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: "high-performance" });
+    } catch (e) {
+      throw new Error("WebGL 初始化失败: " + e.message);
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.setClearColor(0x0d1117, 1);
+    if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
+
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.01, 80);
+    camera.up.set(0, 0, 1);
+
+    var controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.rotateSpeed = 0.85;
+    controls.zoomSpeed = 0.9;
+    controls.panSpeed = 0.7;
+    controls.screenSpacePanning = true;
+    controls.minDistance = 0.12;
+    controls.maxDistance = 12;
+    controls.autoRotateSpeed = 0.85;
+
+    // ---------- 灯光 ----------
+    var hemi = new THREE.HemisphereLight(0xdbe7ff, 0x1b2027, 0.72);
+    hemi.position.set(0, 0, 3);
+    scene.add(hemi);
+    var key = new THREE.DirectionalLight(0xffffff, 1.02);
+    key.position.set(-2.4, -3.2, 4.2);
+    scene.add(key);
+    var fill = new THREE.DirectionalLight(0xbcd3ff, 0.34);
+    fill.position.set(3.4, 2.2, 2.4);
+    scene.add(fill);
+    var rim = new THREE.DirectionalLight(0xffd9a0, 0.16);
+    rim.position.set(0.5, 4.0, 1.2);
+    scene.add(rim);
+
+    // ---------- 地面 ----------
+    var groundZ = 0.0;
+    var grid = new THREE.GridHelper(6, 60,
+      new THREE.Color(0x2b3746).convertSRGBToLinear(),
+      new THREE.Color(0x1b2430).convertSRGBToLinear());
+    grid.rotation.x = Math.PI / 2;
+    grid.position.z = groundZ + 0.001;
+    grid.material.transparent = true;
+    grid.material.opacity = 0.38;
+    scene.add(grid);
+
+    var disc = new THREE.Mesh(
+      new THREE.CircleGeometry(2.6, 72),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(0x10151c).convertSRGBToLinear(), side: THREE.DoubleSide })
+    );
+    disc.position.z = groundZ - 0.001;
+    scene.add(disc);
+
+    // 地面上的柔和光斑，避免整机看起来悬空
+    var glow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.62, 48),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(0x1d2a3a).convertSRGBToLinear(), transparent: true, opacity: 0.55, depthWrite: false })
+    );
+    glow.position.z = groundZ + 0.0006;
+    scene.add(glow);
+
+    // ---------- 解码几何 ----------
+    function decodeB64(str){
+      var bin = atob(str);
+      var n = bin.length;
+      var u8 = new Uint8Array(n);
+      for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+      return u8;
+    }
+
+    var geometryCache = {};
+    function getGeometry(gid){
+      if (geometryCache[gid]) return geometryCache[gid];
+      var g = D.geoms[gid];
+      if (!g) throw new Error("缺少几何: " + gid);
+      var u8 = decodeB64(g.p);
+      var q = new Uint16Array(u8.buffer, u8.byteOffset, u8.byteLength >> 1);
+      var nTri = g.n;
+      var pos = new Float32Array(nTri * 9);
+      var mn = g.min, sz = g.size;
+      for (var t = 0; t < nTri; t++) {
+        var o = t * 9;
+        for (var k = 0; k < 3; k++) {
+          var vi = o + k * 3;
+          pos[vi]     = mn[0] + q[vi]     / 65535 * sz[0];
+          pos[vi + 1] = mn[1] + q[vi + 1] / 65535 * sz[1];
+          pos[vi + 2] = mn[2] + q[vi + 2] / 65535 * sz[2];
+        }
+      }
+      var geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      geo.computeVertexNormals();
+      geo.computeBoundingBox();
+      geo.computeBoundingSphere();
+      geometryCache[gid] = geo;
+      return geo;
+    }
+
+    // 共用材质
+    var matCache = {};
+    function getMaterial(hex){
+      if (matCache[hex]) return matCache[hex];
+      var col = new THREE.Color(hex).convertSRGBToLinear();
+      var m = new THREE.MeshStandardMaterial({
+        color: col,
+        metalness: 0.18,
+        roughness: 0.62,
+        side: THREE.DoubleSide
+      });
+      // 深色橡胶轮更粗糙
+      if (hex === "#121417" || hex === "#1b1f25") { m.metalness = 0.05; m.roughness = 0.9; }
+      if (hex === "#2b4a8a") { m.metalness = 0.3; m.roughness = 0.5; }
+      matCache[hex] = m;
+      return m;
+    }
+
+    // ---------- 实例化零件 ----------
+    var itemById = {};
+    var meshes = [];
+    D.items.forEach(function(it){
+      var geo = getGeometry(it.g);
+      var mat = getMaterial(it.c);
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.matrixAutoUpdate = true;
+      var m = new THREE.Matrix4().fromArray(it.m);
+      m.decompose(mesh.position, mesh.quaternion, mesh.scale);
+      mesh.userData.item = it;
+      mesh.userData.basePos = mesh.position.clone();
+      mesh.visible = false;
+      scene.add(mesh);
+      it._mesh = mesh;
+      itemById[it.id] = it;
+      meshes.push(mesh);
+    });
+
+    // ---------- 标签 DOM ----------
+    var labelEls = D.labels.map(function(lb){
+      var el = document.createElement("div");
+      el.className = "lab " + (lb.cls || "");
+      el.textContent = lb.text;
+      el.style.display = "none";
+      labelsLayer.appendChild(el);
+      var item = lb.item ? itemById[lb.item] : null;
+      return { data: lb, el: el, item: item, base: new THREE.Vector3(lb.p[0], lb.p[1], lb.p[2]), ex: new THREE.Vector3(lb.ex[0]||0, lb.ex[1]||0, lb.ex[2]||0) };
+    });
+
+    // ---------- 状态 ----------
+    var stage = 1;
+    var exploded = false;
+    var autoRotate = false;
+    var frameBox = new THREE.Box3();
+    var frameSphere = new THREE.Sphere();
+    var tmpV = new THREE.Vector3();
+    var dirV = new THREE.Vector3();
+
+    // ---------- UI ----------
+    var stepsEl = document.getElementById("steps");
+    stages.forEach(function(s){
+      var b = document.createElement("button");
+      b.className = "step";
+      b.setAttribute("data-stage", s.id);
+      b.innerHTML = '<span class="no">' + s.id + '</span><span class="tx">' + s.title +
+                    '<span class="ds">' + s.desc + '</span></span>';
+      b.addEventListener("click", function(){ setStage(s.id); });
+      stepsEl.appendChild(b);
+    });
+
+    var btnExplode = document.getElementById("btn-explode");
+    var btnRotate = document.getElementById("btn-rotate");
+    var btnReset = document.getElementById("btn-reset");
+    var sbTitle = document.getElementById("sb-title");
+    var sbDesc = document.getElementById("sb-desc");
+    var sbCount = document.getElementById("sb-count");
+    var metaEl = document.getElementById("meta");
+
+    function visibleCount(s){
+      var n = 0;
+      D.items.forEach(function(it){ if (it.stage <= s) n++; });
+      return n;
+    }
+
+    function updateHud(){
+      Array.prototype.forEach.call(stepsEl.children, function(el){
+        el.classList.toggle("active", Number(el.getAttribute("data-stage")) === stage);
+      });
+      var s = stages[stage - 1];
+      sbTitle.textContent = "①②③④⑤".charAt(stage - 1) + " " + s.title;
+      sbDesc.textContent = s.desc;
+      sbCount.textContent = visibleCount(stage) + " 个零件";
+      var added = 0;
+      D.items.forEach(function(it){ if (it.stage === stage) added++; });
+      metaEl.innerHTML = "当前阶段 <b>" + s.title + "</b><br>" +
+        "累计 " + visibleCount(stage) + " 个零件，本阶段新增 " + (stage === 5 ? 0 : added) + " 个" +
+        (exploded ? " · 爆炸视图已开" : "") +
+        (autoRotate ? " · 自动旋转中" : "");
+      btnExplode.classList.toggle("on", exploded);
+      btnRotate.classList.toggle("on", autoRotate);
+    }
+
+    // ---------- 取景 ----------
+    function applyExplode(v){
+      meshes.forEach(function(mesh){
+        var it = mesh.userData.item;
+        mesh.position.copy(mesh.userData.basePos);
+        if (v) mesh.position.add(new THREE.Vector3(it.ex[0], it.ex[1], it.ex[2]));
+      });
+    }
+
+    function frameStage(){
+      applyExplode(exploded);
+      scene.updateMatrixWorld(true);
+      frameBox.makeEmpty();
+      var any = false;
+      meshes.forEach(function(mesh){
+        if (!mesh.visible) return;
+        frameBox.expandByObject(mesh);
+        any = true;
+      });
+      if (!any) return;
+      frameBox.getBoundingSphere(frameSphere);
+      var center = frameBox.getCenter(new THREE.Vector3());
+      var size = frameBox.getSize(new THREE.Vector3());
+      var radius = Math.max(frameSphere.radius, 0.06);
+      var view = STAGE_VIEW[stage] || STAGE_VIEW[5];
+      var aspect = Math.max(0.35, window.innerWidth / window.innerHeight);
+      var vFov = camera.fov * Math.PI / 180;
+      var hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+      dirV.set(view.dir[0], view.dir[1], view.dir[2]).normalize();
+
+      // 按包围盒 8 个角点分别满足水平/垂直视场，比球体拟合更贴合扁平/宽大的装配体
+      var right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 0, 1), dirV).normalize();
+      var upv = new THREE.Vector3().crossVectors(dirV, right).normalize();
+      var tanV = Math.tan(vFov / 2), tanH = Math.tan(hFov / 2);
+      var dist = 0;
+      for (var ci = 0; ci < 8; ci++) {
+        tmpV.set(
+          (ci & 1 ? frameBox.max.x : frameBox.min.x) - center.x,
+          (ci & 2 ? frameBox.max.y : frameBox.min.y) - center.y,
+          (ci & 4 ? frameBox.max.z : frameBox.min.z) - center.z
+        );
+        var along = tmpV.dot(dirV);
+        dist = Math.max(dist,
+          Math.abs(tmpV.dot(right)) / tanH + along,
+          Math.abs(tmpV.dot(upv)) / tanV + along);
+      }
+      dist = Math.max(dist, radius * 0.8) * view.pad;
+      controls.target.copy(center);
+      camera.position.copy(center).addScaledVector(dirV, dist);
+      camera.near = Math.max(0.01, dist / 300);
+      camera.far = dist * 20;
+      camera.updateProjectionMatrix();
+      controls.minDistance = Math.max(0.12, radius * 0.25);
+      controls.maxDistance = Math.max(3.0, radius * 9);
+      controls.update();
+
+      // 地面光斑随模型大小调整
+      glow.scale.setScalar(Math.max(0.6, radius * 1.25));
+      glow.position.set(center.x, center.y, groundZ + 0.0006);
+    }
+
+    function setStage(s){
+      s = Math.max(1, Math.min(5, s|0));
+      if (s === stage && meshes[0] && meshes[0].visible !== undefined && stage !== 1) {
+        // 允许重复点击重置取景
+      }
+      stage = s;
+      meshes.forEach(function(mesh){
+        mesh.visible = mesh.userData.item.stage <= stage;
+      });
+      updateHud();
+      frameStage();
+      updateLabels();
+    }
+
+    // ---------- 标签投影 ----------
+    var rafId = 0;
+    var lastW = 0, lastH = 0;
+
+    function updateLabels(){
+      if (!camera || !labelEls.length) return;
+      var w = window.innerWidth, h = window.innerHeight;
+      var used = [];
+      var visible = stage;
+      labelEls.forEach(function(L){
+        var show = L.data.stage <= visible && L.item && L.item._mesh && L.item._mesh.visible;
+        if (!show) { L.el.style.display = "none"; return; }
+        var pos = L.base.clone();
+        // 标签跟随所属零件的爆炸位移；没有关联零件时才用标签自身的偏移
+        if (exploded && !L.item) pos.add(L.ex);
+        if (L.item && L.item._mesh) {
+          pos.x += L.item._mesh.position.x - L.item._mesh.userData.basePos.x;
+          pos.y += L.item._mesh.position.y - L.item._mesh.userData.basePos.y;
+          pos.z += L.item._mesh.position.z - L.item._mesh.userData.basePos.z;
+        }
+        tmpV.copy(pos).project(camera);
+        if (tmpV.z < -1 || tmpV.z > 1) { L.el.style.display = "none"; return; }
+        var x = (tmpV.x * 0.5 + 0.5) * w;
+        var y = (-tmpV.y * 0.5 + 0.5) * h;
+        if (x < 8 || x > w - 8 || y < 8 || y > h - 8) { L.el.style.display = "none"; return; }
+        L.el.style.display = "block";
+        L.el.classList.toggle("flip", x > w - 200);
+        // 简单纵向避让，避免标签叠在一起
+        var ly = y;
+        for (var k = 0; k < 40; k++) {
+          var clash = false;
+          for (var i = 0; i < used.length; i++) {
+            if (Math.abs(used[i].x - x) < 140 && Math.abs(used[i].y - ly) < 21) { clash = true; ly = used[i].y + 21; break; }
+          }
+          if (!clash) break;
+        }
+        used.push({ x: x, y: ly });
+        L.el.style.transform = (L.el.classList.contains("flip")
+          ? "translate(calc(-100% - 12px),-50%)"
+          : "translate(12px,-50%)");
+        L.el.style.left = x + "px";
+        L.el.style.top = ly + "px";
+      });
+    }
+
+    // ---------- 交互 ----------
+    btnExplode.addEventListener("click", function(){
+      exploded = !exploded;
+      updateHud();
+      frameStage();
+      updateLabels();
+    });
+    btnRotate.addEventListener("click", function(){
+      autoRotate = !autoRotate;
+      controls.autoRotate = autoRotate;
+      updateHud();
+    });
+    btnReset.addEventListener("click", function(){
+      autoRotate = false;
+      controls.autoRotate = false;
+      updateHud();
+      frameStage();
+    });
+    window.addEventListener("keydown", function(e){
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); setStage(stage + 1); }
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); setStage(stage - 1); }
+      else if (e.key >= "1" && e.key <= "5") { e.preventDefault(); setStage(Number(e.key)); }
+    });
+    window.addEventListener("resize", function(){
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      frameStage();
+      updateLabels();
+    });
+
+    // ---------- 启动 ----------
+    var params = new URLSearchParams(window.location.search);
+    var start = parseInt(params.get("step") || "1", 10);
+    if (!isFinite(start) || start < 1) start = 1;
+    if (start > 5) start = 5;
+    stage = start;
+    var exParam = (params.get("explode") || "").toLowerCase();
+    exploded = (exParam === "1" || exParam === "true" || exParam === "yes");
+    meshes.forEach(function(mesh){ mesh.visible = mesh.userData.item.stage <= stage; });
+    updateHud();
+    frameStage();
+    updateLabels();
+
+    var clock = new THREE.Clock();
+    function animate(){
+      rafId = requestAnimationFrame(animate);
+      try {
+        var dt = clock.getDelta();
+        controls.update();
+        renderer.render(scene, camera);
+        if ((window.innerWidth !== lastW) || (window.innerHeight !== lastH)) {
+          lastW = window.innerWidth; lastH = window.innerHeight;
+        }
+        updateLabels();
+      } catch (e) { fail(e); cancelAnimationFrame(rafId); }
+    }
+    animate();
+
+    document.getElementById("loading").classList.add("hidden");
+    document.title = "XLeRobot 整机装配 3D · 就绪";
+    var st = document.createElement("div");
+    st.id = "status";
+    st.style.display = "none";
+    st.textContent = "OK stage=" + stage + " items=" + D.items.length + " geoms=" + Object.keys(D.geoms).length;
+    document.body.appendChild(st);
+    console.log("XLeRobot 3D ready:", document.getElementById("status").textContent);
+  }
+
+  try { init(); } catch (e) { fail(e); }
+})();
+</script>
+</body>
+</html>
