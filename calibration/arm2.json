@@ -1,0 +1,95 @@
+{
+  "board": "B",
+  "port_hint": "/dev/cu.usbmodem* (9 servos when wheels connected)",
+  "arm": "right",
+  "calibrated": "2026-11-29",
+  "joints": [
+    {
+      "id": 1,
+      "name": "shoulder_pan",
+      "homing": -1390,
+      "range": [
+        33,
+        2778
+      ],
+      "span_deg": 241.1,
+      "status": "calibrated 2026-11-29"
+    },
+    {
+      "id": 2,
+      "name": "shoulder_lift",
+      "homing": -1758,
+      "range": [
+        28,
+        2375
+      ],
+      "span_deg": 206.3,
+      "status": "calibrated 2026-11-29"
+    },
+    {
+      "id": 3,
+      "name": "elbow_flex",
+      "homing": 642,
+      "range": [
+        50,
+        2285
+      ],
+      "span_deg": 200.6,
+      "status": "servo replaced 2026-11-29 (old unit failed under load); calibrated after tightening screws"
+    },
+    {
+      "id": 4,
+      "name": "wrist_flex",
+      "homing": -1445,
+      "range": [
+        100,
+        2527
+      ],
+      "span_deg": 213.2,
+      "status": "calibrated 2026-11-29 (range crosses register zero; offset applied before measuring)"
+    },
+    {
+      "id": 5,
+      "name": "wrist_roll",
+      "homing": 669,
+      "range": [
+        150,
+        4000
+      ],
+      "span_deg": 338.5,
+      "status": "calibrated 2026-11-29; near full turn; window chosen with margin because mechanical travel exceeds register span"
+    },
+    {
+      "id": 6,
+      "name": "gripper",
+      "homing": -1112,
+      "range": [
+        12,
+        1487
+      ],
+      "span_deg": 129.6,
+      "direction": "decreasing = closing (12 closed, 1487 open)",
+      "status": "calibrated 2026-11-29; span matches arm one (1461)"
+    }
+  ],
+  "note": "arm two uses mirrored mounting; homing offsets differ from arm one. Gripper travel is short (325 counts) pending visual check of jaw opening.",
+  "rest_pose": {
+    "note": "SO-101/LeRobot calibration middle pose: every joint at mid travel, arm roughly upright",
+    "targets": {
+      "1": 1405,
+      "2": 1201,
+      "3": 1167,
+      "4": 1313,
+      "5": 2075,
+      "6": 100
+    },
+    "measured": {
+      "1": 1410,
+      "2": 1205,
+      "3": 1170,
+      "4": 1312,
+      "5": 2077,
+      "6": 97
+    }
+  }
+}

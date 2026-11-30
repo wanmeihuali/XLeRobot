@@ -109,3 +109,7 @@ web_control/server/.pytest_cache/
 
 # Sphinx build output
 docs/*/source/_build/
+
+# local bring-up scratch
+.pydeps/
+tools/_scratch/

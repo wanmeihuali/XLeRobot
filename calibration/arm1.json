@@ -1,0 +1,71 @@
+{
+  "board": "A",
+  "port_hint": "/dev/cu.usbmodem* (8 servos on this bus)",
+  "arm": "left",
+  "calibrated": "2026-11-29",
+  "method": "homing offset centres the range; every joint verified by active motion",
+  "joints": [
+    {
+      "id": 1,
+      "name": "shoulder_pan",
+      "homing": -1100,
+      "range": [
+        0,
+        2680
+      ],
+      "span_deg": 235.8,
+      "note": "fast 810 cnt/s verified"
+    },
+    {
+      "id": 2,
+      "name": "shoulder_lift",
+      "homing": -1466,
+      "range": [
+        30,
+        2430
+      ],
+      "span_deg": 211
+    },
+    {
+      "id": 3,
+      "name": "elbow_flex",
+      "homing": -864,
+      "range": [
+        0,
+        2221
+      ],
+      "span_deg": 195.2
+    },
+    {
+      "id": 4,
+      "name": "wrist_flex",
+      "homing": -1372,
+      "range": [
+        45,
+        2380
+      ],
+      "span_deg": 205.2
+    },
+    {
+      "id": 5,
+      "name": "wrist_roll",
+      "homing": -1761,
+      "range": [
+        20,
+        3800
+      ],
+      "span_deg": 332.1
+    },
+    {
+      "id": 6,
+      "name": "gripper",
+      "homing": -327,
+      "range": [
+        25,
+        1486
+      ],
+      "span_deg": 128.4,
+      "note": "25=closed, 1486=open"
+    }
+  ]
+}
