@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SO-101 手臂装配示意 · XLeRobot</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    color:#171a1f;background:#f3f0e9;
+    background-image:radial-gradient(rgba(23,26,31,.06) 1px, transparent 1px);
+    background-size:24px 24px;background-position:-12px -12px;
+    -webkit-font-smoothing:antialiased;
+  }
+  header.top{
+    display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+    padding:14px 26px;border-bottom:1px solid rgba(23,26,31,.12);
+    background:rgba(251,250,246,.88);backdrop-filter:blur(10px);
+    position:sticky;top:0;z-index:30;
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:260px}
+  .brand h1{font-size:16.5px;margin:0;letter-spacing:.2px}
+  .brand p{margin:2px 0 0;font-size:12px;color:#6f6a60}
+  .logo{width:34px;height:34px;border-radius:10px;background:#171a1f;display:grid;place-items:center;flex:none}
+  .logo svg{width:22px;height:22px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#4a4640;margin-left:auto}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .sw{width:13px;height:13px;border-radius:4px;display:inline-block;border:1.5px solid #171a1f}
+  .sw-print{background:linear-gradient(160deg,#fbfaf5,#d9d3c5)}
+  .sw-new{background:linear-gradient(160deg,#ffc99a,#ef7a2b);border-color:#c2571a}
+  .sw-m2,.sw-m3{background:#2f6feb;border-color:#17264a;border-radius:50%;display:grid;place-items:center;font-size:8.5px;font-weight:800;color:#fff;font-style:normal}
+  .tools{display:flex;gap:8px}
+  button{
+    font:inherit;font-size:12.5px;padding:8px 13px;border-radius:9px;cursor:pointer;
+    border:1px solid rgba(23,26,31,.2);background:#fff;color:#171a1f;
+    transition:.16s ease;display:inline-flex;align-items:center;gap:6px;
+  }
+  button:hover{background:#f6f3ec;border-color:rgba(23,26,31,.35);transform:translateY(-1px)}
+  button.on{background:#171a1f;color:#fff;border-color:#171a1f}
+  button.primary{background:#ef7a2b;border-color:#d5641a;color:#fff}
+  button.primary:hover{background:#e06f22}
+
+  main{
+    display:grid;grid-template-columns:206px minmax(0,1fr) 318px;
+    gap:18px;padding:18px 26px 8px;max-width:1720px;margin:0 auto;align-items:start;
+  }
+
+  /* ---------- sidebar ---------- */
+  .steps{display:flex;flex-direction:column;gap:7px;position:sticky;top:92px}
+  .stepbtn{
+    text-align:left;background:rgba(255,255,255,.72);border:1px solid rgba(23,26,31,.12);
+    border-radius:11px;padding:9px 11px;cursor:pointer;display:grid;
+    grid-template-columns:26px 1fr;gap:2px 9px;transition:.16s ease;width:100%;
+  }
+  .stepbtn:hover{background:#fff;transform:translateX(2px)}
+  .stepbtn .num{
+    font-size:11px;font-weight:700;color:#8a857a;grid-row:span 2;
+    display:grid;place-items:center;border-radius:7px;background:rgba(23,26,31,.055);height:26px;
+  }
+  .stepbtn .t{font-size:12.8px;font-weight:600;line-height:1.3}
+  .stepbtn .m{font-size:10.5px;color:#8a857a;letter-spacing:.2px}
+  .stepbtn.active{background:#171a1f;border-color:#171a1f;box-shadow:0 6px 18px rgba(23,26,31,.22)}
+  .stepbtn.active .t{color:#fff}
+  .stepbtn.active .m{color:#a9a49a}
+  .stepbtn.active .num{background:#ef7a2b;color:#fff}
+  .stepbtn.done .num{color:#3f8a5a;background:rgba(63,138,90,.12)}
+
+  /* ---------- stage ---------- */
+  .stage{
+    background:#fbfaf6;border:1px solid rgba(23,26,31,.12);border-radius:18px;
+    box-shadow:0 12px 34px rgba(23,26,31,.07);overflow:hidden;min-width:0;
+  }
+  .stagehead{display:flex;align-items:flex-end;gap:14px;padding:16px 20px 10px;border-bottom:1px dashed rgba(23,26,31,.14)}
+  .stepno{font-size:34px;font-weight:800;letter-spacing:-1.5px;line-height:.9;color:#ef7a2b;font-variant-numeric:tabular-nums}
+  .stepno small{font-size:12px;font-weight:600;color:#b3ada1;letter-spacing:0}
+  .stagehead h2{margin:0;font-size:17px;letter-spacing:.2px}
+  .stagehead .sub{margin:3px 0 0;font-size:12px;color:#7d776c}
+  .hint{margin-left:auto;font-size:11px;color:#a29b8f;display:flex;gap:5px;align-items:center}
+  kbd{font:inherit;font-size:10.5px;border:1px solid rgba(23,26,31,.2);border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:#fff;color:#4a4640}
+
+  .canvaswrap{position:relative;padding:4px 8px 0}
+  svg#arm{width:100%;height:auto;display:block;overflow:visible}
+
+  .callout-line{stroke:#8f8a7e;stroke-width:1.3;stroke-dasharray:3 4;fill:none}
+  .callout-dot{fill:#ef7a2b;stroke:#fff;stroke-width:2}
+  .chip-bg{fill:#fff;stroke:rgba(23,26,31,.18);stroke-width:1.2;filter:url(#chipShadow)}
+  .chip .t1{font-size:13px;font-weight:700;fill:#171a1f}
+  .chip .t2{font-size:11.5px;fill:#7d776c}
+  .chip.tag .chip-bg{fill:#171a1f;stroke:#171a1f}
+  .chip.tag .t1{fill:#fff;font-size:12.5px;font-weight:600}
+  @keyframes chipIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .chip{animation:chipIn .38s ease both}
+
+  .bar-ink{fill:none;stroke:#171a1f}
+  .bar{fill:none;stroke:#e7e2d6;stroke-linecap:round}
+  .bar-hi{fill:none;stroke:#ffffff;stroke-linecap:round;opacity:.5}
+  .plate{fill:url(#gPrint);stroke:#171a1f;stroke-width:2.4;stroke-linejoin:round}
+  .plate-sh{fill:rgba(23,26,31,.07);stroke:none}
+  .motor{fill:url(#gMotor);stroke:#0e1218;stroke-width:2.2}
+  .motor-cap{fill:url(#gMotorCap);stroke:rgba(255,255,255,.22);stroke-width:1.1}
+  .horn{fill:#d7dde5;stroke:#0e1218;stroke-width:1.8}
+  .horn-hole{fill:#0e1218;opacity:.5}
+  .ground{stroke:#cfc8b8;stroke-width:1.4;stroke-dasharray:2 7;stroke-linecap:round;fill:none}
+  .shadow{fill:rgba(23,26,31,.09)}
+  .cable{fill:none;stroke:#3b4654;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1 7;opacity:.55}
+  .cam-lens{fill:#1d2733;stroke:#0e1218;stroke-width:1.5}
+  .cam-glass{fill:#5fa8d8;opacity:.85}
+  .fx{opacity:.9}
+
+  #ghostRoot{opacity:.085;pointer-events:none}
+  #ghostRoot .plate,#ghostRoot .motor{fill:none;stroke:#171a1f;stroke-width:2}
+  #ghostRoot .bar{stroke:#171a1f;stroke-width:2}
+  #ghostRoot .bar-ink,#ghostRoot .bar-hi,#ghostRoot .motor-cap,#ghostRoot .horn,
+  #ghostRoot .shadow,#ghostRoot .cable{display:none}
+  g[data-id]{transition:opacity .45s ease, transform .55s cubic-bezier(.22,.85,.25,1)}
+  g.off{opacity:0;pointer-events:none}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  g.is-new{animation:fadeIn .4s ease both}
+  .is-new .plate{fill:url(#gNew);stroke:#b9541a}
+  .is-new .bar{stroke:#f6a768}
+  .is-new .bar-ink{stroke:#b9541a}
+  .is-new .horn{fill:#ffe2c9;stroke:#b9541a}
+  .is-new .motor{fill:url(#gMotor);stroke:#ef7a2b;stroke-width:4}
+  .is-new .motor-cap{fill:rgba(255,255,255,.45);stroke:rgba(185,84,26,.4)}
+  .is-new .bar-hi{opacity:.65}
+  .is-new .cam-lens{fill:#b9541a}
+
+  /* ---------- exploded row ---------- */
+  .exploded{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:12px 20px 18px;border-top:1px dashed rgba(23,26,31,.14)}
+  .exploded .lbl{font-size:11px;color:#a29b8f;letter-spacing:.4px;margin-right:4px}
+  .ei{display:flex;flex-direction:column;align-items:center;gap:2px;width:78px}
+  .ei .ic{width:44px;height:44px;display:grid;place-items:center}
+  .ei .nm{font-size:10.5px;color:#4a4640;text-align:center;line-height:1.2}
+  .ei .qt{font-size:10px;color:#ef7a2b;font-weight:700}
+  .plus{color:#c3bcae;font-size:15px;font-weight:300}
+  .arrow{color:#ef7a2b;font-size:17px;margin:0 4px}
+
+  /* ---------- panel ---------- */
+  .panel{
+    background:#fff;border:1px solid rgba(23,26,31,.12);border-radius:16px;
+    padding:16px 16px 18px;box-shadow:0 12px 30px rgba(23,26,31,.06);position:sticky;top:92px;
+    max-height:calc(100vh - 112px);overflow:auto;
+  }
+  .panel h3{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:#a29b8f;margin:16px 0 8px;font-weight:700}
+  .panel h3:first-child{margin-top:0}
+  .pchips{display:flex;flex-wrap:wrap;gap:6px}
+  .pchip{font-size:11.5px;padding:4px 9px;border-radius:99px;background:#fff3e8;color:#b9541a;border:1px solid #f7cdae;font-weight:600}
+  .pchip.gray{background:#f3efe6;color:#6f6a60;border-color:#e2dbcb;font-weight:500}
+  table.scr{width:100%;border-collapse:collapse;font-size:12px}
+  table.scr td{padding:5px 0;border-bottom:1px dashed rgba(23,26,31,.1);color:#4a4640}
+  table.scr td:first-child{font-weight:700;color:#2f6feb;width:56px}
+  table.scr td:last-child{text-align:right;color:#8a857a;font-size:11px}
+  ol.tips{margin:0;padding-left:17px;font-size:12.4px;line-height:1.62;color:#33383f}
+  ol.tips li{margin-bottom:7px}
+  .pit{
+    margin-top:14px;background:#fff7f0;border-left:3px solid #ef7a2b;border-radius:0 8px 8px 0;
+    padding:9px 11px;font-size:11.8px;line-height:1.55;color:#7a4a25;
+  }
+  .pit b{color:#b9541a}
+
+  footer{
+    max-width:1720px;margin:0 auto;padding:6px 26px 34px;color:#8a857a;font-size:11.5px;
+    display:flex;gap:22px;flex-wrap:wrap;
+  }
+  footer .k{color:#171a1f;font-weight:600}
+  @media (max-width:1280px){
+    main{grid-template-columns:170px minmax(0,1fr) 290px}
+  }
+  @media (max-width:1080px){
+    main{grid-template-columns:1fr}
+    .steps{flex-direction:row;overflow:auto;position:static;padding-bottom:4px}
+    .stepbtn{min-width:150px}
+    .panel{position:static;max-height:none}
+  }
+  @media print{
+    body{background:#fff}
+    header.top,.steps,.tools,.hint{display:none}
+    main{grid-template-columns:1fr;padding:0}
+    .stage,.panel{box-shadow:none;border:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
+        <path d="M6 21v-4M6 17l4-4 4 4"/><circle cx="17" cy="7" r="3"/><path d="M14 10l-4 3"/>
+      </svg>
+    </div>
+    <div>
+      <h1>SO-101 手臂装配示意</h1>
+      <p>XLeRobot · 打印件 + 螺丝逐步图解</p>
+    </div>
+  </div>
+  <div class="legend">
+    <span><i class="sw sw-print"></i>已装打印件</span>
+    <span><i class="sw sw-new"></i>本步新增</span>
+    <span><i class="sw sw-m2">2</i>M2×6 舵机螺丝</span>
+    <span><i class="sw sw-m3">3</i>M3×6 结构螺丝</span>
+  </div>
+  <div class="tools">
+    <button id="explodeBtn">爆炸视图</button>
+    <button id="playBtn">▶ 播放</button>
+    <button id="printBtn" class="primary">打印</button>
+  </div>
+</header>
+
+<main>
+  <nav class="steps" id="stepList"></nav>
+
+  <section class="stage">
+    <div class="stagehead">
+      <div class="stepno" id="stepNo">01<small>/07</small></div>
+      <div>
+        <h2 id="stepTitle">底座与 J1 肩部回转</h2>
+        <p class="sub" id="stepSub"></p>
+      </div>
+      <div class="hint"><kbd>←</kbd><kbd>→</kbd> 切换</div>
+    </div>
+
+    <div class="canvaswrap">
+      <svg id="arm" viewBox="190 40 830 700" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="gPrint" x1="0" y1="0" x2=".35" y2="1">
+            <stop offset="0" stop-color="#fbfaf5"/><stop offset="1" stop-color="#d7d1c3"/>
+          </linearGradient>
+          <linearGradient id="gMotor" x1="0" y1="0" x2=".4" y2="1">
+            <stop offset="0" stop-color="#5d6976"/><stop offset="1" stop-color="#222a33"/>
+          </linearGradient>
+          <linearGradient id="gMotorCap" x1="0" y1="0" x2=".6" y2="1">
+            <stop offset="0" stop-color="#93a0ae"/><stop offset="1" stop-color="#4b5766"/>
+          </linearGradient>
+          <linearGradient id="gNew" x1="0" y1="0" x2=".35" y2="1">
+            <stop offset="0" stop-color="#ffcda2"/><stop offset="1" stop-color="#ef7a2b"/>
+          </linearGradient>
+          <filter id="chipShadow" x="-20%" y="-40%" width="140%" height="200%">
+            <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#171a1f" flood-opacity=".13"/>
+          </filter>
+        </defs>
+        <g id="ghostRoot"></g>
+        <g id="armRoot"></g>
+        <g id="callouts"></g>
+      </svg>
+    </div>
+
+    <div class="exploded" id="explodeRow"></div>
+  </section>
+
+  <aside class="panel" id="panel"></aside>
+</main>
+
+<footer>
+  <span><span class="k">螺丝纪律</span>：M2×6 只拧舵机，M3×6 只拧结构件；先全部带上，最后统一收紧。</span>
+  <span><span class="k">警告</span>：装好后不要推着走，会打坏舵机齿轮——要挪就整机抬起（约 12 kg）。</span>
+  <span>按 SO-101 官方装配步骤整理</span>
+</footer>
+
+<script>
+var STEPS = [
+  {
+    n:'01', key:'J1', title:'底座与 J1 肩部回转',
+    sub:'先立底座，再装肩部支架',
+    show:['base','m1','shoulder'], new:['base','m1','shoulder'],
+    parts:['底座打印件','舵机 1（STS3215）','喇叭 ×2'],
+    screws:[['M2×6','×4','舵机 1 → 底座'],['M3×6','×8','底板上下各 4'],['M3×6','×1','顶喇叭']],
+    tips:[
+      '两个喇叭先压到电机 1 上：顶部喇叭拧 1 颗 M3×6，底部喇叭不用螺丝。',
+      '电机 1 立进底座，上下各 2 颗 M2×6；再套电机护座，两侧各 1 颗。',
+      '肩部支架上下各 4 颗 M3×6，全部带上后统一收紧。'
+    ],
+    pit:'M2×6 只拧到贴合。别用电动螺丝刀硬压，塑料柱一裂这个件就废了。',
+    calls:[
+      {ax:535,ay:517,tx:880,ty:330,title:'M3×6 ×1',sub:'顶喇叭固定'},
+      {ax:535,ay:566,tx:880,ty:420,title:'M2×6 ×4',sub:'舵机 1 固定到底座'},
+      {ax:535,ay:630,tx:880,ty:520,title:'M3×6 ×8',sub:'底板上下各 4 颗'}
+    ],
+    tags:[{ax:490,ay:626,tx:300,ty:600,text:'底座打印件'}],
+    explode:[['base','底座','×1'],['motor','STS3215','×1'],['horn','喇叭','×2'],['screw2','M2×6','×4'],['screw3','M3×6','×9']]
+  },
+  {
+    n:'02', key:'J2', title:'J2 肩部 + 上臂',
+    sub:'上臂两侧各 4 颗 M3×6',
+    show:['base','m1','shoulder','upper','m2'], new:['upper','m2'],
+    parts:['肩部支架','上臂连杆','舵机 2'],
+    screws:[['M2×6','×4','固定舵机 2'],['M3×6','×8','上臂两侧各 4']],
+    tips:[
+      '电机 2 从上方滑入肩部，4 颗 M2×6 固定。',
+      '上臂两侧各 4 颗 M3×6；先带上所有螺丝，再对角收紧。',
+      '装完手动抬一下，确认两个喇叭是背对背的。'
+    ],
+    pit:'上臂装反了整条臂会歪，而且左右不对称——这一步最值得停下来核对。',
+    calls:[
+      {ax:535,ay:452,tx:880,ty:370,title:'M2×6 ×4',sub:'固定舵机 2'},
+      {ax:602,ay:404,tx:880,ty:460,title:'M3×6 ×8',sub:'上臂两侧各 4 颗'}
+    ],
+    tags:[{ax:612,ay:390,tx:300,ty:330,text:'上臂连杆'}],
+    explode:[['link','上臂','×1'],['motor','STS3215','×1'],['horn','喇叭','×2'],['screw2','M2×6','×4'],['screw3','M3×6','×8']]
+  },
+  {
+    n:'03', key:'J3', title:'J3 肘部 + 小臂',
+    sub:'小臂两侧各 4 颗 M3×6',
+    show:['base','m1','shoulder','upper','m2','fore','m3'], new:['fore','m3'],
+    parts:['小臂连杆','舵机 3'],
+    screws:[['M2×6','×4','固定舵机 3'],['M3×6','×8','小臂两侧各 4']],
+    tips:[
+      '电机 3 插入肘部，4 颗 M2×6。',
+      '小臂两侧各 4 颗 M3×6。',
+      '装完先把肘关节手动转一整圈，确认不蹭线、不刮结构。'
+    ],
+    pit:'肘部是行程最大的关节。线在关节处要留一个弯，不要拉直。',
+    calls:[
+      {ax:665,ay:352,tx:880,ty:370,title:'M2×6 ×4',sub:'固定舵机 3'},
+      {ax:714,ay:320,tx:880,ty:460,title:'M3×6 ×8',sub:'小臂两侧各 4 颗'}
+    ],
+    tags:[{ax:700,ay:330,tx:300,ty:340,text:'小臂连杆'}],
+    explode:[['link','小臂','×1'],['motor','STS3215','×1'],['horn','喇叭','×2'],['screw2','M2×6','×4'],['screw3','M3×6','×8']]
+  },
+  {
+    n:'04', key:'J4', title:'J4 腕部俯仰',
+    sub:'腕座先套上，再滑电机',
+    show:['base','m1','shoulder','upper','m2','fore','m3','wrist','m4'], new:['wrist','m4'],
+    parts:['腕部连接件','舵机 4'],
+    screws:[['M2×6','×4','固定舵机 4'],['M3×6','×4','腕座固定']],
+    tips:[
+      '腕座先套到小臂端，再滑入电机 4，4 颗 M2×6 固定。',
+      '腕座 4 颗 M3×6 锁到结构上。',
+      '这一步之后手臂重心很靠前，下面垫个盒子再继续。'
+    ],
+    pit:'别先装电机 4 再套腕座——顺序反了要整段拆回来。',
+    calls:[
+      {ax:755,ay:282,tx:880,ty:370,title:'M2×6 ×4',sub:'固定舵机 4'},
+      {ax:746,ay:300,tx:880,ty:460,title:'M3×6 ×4',sub:'腕座固定'}
+    ],
+    tags:[{ax:760,ay:268,tx:300,ty:300,text:'腕部连接件'}],
+    explode:[['wrist','腕座','×1'],['motor','STS3215','×1'],['horn','喇叭','×2'],['screw2','M2×6','×4'],['screw3','M3×6','×4']]
+  },
+  {
+    n:'05', key:'J5', title:'J5 腕部回转',
+    sub:'最后一个"横着"的关节',
+    show:['base','m1','shoulder','upper','m2','fore','m3','wrist','m4','m5'], new:['m5'],
+    parts:['舵机 5'],
+    screws:[['M2×6','×2','腕转电机正面'],['M3×6','×1','喇叭'],['M3×6','×8','腕与电机 4 两侧各 4']],
+    tips:[
+      '电机 5 插进腕座，正面 2 颗 M2×6。',
+      '只装一个喇叭，拧 1 颗 M3×6。',
+      '腕与电机 4 两侧各 4 颗 M3×6。'
+    ],
+    pit:'腕转的喇叭方向决定夹爪朝向。装之前先想好夹爪要朝哪边。',
+    calls:[
+      {ax:760,ay:206,tx:880,ty:330,title:'M3×6 ×1',sub:'喇叭'},
+      {ax:774,ay:232,tx:880,ty:410,title:'M2×6 ×2',sub:'腕转电机正面'},
+      {ax:760,ay:252,tx:880,ty:500,title:'M3×6 ×8',sub:'腕与电机 4 两侧各 4'}
+    ],
+    tags:[{ax:742,ay:232,tx:300,ty:250,text:'舵机 5'}],
+    explode:[['motor','STS3215','×1'],['horn','喇叭','×1'],['screw2','M2×6','×2'],['screw3','M3×6','×9']]
+  },
+  {
+    n:'06', key:'J6', title:'J6 夹爪',
+    sub:'先固定夹爪，再装爪片',
+    show:['base','m1','shoulder','upper','m2','fore','m3','wrist','m4','m5','palm','m6','fingers'], new:['palm','m6','fingers'],
+    parts:['夹爪基座','舵机 6','爪片 ×2'],
+    screws:[['M3×6','×4','夹爪固定到喇叭'],['M2×6','×4','夹爪电机两侧各 2'],['M3×6','×1','喇叭'],['M3×6','×8','爪片两侧各 4']],
+    tips:[
+      '夹爪先固定到电机 5 的喇叭上，4 颗 M3×6。',
+      '夹爪电机两侧各 2 颗 M2×6，两个喇叭都装。',
+      '爪片两侧各 4 颗 M3×6，最后再缠 3M 抓握胶带。'
+    ],
+    pit:'爪片装好后先手动开合几次，齿轮啮合顺畅再上电，否则容易扫齿。',
+    calls:[
+      {ax:760,ay:188,tx:880,ty:350,title:'M2×6 ×4',sub:'夹爪电机两侧各 2'},
+      {ax:730,ay:162,tx:880,ty:440,title:'M3×6 ×4',sub:'夹爪固定到喇叭'},
+      {ax:790,ay:120,tx:880,ty:530,title:'M3×6 ×8',sub:'爪片两侧各 4'}
+    ],
+    tags:[{ax:792,ay:150,tx:300,ty:160,text:'夹爪基座'}],
+    explode:[['gripper','夹爪','×1'],['motor','STS3215','×1'],['horn','喇叭','×2'],['screw2','M2×6','×4'],['screw3','M3×6','×13']]
+  },
+  {
+    n:'07', key:'CAM', title:'腕部相机 + 走线',
+    sub:'装相机支架，再把线走顺',
+    show:['base','m1','shoulder','upper','m2','fore','m3','wrist','m4','m5','palm','m6','fingers','cam','cable'], new:['cam','cable'],
+    parts:['腕部相机支架','UVC 相机模块','5264 线'],
+    screws:[['M3×6','×4','相机支架固定']],
+    tips:[
+      '先把相机支架 4 颗 M3×6 装好，再穿线。',
+      '5264 线沿臂内侧走，每个关节处留 2–3 cm 余量。',
+      '最后把 1 号电机接到控制板，整条臂就通了。'
+    ],
+    pit:'线绷直了转几次就断芯。宁可多一点余量，也别拉紧。',
+    calls:[
+      {ax:712,ay:266,tx:880,ty:390,title:'M3×6 ×4',sub:'相机支架固定'},
+      {ax:562,ay:474,tx:880,ty:500,title:'5264 走线',sub:'关节处留 2–3 cm 余量'}
+    ],
+    tags:[{ax:688,ay:258,tx:300,ty:250,text:'腕部相机支架'}],
+    explode:[['cam','相机支架','×1'],['motor2','UVC 模块','×1'],['screw3','M3×6','×4']]
+  }
+];
+
+/* ---------------- geometry helpers ---------------- */
+function disc(cx,cy,r){
+  return '<circle class="motor" cx="'+cx+'" cy="'+cy+'" r="'+r+'"/>'+
+         '<circle class="motor-cap" cx="'+cx+'" cy="'+cy+'" r="'+(r*0.52)+'"/>';
+}
+function horn(cx,cy,r,ang){
+  var s='<circle class="horn" cx="'+cx+'" cy="'+cy+'" r="'+r+'"/>';
+  for(var i=0;i<3;i++){
+    var a=(ang||0)+i*Math.PI*2/3;
+    s+='<circle class="horn-hole" cx="'+(cx+Math.cos(a)*r*0.52).toFixed(1)+'" cy="'+(cy+Math.sin(a)*r*0.52).toFixed(1)+'" r="2"/>';
+  }
+  return s;
+}
+function screwDots(cx,cy,r,list){
+  var s='', p=list||[[-1,-1],[1,-1],[-1,1],[1,1]];
+  for(var i=0;i<p.length;i++){
+    var x=cx+p[i][0]*r, y=cy+p[i][1]*r;
+    s+='<g><circle cx="'+x+'" cy="'+y+'" r="4.2" fill="#2f6feb" stroke="#17264a" stroke-width="1.1"/>'+
+       '<path d="M'+(x-2.6)+' '+y+'h5.2M'+x+' '+(y-2.6)+'v5.2" stroke="#fff" stroke-width="1.3"/></g>';
+  }
+  return s;
+}
+function bar(x1,y1,x2,y2,w){
+  var dx=x2-x1, dy=y2-y1, len=Math.sqrt(dx*dx+dy*dy);
+  var nx=-dy/len, ny=dx/len, o=w*0.2;
+  return '<line class="bar-ink" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke-width="'+(w+5)+'" stroke-linecap="round"/>'+
+         '<line class="bar" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke-width="'+w+'"/>'+
+         '<line class="bar-hi" x1="'+(x1+nx*o).toFixed(1)+'" y1="'+(y1+ny*o).toFixed(1)+'" x2="'+(x2+nx*o).toFixed(1)+'" y2="'+(y2+ny*o).toFixed(1)+'" stroke-width="'+(w*0.16).toFixed(1)+'"/>';
+}
+
+function buildArm(){
+  var s='';
+
+  /* ground */
+  s+='<g data-id="ground">'+
+     '<ellipse class="shadow" cx="535" cy="650" rx="120" ry="10"/>'+
+     '<line class="ground" x1="330" y1="648" x2="940" y2="648"/>'+
+     '</g>';
+
+  /* base */
+  s+='<g data-id="base" class="part">'+
+     '<path class="plate" d="M486 612 L584 612 L566 568 L504 568 Z"/>'+
+     '<rect class="plate" x="452" y="610" width="166" height="36" rx="11"/>'+
+     '<rect class="plate-sh" x="470" y="616" width="130" height="9" rx="4.5"/>'+
+     '</g>';
+
+  /* motor 1 */
+  s+='<g data-id="m1" class="part">'+
+     '<rect class="motor" x="507" y="504" width="56" height="64" rx="9"/>'+
+     '<ellipse class="motor-cap" cx="535" cy="504" rx="28" ry="9"/>'+
+     horn(535,504,12,-1.57)+
+     screwDots(535,562,30,[[-1,-1],[1,-1],[-1,1],[1,1]])+
+     '</g>';
+
+  /* shoulder bracket */
+  s+='<g data-id="shoulder" class="part">'+
+     '<rect class="plate" x="496" y="432" width="78" height="82" rx="15"/>'+
+     '<rect class="plate-sh" x="506" y="436" width="58" height="8" rx="4"/>'+
+     '</g>';
+
+  /* upper arm */
+  s+='<g data-id="upper" class="part">'+bar(535,452,665,352,38)+'</g>';
+
+  /* motor 2 */
+  s+='<g data-id="m2" class="part">'+disc(535,452,26)+horn(535,452,12,0.4)+screwDots(535,452,31)+'</g>';
+
+  /* forearm */
+  s+='<g data-id="fore" class="part">'+bar(665,352,755,282,34)+'</g>';
+
+  /* motor 3 */
+  s+='<g data-id="m3" class="part">'+disc(665,352,27)+horn(665,352,12,-0.3)+screwDots(665,352,32)+'</g>';
+
+  /* wrist link */
+  s+='<g data-id="wrist" class="part">'+bar(755,282,760,250,30)+'</g>';
+
+  /* motor 4 */
+  s+='<g data-id="m4" class="part">'+disc(755,282,24)+horn(755,282,11,0.9)+screwDots(755,282,29)+'</g>';
+
+  /* motor 5 */
+  s+='<g data-id="m5" class="part">'+
+     '<rect class="motor" x="742" y="206" width="36" height="46" rx="9"/>'+
+     '<ellipse class="motor-cap" cx="760" cy="206" rx="18" ry="6.5"/>'+
+     horn(760,206,10,0.2)+
+     screwDots(760,238,20,[[-1,0],[1,0]])+
+     '</g>';
+
+  /* palm */
+  s+='<g data-id="palm" class="part">'+
+     '<rect class="plate" x="728" y="170" width="64" height="36" rx="11"/>'+
+     '</g>';
+
+  /* motor 6 */
+  s+='<g data-id="m6" class="part">'+disc(760,188,19)+horn(760,188,9,0.7)+screwDots(760,188,27,[[-1,-0.4],[1,-0.4]])+'</g>';
+
+  /* fingers */
+  s+='<g data-id="fingers" class="part">'+
+     '<rect class="plate" x="716" y="152" width="88" height="16" rx="7"/>'+
+     '<rect class="plate" x="722" y="96" width="13" height="64" rx="6"/>'+
+     '<rect class="plate" x="785" y="96" width="13" height="64" rx="6"/>'+
+     '</g>';
+
+  /* wrist camera */
+  s+='<g data-id="cam" class="part">'+
+     '<rect class="plate" x="688" y="250" width="48" height="32" rx="8"/>'+
+     '<rect class="plate" x="724" y="244" width="14" height="8" rx="3"/>'+
+     '<circle class="cam-lens" cx="712" cy="266" r="11"/>'+
+     '<circle class="cam-glass" cx="712" cy="266" r="7"/>'+
+     '</g>';
+
+  /* cable */
+  s+='<g data-id="cable" class="part">'+
+     '<path class="cable" d="M566 598 C596 546 588 508 562 474 C548 436 604 398 665 352 C702 325 742 302 758 258"/>'+
+     '<circle cx="576" cy="576" r="4" fill="#3b4654" opacity=".45"/>'+
+     '<circle cx="606" cy="418" r="4" fill="#3b4654" opacity=".45"/>'+
+     '<circle cx="726" cy="306" r="4" fill="#3b4654" opacity=".45"/>'+
+     '</g>';
+
+  document.getElementById('armRoot').innerHTML=s;
+  document.getElementById('ghostRoot').innerHTML=s;
+}
+
+/* ---------------- callouts ---------------- */
+function calloutMarkup(c,i){
+  var align=(c.tx<540)?'right':'left';
+  return '<g class="chip" data-align="'+align+'" data-tx="'+c.tx+'" data-ty="'+c.ty+'" data-ax="'+c.ax+'" data-ay="'+c.ay+'" style="animation-delay:'+(i*0.07+0.1)+'s">'+
+    '<polyline class="callout-line leader" points="'+c.tx+','+(c.ty+22)+' '+c.tx+','+(c.ty+22)+' '+c.ax+','+c.ay+'"/>'+
+    '<circle class="callout-dot" cx="'+c.ax+'" cy="'+c.ay+'" r="4.5"/>'+
+    '<rect class="chip-bg" x="'+c.tx+'" y="'+c.ty+'" width="10" height="44" rx="10"/>'+
+    '<text class="t1" x="'+(c.tx+13)+'" y="'+(c.ty+19)+'">'+c.title+'</text>'+
+    (c.sub?'<text class="t2" x="'+(c.tx+13)+'" y="'+(c.ty+34)+'">'+c.sub+'</text>':'')+
+    '</g>';
+}
+function tagMarkup(t,i){
+  var align=(t.tx<540)?'right':'left';
+  return '<g class="chip tag" data-align="'+align+'" data-tx="'+t.tx+'" data-ty="'+t.ty+'" data-ax="'+t.ax+'" data-ay="'+t.ay+'" style="animation-delay:'+(i*0.07)+'s">'+
+    '<polyline class="callout-line leader" points="'+t.tx+','+(t.ty+13)+' '+t.tx+','+(t.ty+13)+' '+t.ax+','+t.ay+'"/>'+
+    '<circle cx="'+t.ax+'" cy="'+t.ay+'" r="3.5" fill="#171a1f"/>'+
+    '<rect class="chip-bg" x="'+t.tx+'" y="'+t.ty+'" width="10" height="26" rx="13"/>'+
+    '<text class="t1" x="'+(t.tx+14)+'" y="'+(t.ty+17.5)+'">'+t.text+'</text>'+
+    '</g>';
+}
+function layoutChips(){
+  var chips=document.querySelectorAll('#callouts .chip');
+  for(var i=0;i<chips.length;i++){
+    var g=chips[i];
+    var bg=g.querySelector('.chip-bg');
+    var t1=g.querySelector('.t1');
+    var t2=g.querySelector('.t2');
+    var w1=t1.getBBox().width, w2=t2?t2.getBBox().width:0;
+    var tag=g.classList.contains('tag');
+    var w=Math.max(w1,w2)+28, h=tag?26:44;
+    var align=g.getAttribute('data-align');
+    var tx=parseFloat(g.getAttribute('data-tx')), ty=parseFloat(g.getAttribute('data-ty'));
+    var x=(align==='right')?tx-w:tx;
+    bg.setAttribute('x',x); bg.setAttribute('y',ty); bg.setAttribute('width',w); bg.setAttribute('height',h);
+    t1.setAttribute('x',x+14); t1.setAttribute('y',ty+(tag?17.5:(t2?19:27)));
+    if(t2){ t2.setAttribute('x',x+14); t2.setAttribute('y',ty+34); }
+    var l=g.querySelector('.leader');
+    var ex=(align==='right')?tx:x;
+    var mx=(align==='right')? (parseFloat(g.getAttribute('data-ax'))-30) : (parseFloat(g.getAttribute('data-ax'))+30);
+    var ay=parseFloat(g.getAttribute('data-ay'));
+    l.setAttribute('points', ex+','+(ty+h/2)+' '+mx+','+(ty+h/2)+' '+parseFloat(g.getAttribute('data-ax'))+','+ay);
+  }
+}
+
+/* ---------------- exploded row icons ---------------- */
+function icon(kind){
+  var P='stroke="#171a1f" stroke-width="1.8" stroke-linejoin="round"';
+  switch(kind){
+    case 'base': return '<svg viewBox="0 0 44 44" width="42" height="42"><path d="M8 34h28l-4-9H12z" fill="url(#gPrint)" '+P+'/><path d="M6 36h32" stroke="#171a1f" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    case 'link': return '<svg viewBox="0 0 44 44" width="42" height="42"><rect x="6" y="18" width="32" height="10" rx="5" fill="url(#gPrint)" '+P+'/><circle cx="8" cy="23" r="5.5" fill="#d7dde5" '+P+'/><circle cx="36" cy="23" r="5.5" fill="#d7dde5" '+P+'/></svg>';
+    case 'wrist': return '<svg viewBox="0 0 44 44" width="42" height="42"><path d="M14 34h16l-2-8H16z" fill="url(#gPrint)" '+P+'/><circle cx="22" cy="18" r="7" fill="url(#gPrint)" '+P+'/><circle cx="22" cy="18" r="3" fill="#d7dde5" stroke="#171a1f" stroke-width="1.4"/></svg>';
+    case 'gripper': return '<svg viewBox="0 0 44 44" width="42" height="42"><rect x="12" y="24" width="20" height="9" rx="3" fill="url(#gPrint)" '+P+'/><rect x="13" y="7" width="5" height="18" rx="2.5" fill="url(#gPrint)" '+P+'/><rect x="26" y="7" width="5" height="18" rx="2.5" fill="url(#gPrint)" '+P+'/></svg>';
+    case 'cam': return '<svg viewBox="0 0 44 44" width="42" height="42"><rect x="7" y="13" width="30" height="20" rx="5" fill="url(#gPrint)" '+P+'/><circle cx="23" cy="23" r="6.5" fill="#1d2733" stroke="#171a1f" stroke-width="1.8"/><circle cx="23" cy="23" r="3" fill="#5fa8d8"/></svg>';
+    case 'motor': return '<svg viewBox="0 0 44 44" width="42" height="42"><rect x="12" y="12" width="20" height="24" rx="4" fill="url(#gMotor)" stroke="#0e1218" stroke-width="1.8"/><ellipse cx="22" cy="12" rx="10" ry="4" fill="url(#gMotorCap)" stroke="#0e1218" stroke-width="1.5"/><circle cx="22" cy="12" r="3.4" fill="#d7dde5" stroke="#0e1218" stroke-width="1.2"/></svg>';
+    case 'motor2': return '<svg viewBox="0 0 44 44" width="42" height="42"><rect x="9" y="16" width="26" height="16" rx="4" fill="#2b3440" stroke="#0e1218" stroke-width="1.8"/><circle cx="22" cy="24" r="5" fill="#5fa8d8"/><circle cx="22" cy="24" r="2" fill="#0e1218"/></svg>';
+    case 'horn': return '<svg viewBox="0 0 44 44" width="42" height="42"><circle cx="22" cy="22" r="11" fill="#d7dde5" stroke="#171a1f" stroke-width="1.8"/><circle cx="22" cy="22" r="3" fill="#9aa6b3" stroke="#171a1f" stroke-width="1.2"/><circle cx="22" cy="14.5" r="1.6" fill="#171a1f" opacity=".55"/><circle cx="28.5" cy="26" r="1.6" fill="#171a1f" opacity=".55"/><circle cx="15.5" cy="26" r="1.6" fill="#171a1f" opacity=".55"/></svg>';
+    case 'screw2': return '<svg viewBox="0 0 44 44" width="42" height="42"><circle cx="22" cy="22" r="10" fill="#2f6feb" stroke="#17264a" stroke-width="1.8"/><path d="M22 13.5v3.2M22 27.3v3.2M13.5 22h3.2M27.3 22h3.2" stroke="#9dc0ff" stroke-width="1.6" stroke-linecap="round"/><text x="22" y="26.6" font-size="11" font-weight="800" fill="#fff" text-anchor="middle" font-family="sans-serif">2</text></svg>';
+    case 'screw3': return '<svg viewBox="0 0 44 44" width="42" height="42"><circle cx="22" cy="22" r="11.5" fill="#2f6feb" stroke="#17264a" stroke-width="1.8"/><text x="22" y="26.8" font-size="12" font-weight="800" fill="#fff" text-anchor="middle" font-family="sans-serif">3</text></svg>';
+  }
+  return '';
+}
+
+/* ---------------- render ---------------- */
+var cur=0, exploding=false, playing=null;
+
+function render(){
+  var s=STEPS[cur];
+
+  var ghs=document.querySelectorAll('#ghostRoot g[data-id]');
+  for(var q=0;q<ghs.length;q++){
+    var gid=ghs[q].getAttribute('data-id');
+    ghs[q].classList.toggle('off', gid==='ground'?!false:s.show.indexOf(gid)>=0);
+  }
+  var gs=document.querySelectorAll('#armRoot g[data-id]');
+  for(var i=0;i<gs.length;i++){
+    var g=gs[i], id=g.getAttribute('data-id');
+    g.classList.toggle('off', s.show.indexOf(id)<0);
+    g.classList.toggle('is-new', s.new.indexOf(id)>=0);
+    applyExplode(g);
+  }
+
+  var markup='';
+  if(!exploding){
+    for(var j=0;j<s.tags.length;j++) markup+=tagMarkup(s.tags[j],j);
+    for(var k=0;k<s.calls.length;k++) markup+=calloutMarkup(s.calls[k],k+0.4);
+  }
+  document.getElementById('callouts').innerHTML=markup;
+  layoutChips();
+
+  document.getElementById('stepNo').innerHTML=s.n+'<small>/07</small>';
+  document.getElementById('stepTitle').textContent=s.title;
+  document.getElementById('stepSub').textContent=s.sub;
+
+  renderList();
+  renderPanel(s);
+  renderExplodeRow(s);
+}
+
+function applyExplode(g){
+  var id=g.getAttribute('data-id');
+  var depth={base:0,m1:1,shoulder:2,upper:3,m2:3,fore:4,m3:4,wrist:5,m4:5,m5:6,palm:6,m6:7,fingers:7,cam:4,cable:0,ground:0};
+  var step=exploding?(depth[id]||0)*13:0;
+  g.style.transform= step? 'translate(0px,'+(-step)+'px)' : '';
+}
+
+function renderList(){
+  var el=document.getElementById('stepList');
+  var h='';
+  for(var i=0;i<STEPS.length;i++){
+    var s=STEPS[i];
+    h+='<button class="stepbtn'+(i===cur?' active':'')+(i<cur?' done':'')+'" data-i="'+i+'">'+
+       '<span class="num">'+s.n+'</span>'+
+       '<span class="t">'+s.title+'</span>'+
+       '<span class="m">'+s.screws.slice(0,2).map(function(x){return x[0]+x[1];}).join(' · ')+(s.screws.length>2?' +':'')+'</span>'+
+       '</button>';
+  }
+  el.innerHTML=h;
+  var bs=el.querySelectorAll('.stepbtn');
+  for(var k=0;k<bs.length;k++){
+    bs[k].onclick=function(){ go(parseInt(this.getAttribute('data-i'),10)); };
+  }
+}
+
+function renderPanel(s){
+  var h='';
+  h+='<h3>本步新增</h3><div class="pchips">';
+  for(var i=0;i<s.parts.length;i++) h+='<span class="pchip">'+s.parts[i]+'</span>';
+  h+='</div>';
+  h+='<h3>螺丝</h3><table class="scr">';
+  for(var j=0;j<s.screws.length;j++){
+    var r=s.screws[j];
+    h+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>';
+  }
+  h+='</table>';
+  h+='<h3>装配要点</h3><ol class="tips">';
+  for(var k=0;k<s.tips.length;k++) h+='<li>'+s.tips[k]+'</li>';
+  h+='</ol>';
+  h+='<div class="pit"><b>别踩坑 · </b>'+s.pit+'</div>';
+  document.getElementById('panel').innerHTML=h;
+}
+
+function renderExplodeRow(s){
+  var h='<span class="lbl">本步物料</span>';
+  for(var i=0;i<s.explode.length;i++){
+    var it=s.explode[i];
+    h+='<div class="ei"><div class="ic">'+icon(it[0])+'</div><div class="nm">'+it[1]+'</div><div class="qt">'+it[2]+'</div></div>';
+    if(i<s.explode.length-1) h+='<span class="plus">+</span>';
+  }
+  h+='<span class="arrow">→</span><div class="ei"><div class="ic">'+
+     '<svg viewBox="0 0 44 44" width="42" height="42"><path d="M12 38h20l-3-8h-14z" fill="#ef7a2b" stroke="#b9541a" stroke-width="1.6"/><rect x="19" y="16" width="6" height="14" rx="3" fill="#ef7a2b" stroke="#b9541a" stroke-width="1.6"/><rect x="15" y="10" width="14" height="7" rx="3" fill="#ef7a2b" stroke="#b9541a" stroke-width="1.6"/></svg>'+
+     '</div><div class="nm">'+s.key+'</div><div class="qt">完成</div></div>';
+  document.getElementById('explodeRow').innerHTML=h;
+}
+
+function go(i){
+  cur=Math.max(0,Math.min(STEPS.length-1,i));
+  render();
+}
+
+/* ---------------- controls ---------------- */
+document.getElementById('explodeBtn').onclick=function(){
+  exploding=!exploding;
+  this.classList.toggle('on',exploding);
+  render();
+};
+document.getElementById('printBtn').onclick=function(){ window.print(); };
+document.getElementById('playBtn').onclick=function(){
+  var btn=this;
+  if(playing){ clearInterval(playing); playing=null; btn.textContent='▶ 播放'; btn.classList.remove('on'); return; }
+  btn.textContent='❚❚ 暂停'; btn.classList.add('on');
+  playing=setInterval(function(){
+    if(cur>=STEPS.length-1){ clearInterval(playing); playing=null; btn.textContent='▶ 播放'; btn.classList.remove('on'); return; }
+    go(cur+1);
+  },3200);
+};
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'){ go(cur+1); }
+  if(e.key==='ArrowLeft'){ go(cur-1); }
+  if(e.key>='1'&&e.key<='7'){ go(parseInt(e.key,10)-1); }
+});
+
+buildArm();
+var q=location.search.match(/step=(\d+)/);
+if(q){ cur=Math.max(0,Math.min(6,parseInt(q[1],10)-1)); }
+if(location.search.indexOf('explode=1')>-1){ exploding=true; document.getElementById('explodeBtn').classList.add('on'); }
+render();
+window.addEventListener('resize',layoutChips);
+</script>
+</body>
+</html>

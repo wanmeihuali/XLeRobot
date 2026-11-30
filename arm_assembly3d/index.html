@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SO-101 手臂装配 · 真实零件 3D</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    color:#171a1f;background:#f3f0e9;
+    background-image:radial-gradient(rgba(23,26,31,.055) 1px, transparent 1px);
+    background-size:24px 24px;background-position:-12px -12px;
+    -webkit-font-smoothing:antialiased;
+  }
+  header.top{
+    display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:13px 24px;
+    border-bottom:1px solid rgba(23,26,31,.12);background:rgba(251,250,246,.9);
+    backdrop-filter:blur(10px);position:sticky;top:0;z-index:30;
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:250px}
+  .brand h1{font-size:16px;margin:0;letter-spacing:.2px}
+  .brand p{margin:2px 0 0;font-size:11.5px;color:#6f6a60}
+  .logo{width:34px;height:34px;border-radius:10px;background:#171a1f;display:grid;place-items:center;flex:none}
+  .logo svg{width:20px;height:20px}
+  .legend{display:flex;gap:15px;flex-wrap:wrap;font-size:12px;color:#4a4640;margin-left:auto}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .sw{width:12px;height:12px;border-radius:4px;display:inline-block;border:1.5px solid #171a1f}
+  .sw-print{background:linear-gradient(160deg,#fbfaf5,#d9d3c5)}
+  .sw-motor{background:linear-gradient(160deg,#5d6976,#222a33);border-color:#0e1218}
+  .sw-screw{background:#2f6feb;border-color:#17264a;border-radius:50%}
+  .sw-new{background:linear-gradient(160deg,#ffc99a,#ef7a2b);border-color:#c2571a}
+  .tools{display:flex;gap:8px}
+  button{
+    font:inherit;font-size:12.5px;padding:8px 13px;border-radius:9px;cursor:pointer;
+    border:1px solid rgba(23,26,31,.2);background:#fff;color:#171a1f;transition:.16s ease;
+  }
+  button:hover{background:#f6f3ec;border-color:rgba(23,26,31,.35);transform:translateY(-1px)}
+  button.on{background:#171a1f;color:#fff;border-color:#171a1f}
+  button.primary{background:#ef7a2b;border-color:#d5641a;color:#fff}
+  button.primary:hover{background:#e06f22}
+
+  main{display:grid;grid-template-columns:206px minmax(0,1fr) 318px;gap:18px;padding:18px 24px 10px;max-width:1760px;margin:0 auto;align-items:start}
+
+  .steps{display:flex;flex-direction:column;gap:7px}
+  .stepbtn{
+    text-align:left;background:rgba(255,255,255,.72);border:1px solid rgba(23,26,31,.12);
+    border-radius:11px;padding:9px 11px;cursor:pointer;display:grid;
+    grid-template-columns:26px 1fr;gap:2px 9px;transition:.16s ease;width:100%;
+  }
+  .stepbtn:hover{background:#fff;transform:translateX(2px)}
+  .stepbtn .num{font-size:11px;font-weight:700;color:#8a857a;grid-row:span 2;display:grid;place-items:center;border-radius:7px;background:rgba(23,26,31,.055);height:26px}
+  .stepbtn .t{font-size:12.8px;font-weight:600;line-height:1.3}
+  .stepbtn .m{font-size:10.5px;color:#8a857a}
+  .stepbtn.active{background:#171a1f;border-color:#171a1f;box-shadow:0 6px 18px rgba(23,26,31,.22)}
+  .stepbtn.active .t{color:#fff}
+  .stepbtn.active .m{color:#a9a49a}
+  .stepbtn.active .num{background:#ef7a2b;color:#fff}
+
+  .stage{background:#fbfaf6;border:1px solid rgba(23,26,31,.12);border-radius:18px;box-shadow:0 12px 34px rgba(23,26,31,.07);overflow:hidden;min-width:0;display:flex;flex-direction:column}
+  .stagehead{display:flex;align-items:center;gap:13px;padding:14px 18px 10px;border-bottom:1px dashed rgba(23,26,31,.14)}
+  .stepno{font-size:32px;font-weight:800;letter-spacing:-1.5px;line-height:.9;color:#ef7a2b;font-variant-numeric:tabular-nums}
+  .stepno small{font-size:11px;font-weight:600;color:#b3ada1}
+  .stagehead h2{margin:0;font-size:16.5px}
+  .stagehead .sub{margin:2px 0 0;font-size:11.5px;color:#7d776c}
+  .hint{margin-left:auto;font-size:11px;color:#a29b8f}
+  kbd{font:inherit;font-size:10.5px;border:1px solid rgba(23,26,31,.2);border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:#fff;color:#4a4640}
+
+  .canvaswrap{position:relative;flex:1;min-height:520px}
+  canvas{display:block;width:100%;height:100%;cursor:grab}
+  canvas:active{cursor:grabbing}
+  .labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .plabel{
+    position:absolute;transform:translate(-50%,-100%);background:#171a1f;color:#fff;
+    font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:99px;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(23,26,31,.28);opacity:0;transition:opacity .35s ease;
+  }
+  .plabel:after{content:"";position:absolute;left:50%;bottom:-4px;width:7px;height:7px;background:#171a1f;transform:translateX(-50%) rotate(45deg)}
+  .plabel.show{opacity:1}
+  .badge{
+    position:absolute;left:14px;bottom:12px;font-size:11px;color:#8a857a;background:rgba(255,255,255,.75);
+    padding:5px 10px;border-radius:99px;border:1px solid rgba(23,26,31,.1);backdrop-filter:blur(6px);
+  }
+
+  .exploded{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:11px 18px 15px;border-top:1px dashed rgba(23,26,31,.14)}
+  .exploded .lbl{font-size:11px;color:#a29b8f;margin-right:4px}
+  .ei{display:flex;flex-direction:column;align-items:center;gap:1px;width:76px}
+  .ei .ic{width:40px;height:40px;display:grid;place-items:center}
+  .ei .nm{font-size:10.5px;color:#4a4640;text-align:center;line-height:1.2}
+  .ei .qt{font-size:10px;color:#ef7a2b;font-weight:700}
+  .plus{color:#c3bcae;font-size:14px}
+  .arrow{color:#ef7a2b;font-size:16px;margin:0 4px}
+
+  .panel{background:#fff;border:1px solid rgba(23,26,31,.12);border-radius:16px;padding:16px;box-shadow:0 12px 30px rgba(23,26,31,.06);max-height:calc(100vh - 108px);overflow:auto}
+  .panel h3{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:#a29b8f;margin:16px 0 8px;font-weight:700}
+  .panel h3:first-child{margin-top:0}
+  .pchips{display:flex;flex-wrap:wrap;gap:6px}
+  .pchip{font-size:11.5px;padding:4px 9px;border-radius:99px;background:#fff3e8;color:#b9541a;border:1px solid #f7cdae;font-weight:600}
+  table.scr{width:100%;border-collapse:collapse;font-size:12px}
+  table.scr td{padding:5px 0;border-bottom:1px dashed rgba(23,26,31,.1);color:#4a4640}
+  table.scr td:first-child{font-weight:700;color:#2f6feb;width:56px}
+  table.scr td:last-child{text-align:right;color:#8a857a;font-size:11px}
+  ol.tips{margin:0;padding-left:17px;font-size:12.4px;line-height:1.62;color:#33383f}
+  ol.tips li{margin-bottom:7px}
+  .pit{margin-top:14px;background:#fff7f0;border-left:3px solid #ef7a2b;border-radius:0 8px 8px 0;padding:9px 11px;font-size:11.8px;line-height:1.55;color:#7a4a25}
+
+  footer{max-width:1760px;margin:0 auto;padding:4px 24px 30px;color:#8a857a;font-size:11.5px;display:flex;gap:22px;flex-wrap:wrap}
+  footer .k{color:#171a1f;font-weight:600}
+  @media (max-width:1180px){
+    main{grid-template-columns:1fr}
+    .steps{flex-direction:row;overflow:auto;padding-bottom:4px}
+    .stepbtn{min-width:150px}
+    .canvaswrap{min-height:380px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
+        <path d="M6 21v-4M6 17l4-4 4 4"/><circle cx="17" cy="7" r="3"/><path d="M14 10l-4 3"/>
+      </svg>
+    </div>
+    <div>
+      <h1>SO-101 手臂装配 · 真实零件</h1>
+      <p>URDF 位姿 + 原始 STL · 可旋转 / 缩放</p>
+    </div>
+  </div>
+  <div class="legend">
+    <span><i class="sw sw-print"></i>打印件</span>
+    <span><i class="sw sw-motor"></i>舵机</span>
+    <span><i class="sw sw-screw"></i>螺丝</span>
+    <span><i class="sw sw-new"></i>本步新增</span>
+  </div>
+  <div class="tools">
+    <button id="baseBtn">底座分解</button>
+    <button id="explodeBtn">爆炸视图</button>
+    <button id="spinBtn">自动旋转</button>
+    <button id="resetBtn">重置视角</button>
+  </div>
+</header>
+
+<main>
+  <nav class="steps" id="stepList"></nav>
+  <section class="stage">
+    <div class="stagehead">
+      <div class="stepno" id="stepNo">01<small>/07</small></div>
+      <div>
+        <h2 id="stepTitle"></h2>
+        <p class="sub" id="stepSub"></p>
+      </div>
+      <div class="hint"><kbd>←</kbd><kbd>→</kbd> 切换 · 拖拽旋转 · 滚轮缩放</div>
+    </div>
+    <div class="canvaswrap" id="wrap">
+      <canvas id="c"></canvas>
+      <div class="labels" id="labels"></div>
+      <div class="badge" id="badge">真实 STL 几何</div>
+    </div>
+    <div class="exploded" id="explodeRow"></div>
+  </section>
+  <aside class="panel" id="panel"></aside>
+</main>
+
+<footer>
+  <span><span class="k">几何来源</span>：仓库 simulation/xlerobot 的 URDF + STL，按运动学零位摆姿渲染，零件位置为真实装配位置。</span>
+  <span><span class="k">螺丝</span>：M2×6 拧舵机，M3×6 拧结构件。</span>
+</footer>
+
+<script>window.onerror=function(m,s,l,c){document.title='ERR '+m+' @'+l+':'+c;};</script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="data/parts.js"></script>
+<script>
+var STEPS = [
+  { n:'01', key:'BASE', title:'底座 + 舵机 1', sub:'第一个舵机装进底座',
+    parts:['底座打印件','舵机 1（STS3215）'],
+    screws:[['M2×6','×4','舵机 1 → 底座'],['M3×6','×8','底板上下各 4']],
+    tips:['舵机 1 从下方装进底座，4 颗 M2×6 固定。',
+          '底座上下各 4 颗 M3×6 锁底板。',
+          '先把舵机线理顺再压进底座，装完不好穿。'],
+    pit:'M2×6 只拧到贴合，别用电动螺丝刀硬压，塑料柱一裂这个件就废了。',
+    row:[['base','底座','×1'],['motor','STS3215','×1'],['horn','喇叭','×1'],['screw2','M2×6','×4'],['screw3','M3×6','×8']] },
+  { n:'02', key:'J1', title:'J1 回转座 + 舵机 2', sub:'肩部回转，决定整条臂的朝向',
+    parts:['回转座','舵机 2'],
+    screws:[['M2×6','×4','固定舵机 2'],['M3×6','×4','回转座固定'],['M3×6','×1','顶喇叭']],
+    tips:['回转座套在舵机 1 的喇叭上。',
+          '舵机 2 横着装进回转座，4 颗 M2×6。',
+          '装完手动左右转一下，确认不刮底座。'],
+    pit:'回转座的喇叭方向决定整条臂朝哪边，装之前先想好。',
+    row:[['link','回转座','×1'],['motor','STS3215','×1'],['horn','喇叭','×2'],['screw2','M2×6','×4'],['screw3','M3×6','×5']] },
+  { n:'03', key:'J2', title:'J2 上臂 + 舵机 3', sub:'肩部俯仰',
+    parts:['上臂连杆','舵机 3'],
+    screws:[['M2×6','×4','固定舵机 3'],['M3×6','×8','上臂两侧各 4']],
+    tips:['舵机 3 从上方滑入回转座，4 颗 M2×6。',
+          '上臂两侧各 4 颗 M3×6，先带上再对角收紧。',
+          '装完手动抬一下，确认两个喇叭是背对背的。'],
+    pit:'上臂装反整条臂会歪，而且左右不对称——这一步最值得停下来核对。',
+    row:[['link','上臂','×1'],['motor','STS3215','×1'],['horn','喇叭','×2'],['screw2','M2×6','×4'],['screw3','M3×6','×8']] },
+  { n:'04', key:'J3', title:'J3 小臂 + 舵机 4', sub:'肘部，行程最大的关节',
+    parts:['小臂连杆','舵机 4'],
+    screws:[['M2×6','×4','固定舵机 4'],['M3×6','×8','小臂两侧各 4']],
+    tips:['舵机 4 插进肘部，4 颗 M2×6。',
+          '小臂两侧各 4 颗 M3×6。',
+          '装完先把肘关节手动转一整圈，确认不蹭线。'],
+    pit:'肘部是行程最大的关节，线在关节处要留一个弯，不要拉直。',
+    row:[['link','小臂','×1'],['motor','STS3215','×1'],['horn','喇叭','×2'],['screw2','M2×6','×4'],['screw3','M3×6','×8']] },
+  { n:'05', key:'J4', title:'J4 腕部 + 舵机 5', sub:'腕部俯仰',
+    parts:['腕部连接件','舵机 5'],
+    screws:[['M2×6','×4','固定舵机 5'],['M3×6','×4','腕座固定']],
+    tips:['腕座先套到小臂端，再滑入舵机 5，4 颗 M2×6。',
+          '腕座 4 颗 M3×6 锁到结构上。',
+          '这一步之后手臂重心很靠前，下面垫个盒子再继续。'],
+    pit:'别先装舵机 5 再套腕座，顺序反了要整段拆回来。',
+    row:[['wrist','腕座','×1'],['motor','STS3215','×1'],['horn','喇叭','×2'],['screw2','M2×6','×4'],['screw3','M3×6','×4']] },
+  { n:'06', key:'J5/J6', title:'J5 腕转 + J6 夹爪', sub:'夹爪基座和两片爪片',
+    parts:['夹爪基座','爪片 ×2','舵机 6'],
+    screws:[['M3×6','×4','夹爪固定到喇叭'],['M2×6','×4','夹爪舵机两侧各 2'],['M3×6','×1','喇叭'],['M3×6','×8','爪片两侧各 4']],
+    tips:['夹爪先固定到舵机 5 的喇叭上，4 颗 M3×6。',
+          '夹爪舵机两侧各 2 颗 M2×6。',
+          '爪片两侧各 4 颗 M3×6，最后缠 3M 抓握胶带。'],
+    pit:'爪片装好后先手动开合几次，齿轮啮合顺畅再上电，否则容易扫齿。',
+    row:[['gripper','夹爪','×1'],['motor','STS3215','×1'],['horn','喇叭','×2'],['screw2','M2×6','×4'],['screw3','M3×6','×13']] },
+  { n:'07', key:'CAM', title:'腕部相机 + 走线', sub:'装相机，再把线走顺',
+    parts:['腕部相机','相机支架'],
+    screws:[['M3×6','×4','相机支架固定']],
+    tips:['先把相机支架装好，再穿线。','5264 线沿臂内侧走，每个关节处留 2–3 cm 余量。','最后把 1 号舵机接到控制板，整条臂就通了。'],
+    pit:'线绷直了转几次就断芯，宁可多一点余量也别拉紧。',
+    row:[['cam','相机','×1'],['screw3','M3×6','×4']] }
+];
+
+var STEP_NAMES = {
+  1:['Base','底座打印件'],
+  2:['Rotation_Pitch','回转座'],
+  3:['Upper_Arm','上臂连杆'],
+  4:['Lower_Arm','小臂连杆'],
+  5:['Wrist_Pitch_Roll','腕部连接件'],
+  6:['Fixed_Jaw','夹爪'],
+  7:['Right_Arm_Camera','腕部相机']
+};
+
+var DATA = window.ARM_DATA;
+var cur = 0, exploding = false, spinning = false, camAnim = null, baseMode = false;
+var scene, camera, renderer, controls, clock;
+var armRoot, partObjs = [], boltObjs = [], labelEls = [];
+var raycaster = new THREE.Raycaster();
+
+function init(){
+  var wrap = document.getElementById('wrap');
+  var canvas = document.getElementById('c');
+  renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.95;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0xf6f2ea, 1.6, 3.2);
+
+  camera = new THREE.PerspectiveCamera(32, 1, 0.01, 20);
+  camera.position.set(-0.62, 0.42, 0.44);
+
+  controls = new THREE.OrbitControls(camera, canvas);
+  controls.target.set(0, 0.175, 0.045);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.minDistance = 0.3;
+  controls.maxDistance = 2.2;
+  controls.maxPolarAngle = Math.PI * 0.52;
+  controls.update();
+
+  clock = new THREE.Clock();
+
+  // lights
+  var hemi = new THREE.HemisphereLight(0xffffff, 0xcfc6b2, 0.36);
+  scene.add(hemi);
+
+  var key = new THREE.DirectionalLight(0xfff4e6, 1.3);
+  key.position.set(0.7, 1.1, 0.9);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -0.6; key.shadow.camera.right = 0.6;
+  key.shadow.camera.top = 0.6; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.1; key.shadow.camera.far = 3;
+  key.shadow.bias = -0.0009;
+  key.shadow.radius = 3;
+  scene.add(key);
+
+  var fill = new THREE.DirectionalLight(0xd6e6ff, 0.35);
+  fill.position.set(-1.0, 0.5, 0.4);
+  scene.add(fill);
+
+  var rim = new THREE.DirectionalLight(0xffe2c4, 0.5);
+  rim.position.set(-0.3, 0.7, -1.2);
+  scene.add(rim);
+
+  // ground
+  var gtex = makeGroundTexture();
+  var ground = new THREE.Mesh(
+    new THREE.CircleGeometry(1.6, 72),
+    new THREE.MeshStandardMaterial({ map: gtex, roughness: 1, metalness: 0, transparent: true })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  ground.position.y = -0.002;
+  scene.add(ground);
+
+  armRoot = new THREE.Group();
+  armRoot.rotation.x = -Math.PI / 2;  // URDF Z-up -> three Y-up
+  scene.add(armRoot);
+
+  buildParts();
+  buildBolts();
+
+  window.addEventListener('resize', resize);
+  resize();
+  animate();
+  bindUI();
+  setStep(0);
+}
+
+function makeGroundTexture(){
+  var c = document.createElement('canvas');
+  c.width = c.height = 512;
+  var g = c.getContext('2d');
+  var grd = g.createRadialGradient(256,256,20,256,256,256);
+  grd.addColorStop(0,'rgba(255,253,247,1)');
+  grd.addColorStop(0.55,'rgba(244,240,231,1)');
+  grd.addColorStop(1,'rgba(243,240,233,0)');
+  g.fillStyle = grd; g.fillRect(0,0,512,512);
+  var t = new THREE.CanvasTexture(c);
+  t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+
+function decodeMesh(entry){
+  var bin = atob(entry.b);
+  var buf = new ArrayBuffer(bin.length);
+  var view = new Uint8Array(buf);
+  for (var i=0;i<bin.length;i++) view[i] = bin.charCodeAt(i);
+  var pos = new Float32Array(buf);
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.computeVertexNormals();
+  geo.computeBoundingBox();
+  return geo;
+}
+
+var MAT = {
+  print: new THREE.MeshStandardMaterial({ color: 0xC9C0AC, roughness: 0.8, metalness: 0.02 }),
+  motor: new THREE.MeshStandardMaterial({ color: 0x232A33, roughness: 0.38, metalness: 0.6 }),
+  bolt:  new THREE.MeshStandardMaterial({ color: 0x3E6FD0, roughness: 0.28, metalness: 0.85 })
+};
+var MAT_NEW = {
+  print: new THREE.MeshStandardMaterial({ color: 0xD85410, roughness: 0.62, metalness: 0.03, emissive: 0x5A1D00, emissiveIntensity: 0.12 }),
+  motor: new THREE.MeshStandardMaterial({ color: 0x2A313B, roughness: 0.42, metalness: 0.55, emissive: 0xD85410, emissiveIntensity: 0.1 }),
+  bolt:  new THREE.MeshStandardMaterial({ color: 0x2F6FEB, roughness: 0.28, metalness: 0.85, emissive: 0x1E4FA8, emissiveIntensity: 0.3 })
+};
+
+function buildParts(){
+  var geos = {};
+  for (var key in DATA.meshes){
+    if (!geos[key]) geos[key] = decodeMesh(DATA.meshes[key]);
+  }
+  for (var i=0;i<DATA.parts.length;i++){
+    var p = DATA.parts[i];
+    var isMotor = /_Motor\.stl$/.test(p.mesh) || /Camera/.test(p.mesh);
+    var mesh = new THREE.Mesh(geos[p.mesh], isMotor ? MAT.motor : MAT.print);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.matrixAutoUpdate = false;
+    mesh.matrix.fromArray(p.m);
+    mesh.matrix.decompose(mesh.position, mesh.quaternion, mesh.scale);
+    mesh.matrixAutoUpdate = true;
+
+    var holder = new THREE.Group();
+    holder.add(mesh);
+    var lb = mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrix);
+    holder.userData = { step: p.step, link: p.link, mesh: mesh, isMotor: isMotor, drop: 1, shown: false, lbox: lb, baseOff: 0 };
+    armRoot.add(holder);
+    partObjs.push(holder);
+  }
+}
+
+function makeBolt(){
+  var g = new THREE.Group();
+  var head = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.0024, 6), MAT.bolt);
+  head.position.y = 0.0055;
+  var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0020, 0.0020, 0.01, 10), MAT.bolt);
+  shaft.position.y = 0.001;
+  g.add(head); g.add(shaft);
+  g.traverse(function(o){ if(o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
+  return g;
+}
+
+function buildBolts(){
+  var baseP = null, servoP = null;
+  for (var q=0;q<partObjs.length;q++){
+    var lk = partObjs[q].userData.link;
+    if (lk === 'Base') baseP = partObjs[q];
+    if (lk === 'Base_geom_1') servoP = partObjs[q];
+  }
+  if (baseP && servoP){
+    var sb = servoP.userData.lbox;
+    var scx = (sb.min.x + sb.max.x) / 2, scy = (sb.min.y + sb.max.y) / 2;
+    for (var m2=0;m2<4;m2++){
+      var a2b = Math.PI/4 + m2*Math.PI/2;
+      var p2b = new THREE.Vector3(scx + Math.cos(a2b)*0.0135, scy + Math.sin(a2b)*0.0135, sb.min.z + 0.004);
+      var bl2 = makeBolt();
+      bl2.position.copy(p2b);
+      bl2.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,1));
+      bl2.userData = { step: 1, drop: 1, base: p2b.clone(), isBase: true };
+      armRoot.add(bl2); boltObjs.push(bl2);
+    }
+
+  }
+  var joints = DATA.joints;   // Rotation_L, Pitch_L, Elbow_L, Wrist_Pitch_L, Wrist_Roll_L, Jaw_L
+  var map = { 1:null, 2:0, 3:1, 4:2, 5:3, 6:4, 7:4 };
+  for (var step=1; step<=7; step++){
+    var ji = map[step];
+    if (ji === null || ji === undefined) continue;
+    var j = joints[ji];
+    var axis = new THREE.Vector3(j.axis[0], j.axis[1], j.axis[2]).normalize();
+    var up = Math.abs(axis.y) > 0.9 ? new THREE.Vector3(1,0,0) : new THREE.Vector3(0,1,0);
+    var u = new THREE.Vector3().crossVectors(axis, up).normalize();
+    var v = new THREE.Vector3().crossVectors(axis, u).normalize();
+    var q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0), axis);
+    for (var k=0;k<4;k++){
+      var a = Math.PI/4 + k*Math.PI/2;
+      var pos = new THREE.Vector3(j.pos[0], j.pos[1], j.pos[2])
+        .addScaledVector(u, Math.cos(a)*0.0145)
+        .addScaledVector(v, Math.sin(a)*0.0145)
+        .addScaledVector(axis, 0.012);
+      var b = makeBolt();
+      b.position.copy(pos);
+      b.quaternion.copy(q);
+      b.userData = { step: step, drop: 1, base: pos.clone() };
+      armRoot.add(b);
+      boltObjs.push(b);
+    }
+  }
+}
+
+function frameStep(imm){
+  armRoot.updateMatrixWorld(true);
+  var box = new THREE.Box3(), any = false;
+  for (var i=0;i<partObjs.length;i++){
+    if (!partObjs[i].visible) continue;
+    var lbx = partObjs[i].userData.lbox.clone();
+    if (baseMode && cur === 0 && partObjs[i].userData.step === 1){
+      lbx.translate(new THREE.Vector3(0, 0, partObjs[i].userData.link === 'Base' ? -0.035 : 0.07));
+    } else {
+      lbx.translate(expOff(partObjs[i].userData.step));
+    }
+    box.union(lbx.applyMatrix4(armRoot.matrixWorld));
+    any = true;
+  }
+  if (!any) return;
+  var c = box.getCenter(new THREE.Vector3());
+  var size = box.getSize(new THREE.Vector3());
+  var r = Math.max(size.x, size.y, size.z) * 0.5;
+  var dist = r / Math.tan(camera.fov * Math.PI / 360) * 1.15;
+  dist = Math.max(0.33, Math.min(1.5, dist));
+  var dir = new THREE.Vector3().subVectors(camera.position, controls.target);
+  if (dir.length() < 1e-3) dir.set(0.55, 0.38, 0.74);
+  dir.normalize();
+  var p1 = c.clone().addScaledVector(dir, dist);
+  if (imm){
+    camera.position.copy(p1); controls.target.copy(c); controls.update(); camAnim = null; return;
+  }
+  camAnim = { t:0, dur:0.6,
+    p0: camera.position.clone(), p1: p1,
+    t0: controls.target.clone(), t1: c.clone() };
+}
+
+function setStep(i){
+  cur = Math.max(0, Math.min(STEPS.length-1, i));
+  var s = STEPS[cur];
+
+  for (var k=0;k<partObjs.length;k++){
+    var o = partObjs[k], ud = o.userData;
+    var vis = ud.step <= cur+1;
+    if (vis && !ud.shown) ud.drop = 1;      // animate on reveal
+    if (!vis) ud.drop = 1;
+    ud.shown = vis;
+    o.visible = vis;
+    var isNew = ud.step === cur+1;
+    ud.mesh.material = isNew ? (ud.isMotor ? MAT_NEW.motor : MAT_NEW.print)
+                             : (ud.isMotor ? MAT.motor : MAT.print);
+  }
+  for (var b=0;b<boltObjs.length;b++){
+    var bo = boltObjs[b], bu = bo.userData;
+    var bvis = bu.step <= cur+1;
+    if (bvis && !bu.shown) bu.drop = 1;
+    if (!bvis) bu.drop = 1;
+    bu.shown = bvis;
+    bo.visible = bvis;
+    bo.children.forEach(function(m){ m.material = (bu.step === cur+1) ? MAT_NEW.bolt : MAT.bolt; });
+  }
+
+  document.getElementById('stepNo').innerHTML = s.n + '<small>/07</small>';
+  document.getElementById('stepTitle').textContent = s.title;
+  document.getElementById('stepSub').textContent = s.sub;
+  renderList(); renderPanel(s); renderRow(s); updateLabels();
+  if (!(location.search.indexOf('cam=') > -1)) frameStep();
+}
+
+function addLabel(text, target, offset){
+  var host = document.getElementById('labels');
+  var el = document.createElement('div');
+  el.className = 'plabel show';
+  el.textContent = text;
+  host.appendChild(el);
+  labelEls.push({ el: el, obj: target || null, pos: target ? null : offset, dy: target ? 0.01 : 0 });
+}
+
+function updateLabels(){
+  var host = document.getElementById('labels');
+  host.innerHTML = '';
+  labelEls = [];
+  var s = STEPS[cur];
+  if (!s) return;
+
+  if (baseMode && cur === 0){
+    for (var i=0;i<partObjs.length;i++){
+      var u = partObjs[i].userData;
+      if (u.link === 'Base') addLabel('底座壳', partObjs[i]);
+      if (u.link === 'Base_geom_1') addLabel('舵机 1（STS3215）', partObjs[i]);
+    }
+    addLabel('4× M2×6', null, new THREE.Vector3(0.062, -0.048, 0.062));
+    return;
+  }
+
+  var name = STEP_NAMES[cur+1];
+  if (!name) return;
+  var best = null, bestVol = -1;
+  for (var j=0;j<partObjs.length;j++){
+    var o = partObjs[j];
+    if (o.userData.step !== cur+1) continue;
+    var bb = o.userData.mesh.geometry.boundingBox;
+    var vol = (bb.max.x-bb.min.x)*(bb.max.y-bb.min.y)*(bb.max.z-bb.min.z);
+    if (vol > bestVol){ bestVol = vol; best = o; }
+  }
+  if (!best) return;
+  addLabel(name[1], best);
+}
+
+function updateLabelPositions(){
+  if (!labelEls.length) return;
+  var rect = renderer.domElement.getBoundingClientRect();
+  for (var i=0;i<labelEls.length;i++){
+    var L = labelEls[i];
+    var v = new THREE.Vector3();
+    if (L.pos){
+      v.copy(L.pos);
+      armRoot.localToWorld(v);
+    } else {
+      var m = L.obj.userData.mesh;
+      m.geometry.computeBoundingBox();
+      v.copy(m.geometry.boundingBox.getCenter(new THREE.Vector3()));
+      m.localToWorld(v);
+      v.y += 0.01;
+    }
+    v.project(camera);
+    var x = (v.x*0.5+0.5)*rect.width;
+    var y = (-v.y*0.5+0.5)*rect.height;
+    L.el.style.left = x + 'px';
+    L.el.style.top = (y - 14) + 'px';
+    L.el.style.display = v.z > 1 ? 'none' : 'block';
+  }
+}
+
+var _q = new THREE.Quaternion();
+function animate(){
+  requestAnimationFrame(animate);
+  var dt = Math.min(clock.getDelta(), 0.05);
+
+  for (var i=0;i<partObjs.length;i++){
+    var o = partObjs[i], ud = o.userData;
+    if (!o.visible) continue;
+    ud.drop += (0 - ud.drop) * Math.min(1, dt*9);
+    var d = ud.drop;
+    o.position.y = d * 0.09;
+    var sc = 1 - d*0.10;
+    o.scale.setScalar(sc);
+  }
+  for (var b=0;b<boltObjs.length;b++){
+    var bo = boltObjs[b], bu = bo.userData;
+    if (!bo.visible) continue;
+    bu.drop += (0 - bu.drop) * Math.min(1, dt*10);
+    bo.position.copy(bu.base).addScaledVector(new THREE.Vector3(0,1,0), bu.drop*0.06);
+  }
+
+  // explode
+  for (var p=0;p<partObjs.length;p++){
+    var po = partObjs[p];
+    var targetX = 0, targetZ = 0, targetY = 0;
+    if (baseMode && cur === 0 && po.userData.step === 1){
+      targetZ = (po.userData.link === 'Base') ? -0.035 : 0.07;
+    } else if (exploding){
+      var st = po.userData.step;
+      var eo = expOff(st);
+      targetX = eo.x; targetY = eo.y; targetZ = eo.z;
+    }
+    po.userData.ex = po.userData.ex || {x:0,y:0,z:0};
+    var e = po.userData.ex;
+    e.x += (targetX - e.x) * Math.min(1, dt*7);
+    e.y += (targetY - e.y) * Math.min(1, dt*7);
+    e.z += (targetZ - e.z) * Math.min(1, dt*7);
+    po.position.x = e.x; po.position.z = e.z;
+    po.position.y += e.y;
+  }
+  for (var bb=0;bb<boltObjs.length;bb++){
+    var b2 = boltObjs[bb];
+    var bud = b2.userData;
+    bud.ex = bud.ex || {x:0,y:0,z:0};
+    var tx=0,ty=0,tz=0;
+    if (bud.isBase){
+      b2.position.copy(bud.base);
+      b2.position.z = (baseMode && cur === 0) ? 0.055 : bud.base.z;
+      continue;
+    }
+    if (exploding){
+      var eo2 = expOff(bud.step);
+      tx = eo2.x; ty = eo2.y; tz = eo2.z;
+    }
+    bud.ex.x += (tx-bud.ex.x)*Math.min(1,dt*7);
+    bud.ex.y += (ty-bud.ex.y)*Math.min(1,dt*7);
+    bud.ex.z += (tz-bud.ex.z)*Math.min(1,dt*7);
+    b2.position.x += bud.ex.x; b2.position.z += bud.ex.z; b2.position.y += bud.ex.y;
+  }
+
+  if (spinning) armRoot.rotation.z += dt*0.35;
+
+  if (camAnim){
+    camAnim.t += dt;
+    var kk = Math.min(1, camAnim.t / camAnim.dur);
+    var ee = 1 - Math.pow(1-kk, 3);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, ee);
+    controls.target.lerpVectors(camAnim.t0, camAnim.t1, ee);
+    if (kk >= 1) camAnim = null;
+  }
+
+  controls.update();
+  updateLabelPositions();
+  renderer.render(scene, camera);
+  if (location.search.indexOf('debug=1') > -1) document.title = 'cam ' + camera.position.toArray().map(function(v){return v.toFixed(2);}).join(',') + ' | asp ' + camera.aspect.toFixed(2) + ' | size ' + renderer.domElement.width + 'x' + renderer.domElement.height;
+}
+
+function expOff(st){
+  if (!exploding) return new THREE.Vector3();
+  return axisForStep(st).multiplyScalar((st-1) * 0.016);
+}
+
+function axisForStep(st){
+  var map = { 1:null, 2:0, 3:1, 4:2, 5:3, 6:4, 7:4 };
+  var ji = map[st];
+  if (ji === null || ji === undefined) return new THREE.Vector3(0,0,1);
+  var j = DATA.joints[ji];
+  return new THREE.Vector3(j.axis[0], j.axis[1], j.axis[2]).normalize();
+}
+
+function resize(){
+  var wrap = document.getElementById('wrap');
+  var w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+
+function bindUI(){
+  document.getElementById('explodeBtn').onclick = function(){
+    exploding = !exploding;
+    this.classList.toggle('on', exploding);
+    frameStep();
+  };
+  document.getElementById('spinBtn').onclick = function(){
+    spinning = !spinning;
+    this.classList.toggle('on', spinning);
+  };
+  var bb = document.getElementById('baseBtn');
+  bb.onclick = function(){
+    if (cur !== 0) setStep(0);
+    baseMode = !baseMode;
+    this.classList.toggle('on', baseMode);
+    updateLabels();
+  };
+  controls.addEventListener('start', function(){ camAnim = null; });
+  document.getElementById('resetBtn').onclick = function(){
+    camera.position.set(-0.62, 0.42, 0.44);
+    controls.target.set(0, 0.175, 0.045);
+    armRoot.rotation.z = 0;
+    spinning = false;
+    document.getElementById('spinBtn').classList.remove('on');
+    controls.update();
+    frameStep();
+  };
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight') setStep(cur+1);
+    if (e.key === 'ArrowLeft') setStep(cur-1);
+    if (e.key >= '1' && e.key <= '7') setStep(parseInt(e.key,10)-1);
+  });
+  document.getElementById('stepList').addEventListener('click', function(e){
+    var b = e.target.closest('.stepbtn');
+    if (b) setStep(parseInt(b.getAttribute('data-i'),10));
+  });
+  window.addEventListener('resize', resize);
+}
+
+function renderList(){
+  var el = document.getElementById('stepList');
+  var h = '';
+  for (var i=0;i<STEPS.length;i++){
+    var s = STEPS[i];
+    h += '<button class="stepbtn' + (i===cur?' active':'') + '" data-i="' + i + '">' +
+         '<span class="num">' + s.n + '</span>' +
+         '<span class="t">' + s.title + '</span>' +
+         '<span class="m">' + s.screws.slice(0,2).map(function(x){return x[0]+x[1];}).join(' · ') + (s.screws.length>2?' +':'') + '</span></button>';
+  }
+  el.innerHTML = h;
+}
+
+function renderPanel(s){
+  var h = '<h3>本步新增</h3><div class="pchips">';
+  for (var i=0;i<s.parts.length;i++) h += '<span class="pchip">' + s.parts[i] + '</span>';
+  h += '</div><h3>螺丝</h3><table class="scr">';
+  for (var j=0;j<s.screws.length;j++){
+    h += '<tr><td>' + s.screws[j][0] + '</td><td>' + s.screws[j][1] + '</td><td>' + s.screws[j][2] + '</td></tr>';
+  }
+  h += '</table><h3>装配要点</h3><ol class="tips">';
+  for (var k=0;k<s.tips.length;k++) h += '<li>' + s.tips[k] + '</li>';
+  h += '</ol><div class="pit"><b>别踩坑 · </b>' + s.pit + '</div>';
+  document.getElementById('panel').innerHTML = h;
+}
+
+function icon(kind){
+  var P = 'stroke="#171a1f" stroke-width="1.8" stroke-linejoin="round"';
+  switch(kind){
+    case 'base': return '<svg viewBox="0 0 44 44" width="38" height="38"><path d="M8 34h28l-4-9H12z" fill="url(#gP)" ' + P + '/><path d="M6 36h32" stroke="#171a1f" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    case 'link': return '<svg viewBox="0 0 44 44" width="38" height="38"><rect x="6" y="18" width="32" height="10" rx="5" fill="#e7e2d6" ' + P + '/><circle cx="8" cy="23" r="5.5" fill="#d7dde5" ' + P + '/><circle cx="36" cy="23" r="5.5" fill="#d7dde5" ' + P + '/></svg>';
+    case 'wrist': return '<svg viewBox="0 0 44 44" width="38" height="38"><path d="M14 34h16l-2-8H16z" fill="#e7e2d6" ' + P + '/><circle cx="22" cy="18" r="7" fill="#e7e2d6" ' + P + '/><circle cx="22" cy="18" r="3" fill="#d7dde5" stroke="#171a1f" stroke-width="1.4"/></svg>';
+    case 'gripper': return '<svg viewBox="0 0 44 44" width="38" height="38"><rect x="12" y="24" width="20" height="9" rx="3" fill="#e7e2d6" ' + P + '/><rect x="13" y="7" width="5" height="18" rx="2.5" fill="#e7e2d6" ' + P + '/><rect x="26" y="7" width="5" height="18" rx="2.5" fill="#e7e2d6" ' + P + '/></svg>';
+    case 'cam': return '<svg viewBox="0 0 44 44" width="38" height="38"><rect x="7" y="13" width="30" height="20" rx="5" fill="#e7e2d6" ' + P + '/><circle cx="23" cy="23" r="6.5" fill="#1d2733" stroke="#171a1f" stroke-width="1.8"/><circle cx="23" cy="23" r="3" fill="#5fa8d8"/></svg>';
+    case 'motor': return '<svg viewBox="0 0 44 44" width="38" height="38"><rect x="12" y="12" width="20" height="24" rx="4" fill="#2b333e" stroke="#0e1218" stroke-width="1.8"/><ellipse cx="22" cy="12" rx="10" ry="4" fill="#5d6976" stroke="#0e1218" stroke-width="1.5"/><circle cx="22" cy="12" r="3.4" fill="#d7dde5" stroke="#0e1218" stroke-width="1.2"/></svg>';
+    case 'horn': return '<svg viewBox="0 0 44 44" width="38" height="38"><circle cx="22" cy="22" r="11" fill="#d7dde5" stroke="#171a1f" stroke-width="1.8"/><circle cx="22" cy="22" r="3" fill="#9aa6b3" stroke="#171a1f" stroke-width="1.2"/><circle cx="22" cy="14.5" r="1.6" fill="#171a1f" opacity=".55"/><circle cx="28.5" cy="26" r="1.6" fill="#171a1f" opacity=".55"/><circle cx="15.5" cy="26" r="1.6" fill="#171a1f" opacity=".55"/></svg>';
+    case 'screw2': return '<svg viewBox="0 0 44 44" width="38" height="38"><circle cx="22" cy="22" r="10" fill="#2f6feb" stroke="#17264a" stroke-width="1.8"/><text x="22" y="26.6" font-size="11" font-weight="800" fill="#fff" text-anchor="middle" font-family="sans-serif">2</text></svg>';
+    case 'screw3': return '<svg viewBox="0 0 44 44" width="38" height="38"><circle cx="22" cy="22" r="11.5" fill="#2f6feb" stroke="#17264a" stroke-width="1.8"/><text x="22" y="26.8" font-size="12" font-weight="800" fill="#fff" text-anchor="middle" font-family="sans-serif">3</text></svg>';
+  }
+  return '';
+}
+
+function renderRow(s){
+  var h = '<span class="lbl">本步物料</span>';
+  for (var i=0;i<s.row.length;i++){
+    h += '<div class="ei"><div class="ic">' + icon(s.row[i][0]) + '</div><div class="nm">' + s.row[i][1] + '</div><div class="qt">' + s.row[i][2] + '</div></div>';
+    if (i < s.row.length-1) h += '<span class="plus">+</span>';
+  }
+  h += '<span class="arrow">→</span><div class="ei"><div class="ic">' +
+       '<svg viewBox="0 0 44 44" width="38" height="38"><path d="M12 38h20l-3-8h-14z" fill="#ef7a2b" stroke="#b9541a" stroke-width="1.6"/><rect x="19" y="16" width="6" height="14" rx="3" fill="#ef7a2b" stroke="#b9541a" stroke-width="1.6"/><rect x="15" y="10" width="14" height="7" rx="3" fill="#ef7a2b" stroke="#b9541a" stroke-width="1.6"/></svg>' +
+       '</div><div class="nm">' + s.key + '</div><div class="qt">完成</div></div>';
+  document.getElementById('explodeRow').innerHTML = h;
+}
+
+try{ init(); }catch(e){ document.title = 'INIT ERR: ' + e.message + ' || ' + String(e.stack).split('\n').slice(0,3).join(' ~ '); }
+
+var STATIC = location.search.indexOf('static=1') > -1;
+if (STATIC){
+  for (var si=0; si<partObjs.length; si++) partObjs[si].userData.drop = 0;
+  for (var sb=0; sb<boltObjs.length; sb++) boltObjs[sb].userData.drop = 0;
+}
+
+var qCam = location.search.match(/cam=([-\d.,]+)/);
+if (qCam){
+  var cp = qCam[1].split(',').map(Number);
+  if (cp.length === 6){
+    camera.position.set(cp[0], cp[1], cp[2]);
+    controls.target.set(cp[3], cp[4], cp[5]);
+    controls.update();
+    camAnim = null;
+  }
+}
+
+var qs = location.search.match(/step=(\d+)/);
+if (qs) setStep(parseInt(qs[1],10)-1);
+if (location.search.indexOf('base=1') > -1){
+  baseMode = true;
+  document.getElementById('baseBtn').classList.add('on');
+  updateLabels();
+}
+if (STATIC){
+  for (var si2=0; si2<partObjs.length; si2++) partObjs[si2].userData.drop = 0;
+  for (var sb2=0; sb2<boltObjs.length; sb2++) boltObjs[sb2].userData.drop = 0;
+  frameStep(true);
+}
+if (location.search.indexOf('explode=1') > -1){ exploding = true; document.getElementById('explodeBtn').classList.add('on'); }
+</script>
+</body>
+</html>
