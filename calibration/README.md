@@ -33,7 +33,7 @@ macOS 上是 `/dev/cu.usbmodem*`，Linux 上是 `/dev/ttyACM*`。
 | 2 | 肩部抬升 | −1466 | 30 – 2430 | 211° |
 | 3 | 肘部 | −864 | 0 – 2221 | 195° |
 | 4 | 腕部俯仰 | −1372 | 45 – 2380 | 205° |
-| 5 | 腕部回转 | −1761 | 20 – 3800 | 332° |
+| 5 | 腕部回转 | 651 | 60 – 3800（硬端 29 / 3839） | 335° |
 | 6 | 夹爪 | −327 | 25（闭合）– 1486（全开） | 128° |
 
 全部经**主动运动**实测，不是手册值。
@@ -58,6 +58,43 @@ python3 tools/xl.py homing --port P --id 1 --value -1100
 python3 tools/xl.py goto  --port P --id 1 --target 1200
 python3 tools/xl.py release --port P --ids 1-6
 ```
+
+## 自动标定（推荐）
+
+`tools/auto_calibrate.py` 会自己扫两端硬限位、算零偏、写 EEPROM 并回读验证。人只需要站在
+12 V 电源旁边，并保证腕部/头部相机的线束在扫掠范围外。
+
+```bash
+# 先看计划（不开串口、不动）
+PYTHONPATH=$PWD/tools .venv/bin/python tools/auto_calibrate.py --board A --dry-run
+
+# 全量标定（一次只跑一块板；两块板同时动会跳 C300 保护）
+PYTHONPATH=$PWD/tools .venv/bin/python tools/auto_calibrate.py \
+  --port /dev/cu.usbmodemXXXX --board A --start-pose --update-json
+
+# 快速体检：不撞硬限位、不写 EEPROM
+PYTHONPATH=$PWD/tools .venv/bin/python tools/auto_calibrate.py \
+  --port /dev/cu.usbmodemXXXX --board A --verify-only
+```
+
+速度模型（默认值）：
+
+| 阶段 | 参数 | 速率 |
+|---|---|---|
+| 快速行进 | `--fast-step 10 --fast-dwell 0.02` | 500 counts/s |
+| 慢速逼近（唯一允许撞限位的一段） | `--step 4 --dwell 0.03` | 133 counts/s |
+| 提前切慢速 | `--slow-zone 200` | 距参考端点 200 counts |
+
+预期时间（默认参数、不含串口开销）：A 板 8 关节约 4 分钟，B 板 6 关节约 3 分钟；实际跑一次
+通常 10–15 分钟（旧版默认参数单板就要 15–25 分钟）。`--verify-only` 全机约 2–4 分钟。
+
+安全与精度行为：
+
+- 只有**慢速段**会撞机械限位；快速段一旦遇到负载/跟踪异常就先停、退 80 counts，再用慢速重测那端。
+- 跨度检查：首次对人工参考用 5 % 容差，之后对上次自动标定用 2 % 容差；超差直接 abort，不写 offset。
+- 零偏漂移超过 60 counts（5.3°）会打 WARNING —— 重新装过舵盘/夹爪后属正常，但会提醒核对螺丝。
+- `--torque-limit 700` 在标定某个关节时临时把它的输出限到 70 %，结束恢复（SRAM，掉电自动清零）。
+- 首次务必先 `--joints 6`（夹爪）单关节试跑；脚本目前只在 `--self-test` 的仿真里验证过。
 
 ## 换机后第一次要做的三件事
 
