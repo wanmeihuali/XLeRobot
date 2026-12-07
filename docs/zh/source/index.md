@@ -10,7 +10,7 @@
 :::
 
 :::{container} xl-cta
-[开始组装](hardware/index.md) [在线仿真](simulation/index.md) <a href="#film">观看视频</a> [在 GitHub 上查看](https://github.com/Vector-Wangel/XLeRobot)
+[开始组装](hardware/index.md) [在线仿真](simulation/index.md) <a class="xl-buy" href="https://e.tb.cn/h.SZFbBgZABZ8zRPe?tk=ba514rTBRjQ">购买套件 3699￥<small>淘宝</small></a> <a href="#film">观看视频</a> [在 GitHub 上查看](https://github.com/Vector-Wangel/XLeRobot)
 :::
 
 :::{container} xl-badges

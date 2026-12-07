@@ -49,28 +49,24 @@
     {
       "id": 5,
       "name": "wrist_roll",
-      "homing": 651,
+      "homing": 1655,
       "range": [
-        60,
-        3800
+        53,
+        3859
       ],
-      "hard_limits": [
-        29,
-        3839
-      ],
-      "span_deg": 334.7,
-      "status": "re-measured 2026-11-30 after the gripper was re-seated on the horn; range crosses register zero"
+      "span_deg": 334.5,
+      "status": "re-measured 2026-12-06 (gripper re-seated on the horn since the November run)"
     },
     {
       "id": 6,
       "name": "gripper",
-      "homing": -327,
+      "homing": -143,
       "range": [
-        25,
-        1486
+        55,
+        1448
       ],
-      "span_deg": 128.4,
-      "note": "25=closed, 1486=open"
+      "span_deg": 122.4,
+      "status": "re-measured 2026-12-06"
     }
   ],
   "head": {
