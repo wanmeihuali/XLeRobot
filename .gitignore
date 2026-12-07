@@ -125,3 +125,6 @@ dashboard/static/qa/
 dashboard/.backup-*/
 dashboard/calibration_state*.json
 dashboard/.dashboard.lock
+
+# one-off calibration sweep dumps
+calibration/raw/bounded_*.json
