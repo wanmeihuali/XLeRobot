@@ -113,3 +113,15 @@ docs/*/source/_build/
 # local bring-up scratch
 .pydeps/
 tools/_scratch/
+
+# calibration runtime outputs (sim exports)
+calibration/lerobot/*.sim.json
+
+calibration/lerobot/backups/
+
+# dashboard runtime / QA evidence (keep source, not generated screenshots/state)
+dashboard/qa/
+dashboard/static/qa/
+dashboard/.backup-*/
+dashboard/calibration_state*.json
+dashboard/.dashboard.lock

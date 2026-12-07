@@ -150,6 +150,12 @@ def decode_homing(raw):
     return -magnitude if raw & 0x800 else magnitude
 
 
+def wrap_signed(value):
+    """Fold a register delta into [-2047, 2047] (the homing offset domain)."""
+    value = int(value) % 4096
+    return value - 4096 if value > 2047 else value
+
+
 def clamp(v, lo, hi):
     return max(lo, min(hi, v))
 
@@ -420,25 +426,46 @@ def preflight(io, cfg, selected=None, widen=True):
     # A joint with Min/Max_Position_Limit already written would clamp the goal
     # before the mechanical stop, so widen the limits while measuring.
     widened = set()
+    old_limits = {}
     if not widen:
-        return ids, widened
+        return ids, widened, old_limits
     for sid in (selected if selected is not None else cfg.position):
         lo, hi = io.limit(sid, "min"), io.limit(sid, "max")
+        old_limits[sid] = (lo, hi)
         if (lo, hi) != (0, 4095):
             log(f"id {sid}: widening position limits {lo}..{hi} -> 0..4095 for measurement")
             io.set_limit(sid, "min", 0)
             io.set_limit(sid, "max", 4095)
             widened.add(sid)
-    return ids, widened
+    return ids, widened, old_limits
 
 
 def hold_all(io, ids, cfg):
+    """Enable torque on every joint without moving any of them.
+
+    A joint whose reported position sits outside its own Min/Max_Position_Limit
+    gets its goal silently clamped by the servo, so enabling torque would make
+    it jump to the limit -- common right after the arm was pushed around by
+    hand.  Widen just enough to hold it where it is; the returned map lets the
+    caller restore those limits, exactly like the preflight widening.
+    """
+    widened = {}
     for sid in ids:
         if io.byte(sid, "torque") == 0:
-            io.write_goal(sid, io.pos(sid))
+            pos = io.pos(sid)
+            lo, hi = io.limit(sid, "min"), io.limit(sid, "max")
+            if pos < lo or pos > hi:
+                new_lo, new_hi = min(lo, pos), max(hi, pos)
+                io.set_limit(sid, "min", new_lo)
+                io.set_limit(sid, "max", new_hi)
+                widened[sid] = (lo, hi)
+                log(f"id {sid}: pos {pos} outside limits {lo}..{hi}; widened to "
+                    f"{new_lo}..{new_hi} so enabling torque does not jump")
+            io.write_goal(sid, pos)
     for sid in ids:
         io.set_torque(sid, 1)
     time.sleep(cfg.settle_s)
+    return widened
 
 
 def pose_targets(io, board, ref, limits=None):
@@ -486,7 +513,7 @@ def move_all_to(io, targets, cfg):
         io.set_torque(sid, 1)
     time.sleep(cfg.settle_s)
     travel = max(abs(targets[sid] - goals[sid]) for sid in goals)
-    deadline = now() + travel / max(step / dwell, 1) * 3 + 10
+    deadline = now() + travel / max(step / dwell, 1) * 10 + 20
     tick = 0
     while True:
         moving = [sid for sid in goals if goals[sid] != targets[sid]]
@@ -504,7 +531,7 @@ def move_all_to(io, targets, cfg):
         if now() > deadline:
             raise RuntimeError("timeout moving to the start pose")
     # wait until every joint has actually arrived, not just the goal registers
-    settle_deadline = now() + 5.0
+    settle_deadline = now() + 20.0
     while now() < settle_deadline:
         states = {sid: io.state(sid) for sid in targets}
         for st in states.values():
@@ -534,7 +561,8 @@ def ramp_joint(io, sid, target, cfg, step=None, dwell=None):
     io.write_goal(sid, goal)
     io.set_torque(sid, 1)
     time.sleep(cfg.settle_s)
-    deadline = now() + abs(target - goal) / max(step / dwell, 1) * 4 + 10
+    # Generous runaway bound; real stalls are caught by the progress watchdog.
+    deadline = now() + abs(target - goal) / max(step / dwell, 1) * 10 + 15
     last_move = now()
     last_pos = goal
     while goal != target:
@@ -584,13 +612,58 @@ def _move_fast(io, sid, target, cfg):
     time.sleep(cfg.backoff_s)
 
 
+HOMING_SHIFT = 1900  # inside the 11-bit sign-magnitude homing range
+
+
+def _shift_homing_for_register(io, sid, direction, cfg):
+    """Move the reported position away from the 0/4095 boundary.
+
+    Sweeping down stalls at register 0; sweeping up stalls at 4095.  Changing
+    the homing offset by -SHIFT / +SHIFT moves the reported position by
+    +SHIFT / -SHIFT.  Torque is briefly released so the servo does not chase the
+    shifted goal.  Returns the effective offset change.
+    """
+    current = decode_homing(io.homing_raw(sid))
+    delta = -HOMING_SHIFT if direction < 0 else HOMING_SHIFT
+    new_homing = wrap_signed(current + delta)
+    if abs(new_homing) > 1800:
+        # A shift that lands beyond the reliable range would make the joint run
+        # away instead of letting us finish the sweep.
+        raise RuntimeError(
+            f"id {sid}: sweeping across register 0 needs homing {new_homing} "
+            f"(>1800, where the position loop is unreliable); re-seat the horn "
+            "or start the sweep from a different pose")
+    io.set_torque(sid, 0)
+    time.sleep(cfg.settle_s / 2)
+    pre = io.pos(sid)
+    io.set_homing(sid, new_homing)
+    pos = io.pos(sid)
+    if wrap_signed(pos - pre) != wrap_signed(-delta):
+        io.set_homing(sid, current)
+        io.set_torque(sid, 1)
+        raise RuntimeError(
+            f"id {sid}: homing shift did not verify (reported moved "
+            f"{wrap_signed(pos - pre)}, expected {wrap_signed(-delta)}); "
+            "offset restored")
+    io.write_goal(sid, pos)
+    io.set_torque(sid, 1)
+    time.sleep(cfg.settle_s)
+    log(f"    id {sid}: register boundary; shifted homing {current} -> "
+        f"{new_homing}, reported pos {pos}")
+    return wrap_signed(new_homing - current)
+
+
 def _sweep_phase(io, sid, direction, cfg, hold_ids, target, step, dwell,
-                 stall_s, load_stop, current_stop, phase):
+                 stall_s, load_stop, current_stop, phase, shift_state=None):
     """Advance the goal by `step` every `dwell` until target/stop/timeout.
 
     target=None keeps going until the stop.  Returns (end_position, reason,
     peak_load) with reason in {target, load, stall, register-limit}; load and
     stall mean "end of travel", the span check decides later whether it was real.
+    When `shift_state` is given (a dict with "total"), hitting a register
+    boundary shifts the homing offset and keeps sweeping instead of giving up;
+    the total shift lets the caller map the measured end back to the original
+    frame.
     """
     st = io.state(sid)
     goal = st.pos
@@ -602,12 +675,23 @@ def _sweep_phase(io, sid, direction, cfg, hold_ids, target, step, dwell,
     started = now()
     peak_load = 0
     tick = 0
+    total = 0 if shift_state is None else shift_state.get("total", 0)
+    target_cur = None if target is None else (target - total) % 4096
     while True:
-        if target is not None and (target - goal) * direction <= 0:
+        if target is not None and (target_cur - goal) * direction <= 0:
             return st.pos, "target", peak_load
         nxt = goal + direction * step
         if nxt < 0 or nxt > 4095:
-            return st.pos, "register-limit", peak_load
+            if shift_state is None:
+                return st.pos, "register-limit", peak_load
+            delta = _shift_homing_for_register(io, sid, direction, cfg)
+            shift_state["total"] = (shift_state.get("total", 0) + delta) % 4096
+            goal = io.pos(sid)
+            last_pos = goal
+            last_change = now()
+            if target is not None:
+                target_cur = (target - shift_state["total"]) % 4096
+            continue
         goal = nxt
         io.write_goal(sid, goal)
         time.sleep(dwell)
@@ -634,7 +718,8 @@ def _sweep_phase(io, sid, direction, cfg, hold_ids, target, step, dwell,
             raise RuntimeError(f"id {sid} sweep timeout ({phase})")
 
 
-def sweep_to_end(io, sid, direction, cfg, hold_ids=(), expected_end=None):
+def sweep_to_end(io, sid, direction, cfg, hold_ids=(), expected_end=None,
+                 shift_state=None):
     """Ramp into one mechanical stop; return (end_position, reason, peak_load).
 
     The stop is detected when the goal keeps advancing but the position no
@@ -646,24 +731,25 @@ def sweep_to_end(io, sid, direction, cfg, hold_ids=(), expected_end=None):
     ramp.  If the stop arrives earlier than predicted (re-seated horn, stale
     reference) the joint backs off and that end is measured again at the slow
     rate, so the recorded position always comes from the same criterion.
+
+    The returned end is expressed in the original (pre-shift) reported frame:
+    a range that crosses register 0/4095 is measured by shifting the homing
+    offset mid-sweep, and the shift total is folded back in.
     """
     st = io.state(sid)
     start_pos = st.pos
     peak = 0
     fast = cfg.fast_step > cfg.step and cfg.fast_dwell < cfg.dwell
     if fast and expected_end is not None:
-        fast_target = int(clamp(expected_end - direction * cfg.slow_zone, 0, 4095))
+        total = 0 if shift_state is None else shift_state.get("total", 0)
+        expected_cur = (expected_end - total) % 4096
+        fast_target = int(clamp(expected_cur - direction * cfg.slow_zone, 0, 4095))
         if (fast_target - start_pos) * direction > cfg.fast_step:
             end, reason, peak = _sweep_phase(
                 io, sid, direction, cfg, hold_ids, fast_target,
                 cfg.fast_step, cfg.fast_dwell, cfg.fast_stall_s,
-                cfg.fast_load_stop, cfg.fast_current_stop, "fast")
+                cfg.fast_load_stop, cfg.fast_current_stop, "fast", shift_state)
             log(f"    id {sid}: fast travel to {fast_target}, ended {end} ({reason})")
-            if reason == "register-limit":
-                back = int(clamp(end - direction * cfg.backoff, 0, 4095))
-                _move_fast(io, sid, back, cfg)
-                log(f"    id {sid}: register limit at {end}")
-                return end, reason, peak
             if reason in ("load", "stall"):
                 # the real stop is closer than the reference said: retreat and
                 # measure that end again with the slow, guarded ramp
@@ -672,19 +758,22 @@ def sweep_to_end(io, sid, direction, cfg, hold_ids=(), expected_end=None):
                 log(f"    id {sid}: stop arrived early at {end}, "
                     f"slow re-approach from {back}")
 
-    end_pos, reason, phase_peak = _sweep_phase(
+    end_cur, reason, phase_peak = _sweep_phase(
         io, sid, direction, cfg, hold_ids, None,
-        cfg.step, cfg.dwell, cfg.stall_s, cfg.load_stop, cfg.current_stop, "slow")
+        cfg.step, cfg.dwell, cfg.stall_s, cfg.load_stop, cfg.current_stop, "slow",
+        shift_state)
     peak = max(peak, phase_peak)
     # back off so the joint is not left pressing into the stop
-    back = int(clamp(end_pos - direction * cfg.backoff, 0, 4095))
+    back = int(clamp(end_cur - direction * cfg.backoff, 0, 4095))
     io.write_goal(sid, back)
     time.sleep(cfg.backoff_s)
     st = io.state(sid)
     guard(st, cfg)
-    log(f"    id {sid}: end {end_pos} ({reason}), backed off to {st.pos}, "
+    total = 0 if shift_state is None else shift_state.get("total", 0)
+    end = (end_cur + total) % 4096
+    log(f"    id {sid}: end {end} ({reason}), backed off to {st.pos}, "
         f"peak load {peak}")
-    return end_pos, reason, peak
+    return end, reason, peak
 
 
 def move_to_mid(io, sid, low, high, cfg):
@@ -729,111 +818,177 @@ def calibrate_joint(io, board, sid, ref_entry, cfg):
     time.sleep(cfg.settle_s)
 
     hold_ids = tuple(cfg.position)
-    expected_low, expected_high = expected_ends(io, sid, ref_entry)
-    low, reason_low, peak_low = sweep_to_end(
-        io, sid, -1, cfg, hold_ids, expected_low)
-    high, reason_high, peak_high = sweep_to_end(
-        io, sid, +1, cfg, hold_ids, expected_high)
-    move_to_mid(io, sid, low, high, cfg)
+    orig_homing = decode_homing(io.homing_raw(sid))
 
-    if low >= high:
-        raise RuntimeError(f"id {sid}: measured low {low} >= high {high}")
-
-    span = high - low
-    # Sanity check against the reference span.  The span only changes when the
-    # mechanical travel changes (obstruction, cable, cracked gear, worn stop);
-    # a horn that slipped a tooth or a servo that moved in its bracket does NOT
-    # change it, only the phase -- that is reported below as a homing drift.
-    # Two bands:
-    #   * manual reference  -> 5 % / 60 counts (it was a hand measurement)
-    #   * previous auto-run -> 2 % / 60 counts (machine-measured travel)
-    span_ref = span_tol = span_basis = None
+    # A stale homing offset can park the whole travel across register 0/4095
+    # (common after re-seating a horn).  If the reference predicts that, shift
+    # the offset once so the range starts inside the register.  A re-seat that
+    # is not in the reference is handled later by shifting mid-sweep.
+    ref_limits = None
     if ref_entry is not None:
-        hard = ref_entry.get("hard_limits")
-        limits = hard or ref_entry.get("range")
-        if limits:
-            span_ref = int(limits[1]) - int(limits[0])
-            span_basis = "previous auto-calibration" if hard else "manual reference"
-            frac = cfg.span_drift_frac if hard else cfg.span_tol_frac
-            span_tol = max(int(frac * span_ref), cfg.span_tol_abs)
-            if abs(span - span_ref) > span_tol:
-                raise RuntimeError(
-                    f"id {sid}: measured span {span} differs from the {span_basis} "
-                    f"span {span_ref} by more than {span_tol} counts; refusing to "
-                    "write an offset. Check for an obstruction or a slipped horn."
-                )
-            log(f"    span {span} ({span_basis} {span_ref}, tol +-{span_tol})")
+        ref_limits = ref_entry.get("hard_limits") or ref_entry.get("range")
+    if ref_limits and "homing" in ref_entry:
+        span_ref = int(ref_limits[1]) - int(ref_limits[0])
+        homing_now = decode_homing(io.homing_raw(sid))
+        homing_ref = int(ref_entry["homing"])
+        pred_low = wrap_signed(int(ref_limits[0]) + homing_ref - homing_now)
+        pred_high = pred_low + span_ref
+        crosses = (pred_low >= pred_high
+                   or pred_low < cfg.low_margin
+                   or pred_high > 4095 - cfg.low_margin)
+        if crosses and 0 < span_ref <= 4095 - 2 * cfg.low_margin:
+            delta = wrap_signed(pred_low - cfg.low_margin)
+            new_h = wrap_signed(homing_now + delta)
+            if abs(new_h) > 1800:
+                # build_log.md: |H| above ~1800 makes the position loop run away
+                # (it was measured at -1825).  This pre-shift is only a guess
+                # from the reference file; skipping it costs one register-boundary
+                # shift during the sweep, which is measured rather than guessed.
+                log(f"    id {sid}: pre-centering would need homing {new_h} "
+                    f"(>1800 where the position loop is unreliable); skipping it "
+                    "and letting the sweep shift on demand")
+                new_h = homing_now
+            if delta and new_h != homing_now:
+                io.set_torque(sid, 0)
+                time.sleep(cfg.settle_s / 2)
+                pre = io.pos(sid)
+                io.set_homing(sid, new_h)
+                post = io.pos(sid)
+                if wrap_signed(post - pre) != wrap_signed(-delta):
+                    io.set_homing(sid, homing_now)
+                    io.write_goal(sid, io.pos(sid))
+                    log("    WARNING: pre-centering shift did not verify; "
+                        "continuing without it")
+                else:
+                    io.write_goal(sid, post)
+                    log(f"    id {sid}: pre-centered range inside the register "
+                        f"(homing {homing_now} -> {new_h})")
+                io.set_torque(sid, 1)
+                time.sleep(cfg.settle_s)
 
-    # choose where the measured span should sit in the 0-4095 register
-    low_margin = cfg.low_margin
-    desired_low = low_margin
-    desired_high = desired_low + span
-    if desired_high > 4095 - low_margin:
-        desired_low = 4095 - low_margin - span
-        desired_high = 4095 - low_margin
-    if desired_low < 0:
-        raise RuntimeError(f"id {sid}: span {span} does not fit in the register")
-    soft_low = desired_low + cfg.soft_margin
-    soft_high = desired_high - cfg.soft_margin
+    base_homing = decode_homing(io.homing_raw(sid))
+    shift_state = {"total": 0}
+    committed = False
+    try:
+        expected_low, expected_high = expected_ends(io, sid, ref_entry)
+        low, reason_low, peak_low = sweep_to_end(
+            io, sid, -1, cfg, hold_ids, expected_low, shift_state)
+        high, reason_high, peak_high = sweep_to_end(
+            io, sid, +1, cfg, hold_ids, expected_high, shift_state)
 
-    # Feetech: Present_Position = Actual_Position - Homing_Offset
-    old_homing = decode_homing(io.homing_raw(sid))
-    want_shift = desired_low - low
-    new_homing = old_homing - want_shift
-    if abs(new_homing) > 2047:
-        raise RuntimeError(f"id {sid}: computed homing {new_homing} out of range")
-    if abs(new_homing) > 1800:
-        raise RuntimeError(
-            f"id {sid}: computed homing {new_homing} exceeds the ~1800 limit where "
-            "the position loop becomes unreliable; refusing to write"
-        )
-    log(f"    hard {low}..{high} -> desired {desired_low}..{desired_high}; "
-        f"homing {old_homing} -> {new_homing}")
-    homing_drift = new_homing - old_homing
-    if abs(homing_drift) > cfg.homing_warn:
-        log(f"    WARNING: homing moved {homing_drift:+d} counts since the "
-            "reference; the joint was re-seated, a horn slipped, or the old "
-            "offset was stale.  The new offset is valid, but check the horn "
-            "and bracket fasteners before trusting repeatability.")
+        if low == high:
+            raise RuntimeError(f"id {sid}: measured no travel ({low}); "
+                               "check the horn and the wiring")
+        span = (high - low) % 4096
+        if span <= 0 or span > 4095:
+            raise RuntimeError(f"id {sid}: invalid measured span {span}")
+        log_span = f"    measured span {span} ({low}..{high})"
+        if low > high:
+            log_span += " [crosses register 0]"
+        log(log_span)
 
-    # write the offset with torque off, then verify the reported shift
-    io.set_torque(sid, 0)
-    time.sleep(cfg.settle_s)
-    pre = io.pos(sid)
-    io.set_homing(sid, new_homing)
-    post = io.pos(sid)
-    shift = post - pre
-    if abs(shift - want_shift) > 12:
-        # the firmware sign convention was the other way round; correct once
-        sign = -1 if abs(shift - want_shift) <= abs(shift + want_shift) else +1
-        corrected = old_homing + sign * want_shift
-        log(f"    shift {shift} != expected {want_shift}; retrying homing {corrected}")
-        io.set_homing(sid, corrected)
+        # Sanity check against the reference span.  The span only changes when the
+        # mechanical travel changes (obstruction, cable, cracked gear, worn stop);
+        # a horn that slipped a tooth or a servo that moved in its bracket does NOT
+        # change it, only the phase -- that is reported below as a homing drift.
+        # Two bands:
+        #   * manual reference  -> 5 % / 60 counts (it was a hand measurement)
+        #   * previous auto-run -> 2 % / 60 counts (machine-measured travel)
+        span_ref = span_tol = span_basis = None
+        if ref_entry is not None:
+            hard = ref_entry.get("hard_limits")
+            limits = hard or ref_entry.get("range")
+            if limits:
+                span_ref = int(limits[1]) - int(limits[0])
+                span_basis = "previous auto-calibration" if hard else "manual reference"
+                frac = cfg.span_drift_frac if hard else cfg.span_tol_frac
+                span_tol = max(int(frac * span_ref), cfg.span_tol_abs)
+                if abs(span - span_ref) > span_tol:
+                    raise RuntimeError(
+                        f"id {sid}: measured span {span} differs from the {span_basis} "
+                        f"span {span_ref} by more than {span_tol} counts; refusing to "
+                        "write an offset. Check for an obstruction or a slipped horn."
+                    )
+                log(f"    span {span} ({span_basis} {span_ref}, tol +-{span_tol})")
+
+        # choose where the measured span should sit in the 0-4095 register
+        low_margin = cfg.low_margin
+        desired_low = low_margin
+        desired_high = desired_low + span
+        if desired_high > 4095 - low_margin:
+            desired_low = 4095 - low_margin - span
+            desired_high = 4095 - low_margin
+        if desired_low < 0:
+            raise RuntimeError(f"id {sid}: span {span} does not fit in the register")
+        soft_low = desired_low + cfg.soft_margin
+        soft_high = desired_high - cfg.soft_margin
+
+        # Feetech: Present_Position = Actual_Position - Homing_Offset
+        # low/high are in the original reported frame; the physical low encoder
+        # is (low + base_homing) mod 4096.
+        encoder_low = (low + base_homing) % 4096
+        new_homing = wrap_signed(encoder_low - desired_low)
+        if abs(new_homing) > 1800:
+            raise RuntimeError(
+                f"id {sid}: computed homing {new_homing} exceeds the ~1800 limit where "
+                "the position loop becomes unreliable; refusing to write"
+            )
+        log(f"    hard {low}..{high} -> desired {desired_low}..{desired_high}; "
+            f"homing {decode_homing(io.homing_raw(sid))} -> {new_homing}")
+        homing_drift = wrap_signed(new_homing - orig_homing)
+        if abs(homing_drift) > cfg.homing_warn:
+            log(f"    WARNING: homing moved {homing_drift:+d} counts since the "
+                "reference; the joint was re-seated, a horn slipped, or the old "
+                "offset was stale.  The new offset is valid, but check the horn "
+                "and bracket fasteners before trusting repeatability.")
+
+        # write the final offset with torque off, then verify the reported shift
+        current_homing = decode_homing(io.homing_raw(sid))
+        io.set_torque(sid, 0)
+        time.sleep(cfg.settle_s)
+        pre = io.pos(sid)
+        io.set_homing(sid, new_homing)
         post = io.pos(sid)
-        shift = post - pre
-        if abs(shift - want_shift) > 12:
-            io.set_homing(sid, old_homing)
+        shift = wrap_signed(post - pre)
+        expected_shift = wrap_signed(current_homing - new_homing)
+        if abs(shift - expected_shift) > 12:
+            io.set_homing(sid, current_homing)
             io.set_torque(sid, 1)
             raise RuntimeError(f"id {sid}: could not verify the homing shift "
-                               f"(got {shift}, wanted {want_shift}); old offset restored")
-        new_homing = corrected
-    io.write_goal(sid, post)
-    io.set_torque(sid, 1)
-    time.sleep(cfg.settle_s)
+                               f"(got {shift}, wanted {expected_shift}); "
+                               "current offset restored")
+        committed = True
+        io.write_goal(sid, post)
+        io.set_torque(sid, 1)
+        time.sleep(cfg.settle_s)
 
-    hard_low = desired_low
-    hard_high = desired_high
-    result = dict(
-        id=sid, name=name, old_homing=old_homing, new_homing=new_homing,
-        homing_drift=homing_drift,
-        hard_low=hard_low, hard_high=hard_high, span=span,
-        span_ref=span_ref, span_tol=span_tol, span_basis=span_basis,
-        soft_low=soft_low, soft_high=soft_high,
-        low_reason=reason_low, high_reason=reason_high,
-        peak_load=max(peak_low, peak_high),
-    )
+        # park in the middle of the freshly calibrated soft range
+        mid = desired_low + span // 2
+        ramp_joint(io, sid, mid, cfg, *fast_speed(cfg))
 
-    return result
+        return dict(
+            id=sid, name=name, old_homing=orig_homing, new_homing=new_homing,
+            homing_drift=homing_drift,
+            hard_low=desired_low, hard_high=desired_high, span=span,
+            span_ref=span_ref, span_tol=span_tol, span_basis=span_basis,
+            soft_low=soft_low, soft_high=soft_high,
+            low_reason=reason_low, high_reason=reason_high,
+            peak_load=max(peak_low, peak_high),
+        )
+    except Exception:
+        # Never leave a temporary pre-centering offset behind before the final
+        # offset has been verified.
+        try:
+            if not committed and decode_homing(io.homing_raw(sid)) != orig_homing:
+                io.set_torque(sid, 0)
+                time.sleep(cfg.settle_s / 2)
+                io.set_homing(sid, orig_homing)
+                io.write_goal(sid, io.pos(sid))
+                io.set_torque(sid, 1)
+                log(f"    id {sid}: restored homing {orig_homing} after failure")
+        except Exception as exc:  # noqa: BLE001 - best effort, keep original error
+            log(f"    WARNING: could not restore homing on id {sid}: {exc}")
+        raise
 
 
 def verify_joint(io, sid, soft_low, soft_high, cfg):
@@ -959,6 +1114,32 @@ def install_lerobot_cache(source: Path, robot_id: str) -> Path:
     return target
 
 
+def _backup_calibration(path):
+    """Copy the previous export aside so a bad run cannot destroy it."""
+    path = Path(path)
+    if not path.is_file():
+        return None
+    try:
+        import shutil
+
+        backups = path.parent / "backups"
+        backups.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+        dest = backups / f"{path.stem}-{stamp}{path.suffix}"
+        shutil.copyfile(path, dest)
+        old = sorted(backups.glob(f"{path.stem}-*{path.suffix}"),
+                     key=lambda item: item.stat().st_mtime)
+        for item in old[:-20]:
+            try:
+                item.unlink()
+            except OSError:
+                pass
+        return dest
+    except Exception as exc:  # noqa: BLE001 - backup is best effort
+        log(f"WARNING: calibration backup failed (ignored): {exc}")
+        return None
+
+
 def export_lerobot(board, results, path):
     """Merge this board's joints into an existing LeRobot calibration JSON."""
     path = Path(path)
@@ -990,8 +1171,10 @@ def export_lerobot(board, results, path):
                 "range_max": 4095,
             }
     path.parent.mkdir(parents=True, exist_ok=True)
+    backup = _backup_calibration(path)
     path.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
-    log(f"LeRobot calibration JSON ({len(out)} joints total): {path}")
+    note = f" (backup {backup.name})" if backup else ""
+    log(f"LeRobot calibration JSON ({len(out)} joints total): {path}{note}")
 
 
 # ---------------------------------------------------------------------------
@@ -1134,6 +1317,57 @@ def self_test():
     print(f"  phase-slip test: span {res['span']}, homing drift "
           f"{res['homing_drift']:+d} flagged")
 
+    # a range parked across register 0 (stale homing / re-seat) must be measured
+    # by shifting the offset mid-sweep instead of aborting at the boundary
+    wrapped = FakeIO({1: dict(hard=(600, 3400), homing=1000, actual=2000)})
+    cfg_wrap = SimpleNamespace(**vars(cfg))
+    cfg_wrap.position = [1]
+    hold_all(wrapped, [1], cfg_wrap)
+    wrap_res = calibrate_joint(wrapped, "T", 1,
+                               dict(homing=1000, hard_limits=[600, 3400]), cfg_wrap)
+    if wrap_res["span"] != 2800:
+        ok = False
+        print(f"  SELF-TEST FAIL wrap test changed the span to {wrap_res['span']}")
+    wrap_low = (600 - wrapped.servos[1]["homing"]) % 4096
+    if wrap_low != 40:
+        ok = False
+        print(f"  SELF-TEST FAIL wrap test reported hard low {wrap_low} != 40")
+    print(f"  wrap test: span {wrap_res['span']}, reported hard low {wrap_low}, "
+          f"homing {wrap_res['new_homing']}")
+
+    # A pre-centering guess from the reference must never write |H| > 1800:
+    # build_log.md measured the position loop running away at -1825.  head_motor_2
+    # from a factory offset is exactly such a case (-1942 without the guard).
+    guard_spec = {1: dict(hard=(800, 3220), homing=85, actual=2000)}
+    guard_cfg = SimpleNamespace(**base)
+    guard_cfg.names = {1: "head2"}
+    guard_cfg.position = [1]
+    guard_cfg.velocity = []
+    guard_io = FakeIO(guard_spec)
+    written = []
+    real_set_homing = guard_io.set_homing
+
+    def spy(sid, value, _real=real_set_homing, _out=written):
+        _out.append(int(value))
+        return _real(sid, value)
+
+    guard_io.set_homing = spy
+    hold_all(guard_io, guard_io.ids(), guard_cfg)
+    guard_res = calibrate_joint(
+        guard_io, "T", 1,
+        dict(id=1, name="head2", homing=1794,
+             range=[400, 2820], hard_limits=[400, 2820]), guard_cfg)
+    worst = max((abs(v) for v in written), default=0)
+    if worst > 1800:
+        ok = False
+        print(f"  SELF-TEST FAIL over-1800 pre-shift: wrote homing {worst}")
+    if guard_res["span"] != 2420:
+        ok = False
+        print(f"  SELF-TEST FAIL over-1800 pre-shift changed the span to "
+              f"{guard_res['span']}")
+    print(f"  over-1800 pre-shift test: span {guard_res['span']}, "
+          f"homing writes {written}, worst {worst}")
+
     print("SELF-TEST " + ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 
@@ -1208,6 +1442,10 @@ def parse_args(argv=None):
                         help="also write Min/Max_Position_Limit (LeRobot style)")
     parser.add_argument("--start-pose", action="store_true",
                         help="move to calibration/initial_pose.json before measuring")
+    parser.add_argument("--no-pose", action="store_true",
+                        help="do not move to/from initial_pose.json; hold the current "
+                             "pose before and after the run (useful when calibrating "
+                             "only a few joints)")
     parser.add_argument("--release", action="store_true",
                         help="release torque at the end instead of holding the pose")
     parser.add_argument("--update-json", action="store_true",
@@ -1289,6 +1527,12 @@ def run(args):
                 "Run the calibration first, or pass --export-lerobot PATH.")
         install_lerobot_cache(source, args.robot_id)
         return 0
+
+    if args.no_pose:
+        print("WARNING: --no-pose holds every joint at whatever pose the arm is in "
+              "right now; a stop-to-stop sweep can then run into the cart, the "
+              "camera mount or the other arm.  The agreed initial pose is the safer "
+              "default -- only skip it while watching the arm.", flush=True)
 
     if args.board == "auto":
         if not args.port:
@@ -1376,10 +1620,12 @@ def run(args):
     prefix = "bounded" if args.verify_only else "auto_cal"
     report_path = (ROOT / args.report_dir /
                    f"{prefix}_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.json")
+    old_limits = {}
     try:
-        all_ids, widened = preflight(io, cfg, selected,
-                                     widen=not args.verify_only)
-        hold_all(io, hold_ids, cfg)
+        all_ids, widened, old_limits = preflight(io, cfg, selected,
+                                                 widen=not args.verify_only)
+        hold_widened = hold_all(io, hold_ids, cfg)
+        old_limits.update(hold_widened)
         log(f"all {len(hold_ids)} position servos holding torque at their current pose")
 
         if args.verify_only:
@@ -1398,7 +1644,7 @@ def run(args):
             else:
                 log("bounded check finished; torque left on")
         else:
-            if args.start_pose:
+            if args.start_pose and not args.no_pose:
                 targets = pose_targets(io, board, ref)
                 if targets:
                     log(f"moving to initial pose: {targets}")
@@ -1435,13 +1681,33 @@ def run(args):
                            (result["soft_low"] + result["soft_high"]) // 2,
                            cfg, *fast_speed(cfg))
 
+            # Joints widened only to hold them still get their limits back,
+            # unless the calibration moved them out of the old range.
+            done_ids = {int(r["id"]) for r in results}
+            for sid, (lo, hi) in hold_widened.items():
+                if sid in done_ids:
+                    continue
+                try:
+                    pos_now = io.pos(sid)
+                    if lo <= pos_now <= hi:
+                        io.set_limit(sid, "min", lo)
+                        io.set_limit(sid, "max", hi)
+                        log(f"restored limits {lo}..{hi} on id {sid}")
+                    else:
+                        log(f"WARNING: id {sid} pos {pos_now} outside {lo}..{hi}; "
+                            "leaving limits widened")
+                except Exception as exc:  # noqa: BLE001 - best effort
+                    log(f"WARNING: could not restore limits on id {sid}: {exc}")
+
             # back to the initial pose, mapped through the new offsets and
             # clamped to the freshly calibrated soft limits
             soft = {r["id"]: (r["soft_low"], r["soft_high"]) for r in results}
             targets = pose_targets(io, board, ref, soft)
-            if targets:
+            if targets and not args.no_pose:
                 log(f"returning to initial pose: {targets}")
                 move_all_to(io, targets, cfg)
+            elif args.no_pose:
+                log("--no-pose: holding the current pose")
             if args.release:
                 for sid in hold_ids:
                     io.set_torque(sid, 0)
@@ -1469,13 +1735,34 @@ def run(args):
         if results:
             print("NOTE: joints already listed below have their NEW offsets written; "
                   "the report records the partial run.", flush=True)
+        # Always leave an artifact: an early abort (preflight, a joint that
+        # refuses to move) used to write nothing at all, which made a failed run
+        # impossible to diagnose afterwards.
+        try:
+            write_report(board, args.port, args, results, report_path,
+                         aborted=str(exc),
+                         mode="verify-only" if args.verify_only else "calibrate",
+                         elapsed=round(now() - started_at, 1))
+        except Exception:
+            pass
+        # Restore the preflight-widened limits for joints that were not
+        # calibrated, unless the joint now sits outside its old range.
+        done = {int(r["id"]) for r in results}
+        for sid in selected:
+            if sid in done or sid not in old_limits:
+                continue
+            lo, hi = old_limits[sid]
             try:
-                write_report(board, args.port, args, results, report_path,
-                             aborted=str(exc),
-                             mode="verify-only" if args.verify_only else "calibrate",
-                             elapsed=round(now() - started_at, 1))
-            except Exception:
-                pass
+                pos_now = io.pos(sid)
+                if lo <= pos_now <= hi:
+                    io.set_limit(sid, "min", lo)
+                    io.set_limit(sid, "max", hi)
+                    log(f"restored limits {lo}..{hi} on id {sid}")
+                else:
+                    log(f"WARNING: id {sid} pos {pos_now} outside {lo}..{hi}; "
+                        "leaving limits widened")
+            except Exception as exc:  # noqa: BLE001 - best effort
+                log(f"WARNING: could not restore limits on id {sid}: {exc}")
         try:
             for sid in hold_ids:
                 io.set_torque(sid, 0)

@@ -998,10 +998,11 @@
     <limit effort="0" velocity="0" />
   </joint>
 
+  <!-- arm mount spacing corrected to ±0.15 m (matches MuJoCo + official photos; was ±0.11) -->
   <joint name="fixed_Base" type="fixed">
     <parent link="chassis" />
     <child link="Base" />
-    <origin xyz="-0.09 -0.11 0.395" rpy="0 0 0" />
+    <origin xyz="-0.09 -0.15 0.4615" rpy="0 0 0" />
   </joint>
 
   <joint name="fixed_Base_geom_1" type="fixed">
@@ -1109,7 +1110,7 @@
   <joint name="fixed_Base_2" type="fixed">
     <parent link="chassis" />
     <child link="Base_2" />
-    <origin xyz="-0.09 0.11 0.395" rpy="0 0 3.1415927" />
+    <origin xyz="-0.09 0.15 0.4615" rpy="0 0 3.1415927" />
   </joint>
 
   <joint name="fixed_Base_2_geom_1" type="fixed">
