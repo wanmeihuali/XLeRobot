@@ -1,0 +1,26 @@
+{
+  "5": {
+    "old": 1655,
+    "start": 3867,
+    "low": 53,
+    "low_load": 48,
+    "low_stop": true,
+    "high": 3859,
+    "high_load": 30,
+    "high_stop": true,
+    "span": 3806,
+    "offset": 1648
+  },
+  "6": {
+    "old": -143,
+    "start": 1456,
+    "low": 55,
+    "low_load": 67,
+    "low_stop": true,
+    "high": 1448,
+    "high_load": 42,
+    "high_stop": true,
+    "span": 1393,
+    "offset": -148
+  }
+}
