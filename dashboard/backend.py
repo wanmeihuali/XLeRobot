@@ -1,0 +1,1590 @@
+"""Robot and camera backends for the XLeRobot bring-up dashboard.
+
+Design goals
+------------
+* **Transparent numbers**: joints are shown as a percentage of their calibrated
+  raw range, and the raw register value is shown too.  That matches what
+  ``calibration/arm1.json`` / ``arm2.json`` describe and avoids unit confusion.
+* **No hidden motion**: the dashboard owns a 30 Hz loop, applies a slew limit to
+  every goal (`MAX_SLEW_FRAC` of a joint's range per tick), stops the base when
+  commands stop arriving (watchdog) and holds the current pose on E-stop.
+* **Demo mode** talks to exactly the same interface without hardware, so the UI
+  and the control loop can be developed and tested before the robot is wired.
+
+The real backend deliberately talks to the LeRobot xlerobot plugin's motor buses
+with ``normalize=False``.  That keeps this tool independent of LeRobot's
+normalisation conventions while still reusing the plugin for connecting,
+calibration restore and operating-mode setup.
+"""
+
+from __future__ import annotations
+
+import glob
+import json
+import math
+import os
+import sys
+import threading
+import time
+import avf_capture
+
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from arm_kinematics import (
+    ARM_JOINTS,
+    IK_JOINTS,
+    ROLL_SIGN,
+    forward_kinematics,
+    gripper_pct_to_width,
+    gripper_width_to_pct,
+    inverse_kinematics,
+    joint_pct,
+    roll_deg_from_pct,
+    roll_delta_to_pct,
+)
+
+REPO = Path(__file__).resolve().parents[1]
+LEROBOT_CALIB_DIR = REPO / "calibration" / "lerobot"            # source of truth (git)
+LEROBOT_CACHE_DIR = (Path.home() / ".cache" / "huggingface" / "lerobot"
+                     / "calibration" / "robots" / "xlerobot")    # LeRobot CLI default
+
+MAX_SLEW_FRAC = 0.01      # of a joint's calibrated range, per control tick
+CONTROL_HZ = 30.0
+BASE_WATCHDOG_S = 0.45
+BASE_SPEED = 0.15         # m/s, same ballpark as the plugin's slow speed level
+ROT_SPEED = 30.0          # deg/s
+
+# -- arm command safety (ARM_COMMANDS.md section 5) -------------------------
+ARM_PREFIX = "left_arm_"          # the v1 arm command surface targets the left arm
+ARM_MAX_DELTA_M = 0.10            # one command may move at most 10 cm
+ARM_MAX_SPEED_MPS = 0.03          # end-effector speed cap, 3 cm/s
+ARM_WATCHDOG_S = 20.0             # one command may not stay busy longer than this
+ARM_ROLL_MAX_DEG = 90.0           # one roll command
+ARM_LOAD_STOP = 400               # same raw threshold as calibration.py
+ARM_TEMP_STOP_C = 50.0            # same threshold as calibration.py
+ARM_SETTLE_RAW = 1                # one raw tick counts as "at target"
+ARM_SETTLE_GRACE_S = 3.0          # after the profile ends, give the servo this long
+ARM_SETTLE_FRAC = 0.005           # ... and tolerate 0.5 % of travel as following error
+ARM_HOME_EE = (0.29, 0.1952, 0.55)  # base frame; ~70 % reach, +-5 cm reachable
+GRIPPER_MAX_MM = float(os.environ.get("XLEROBOT_GRIPPER_MAX_MM", "70"))
+
+
+def pretty(name: str) -> str:
+    if name == "head_motor_1":
+        return "pan"
+    if name == "head_motor_2":
+        return "tilt"
+    for prefix in ("left_arm_", "right_arm_", "base_"):
+        if name.startswith(prefix):
+            name = name[len(prefix):]
+            break
+    return name.replace("_", " ")
+
+
+def clamp(v: float, lo: float, hi: float) -> float:
+    return max(lo, min(hi, v))
+
+
+def calibration_candidates(robot_id: str) -> dict[str, Path]:
+    """Where a LeRobot calibration file can live, most durable first."""
+    name = f"{robot_id}.json"
+    return {
+        "repo": LEROBOT_CALIB_DIR / name,
+        "cache": LEROBOT_CACHE_DIR / name,
+    }
+
+
+def resolve_calibration(robot_id: str, override: Path | None = None) -> tuple[Path, str]:
+    """Return (file, source) for a robot id; repo wins over the disposable cache."""
+    if override is not None:
+        return Path(override).expanduser() / f"{robot_id}.json", "override"
+    candidates = calibration_candidates(robot_id)
+    for source in ("repo", "cache"):
+        path = candidates[source]
+        if path.is_file():
+            return path, source
+    return candidates["repo"], "missing"
+
+
+@dataclass
+class Joint:
+    name: str
+    group: str
+    lo: int
+    hi: int
+    raw: int = 0
+    target: int = 0
+    goal: int = 0
+
+    @property
+    def pct(self) -> float:
+        span = max(1, self.hi - self.lo)
+        return 100.0 * clamp(self.raw - self.lo, 0, span) / span
+
+    @property
+    def target_pct(self) -> float:
+        span = max(1, self.hi - self.lo)
+        return 100.0 * clamp(self.target - self.lo, 0, span) / span
+
+    def pct_to_raw(self, pct: float) -> int:
+        return int(round(self.lo + clamp(pct, 0.0, 100.0) / 100.0 * (self.hi - self.lo)))
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "pretty": pretty(self.name),
+            "group": self.group,
+            "raw": int(self.raw),
+            "pct": round(self.pct, 1),
+            "target_pct": round(self.target_pct, 1),
+            "lo": int(self.lo),
+            "hi": int(self.hi),
+        }
+
+
+class BaseBackend:
+    """Common state, command handling and slew-limited goal tracking."""
+
+    mode = "base"
+
+    def __init__(self) -> None:
+        self.lock = threading.RLock()
+        self.joints: dict[str, Joint] = {}
+        self.groups: list[tuple[str, list[str]]] = []
+        self.connected = False
+        self.estop = False
+        self.torque = False
+        self.error: str | None = None
+        self.base_cmd = (0.0, 0.0, 0.0)
+        self.last_base_cmd = 0.0
+        self.messages: list[tuple[str, str, float]] = []
+        # Arm command state.  A motion is an interpolated joint trajectory fed
+        # to the existing slew-limited control loop, so the end effector stays
+        # below ARM_MAX_SPEED_MPS while the loop still does the final ramp.
+        self.arm_prefix = ARM_PREFIX
+        self.arm_busy = False
+        self.arm_motion: dict[str, Any] | None = None
+        self.arm_action: str | None = None
+        self.arm_t0 = 0.0
+        self.arm_last_error: str | None = None
+        self.arm_safety_stop: str | None = None
+        self.gripper_max_mm = GRIPPER_MAX_MM
+
+    # -- logging ---------------------------------------------------------
+    def log(self, msg: str, level: str = "info") -> None:
+        self.messages.append((level, msg, time.time()))
+        del self.messages[:-200]
+
+    def drain_messages(self) -> list[dict[str, Any]]:
+        with self.lock:
+            out = [{"level": l, "msg": m, "ts": t} for l, m, t in self.messages]
+            self.messages.clear()
+            return out
+
+    # -- connection ------------------------------------------------------
+    def connect(self, **kwargs) -> None:  # pragma: no cover - overridden
+        raise NotImplementedError
+
+    def disconnect(self) -> None:  # pragma: no cover - overridden
+        raise NotImplementedError
+
+    # -- commands --------------------------------------------------------
+    def set_joint_pct(self, name: str, pct: float) -> None:
+        with self.lock:
+            joint = self.joints.get(name)
+            if joint is None:
+                return
+            if name.startswith(self.arm_prefix):
+                self._cancel_arm_locked(stop=False)
+            joint.target = joint.pct_to_raw(pct)
+            self.estop = False
+
+    def nudge(self, name: str, delta_pct: float) -> None:
+        with self.lock:
+            joint = self.joints.get(name)
+            if joint is None:
+                return
+            if name.startswith(self.arm_prefix):
+                self._cancel_arm_locked(stop=False)
+            joint.target = joint.pct_to_raw(joint.target_pct + delta_pct)
+            self.estop = False
+
+    def all_mid(self) -> None:
+        with self.lock:
+            self._cancel_arm_locked(stop=False)
+            for joint in self.joints.values():
+                joint.target = joint.pct_to_raw(50.0)
+            self.estop = False
+
+    def set_base(self, x: float, y: float, theta: float) -> None:
+        with self.lock:
+            if self.estop:
+                return
+            self.base_cmd = (x, y, theta)
+            self.last_base_cmd = time.monotonic()
+
+    def base_button(self, direction: str) -> None:
+        """Convenience mapping used by the UI's base buttons."""
+        mapping = {
+            "forward": (BASE_SPEED, 0.0, 0.0),
+            "backward": (-BASE_SPEED, 0.0, 0.0),
+            "left": (0.0, BASE_SPEED, 0.0),
+            "right": (0.0, -BASE_SPEED, 0.0),
+            "rotate_left": (0.0, 0.0, ROT_SPEED),
+            "rotate_right": (0.0, 0.0, -ROT_SPEED),
+            "stop": (0.0, 0.0, 0.0),
+        }
+        self.set_base(*mapping.get(direction, (0.0, 0.0, 0.0)))
+
+    def stop_base(self) -> None:
+        with self.lock:
+            self.base_cmd = (0.0, 0.0, 0.0)
+            self.last_base_cmd = time.monotonic()
+
+    def emergency_stop(self) -> None:
+        with self.lock:
+            self.estop = True
+            self.base_cmd = (0.0, 0.0, 0.0)
+            self._cancel_arm_locked(stop=True)
+            for joint in self.joints.values():
+                joint.target = joint.raw
+            self.log("E-STOP: base stopped, holding current pose", "error")
+
+    def clear_estop(self) -> None:
+        with self.lock:
+            self.estop = False
+            for joint in self.joints.values():
+                joint.target = joint.raw
+            self.log("E-stop cleared; joints hold current pose", "info")
+
+    # -- arm commands ----------------------------------------------------
+    def _arm_name(self, short: str) -> str:
+        return f"{self.arm_prefix}{short}"
+
+    def _arm_joint(self, short: str) -> Joint | None:
+        return self.joints.get(self._arm_name(short))
+
+    def _arm_pcts_locked(self) -> dict[str, float]:
+        """Current (raw) percentage for every arm joint, short names."""
+        out: dict[str, float] = {}
+        for short in ARM_JOINTS:
+            joint = self._arm_joint(short)
+            out[short] = joint.pct if joint is not None else 50.0
+        return out
+
+    def _arm_ready_locked(self) -> str | None:
+        if not self.connected:
+            return "机器人未连接"
+        missing = [self._arm_name(short) for short in ARM_JOINTS
+                   if self._arm_joint(short) is None]
+        if missing:
+            return f"机械臂关节不可用: {', '.join(missing)}"
+        return None
+
+    def _arm_safety_error_locked(self) -> str | None:
+        if self.estop:
+            return "E-STOP 已触发，手臂动作中止"
+        if self.arm_safety_stop:
+            return self.arm_safety_stop
+        if not self.torque:
+            return "手臂力矩未使能"
+        if self.error:
+            return f"机器人错误: {self.error}"
+        return None
+
+    def _cancel_arm_locked(self, stop: bool = True) -> None:
+        """Forget the current arm command; optionally hold the current pose."""
+        if stop:
+            for short in ARM_JOINTS:
+                joint = self._arm_joint(short)
+                if joint is not None:
+                    joint.target = joint.raw
+                    joint.goal = joint.raw
+        self.arm_busy = False
+        self.arm_motion = None
+        self.arm_action = None
+        self.arm_t0 = 0.0
+
+    @staticmethod
+    def _smoothstep(t: float) -> float:
+        t = clamp(t, 0.0, 1.0)
+        return t * t * (3.0 - 2.0 * t)
+
+    @staticmethod
+    def _arm_duration(distance_m: float) -> float:
+        """Duration for a smoothstep profile whose peak speed is the cap.
+
+        smoothstep's peak derivative is 1.5, so distance/0.03 s would exceed
+        3 cm/s at the midpoint; 1.5 * distance / v_max keeps the peak at the
+        contract limit.
+        """
+        return max(0.10, 1.5 * max(0.0, distance_m) / ARM_MAX_SPEED_MPS)
+
+    def _start_arm_motion_locked(self, end_pct: dict[str, float], duration: float,
+                                 action: str) -> None:
+        start = {}
+        for short in end_pct:
+            joint = self._arm_joint(short)
+            if joint is None:
+                continue
+            start[short] = joint.pct
+            raw = joint.pct_to_raw(joint.pct)
+            # Freeze both target and last commanded goal at the current pose.
+            # The motion profile below then advances goal directly at the
+            # contract's <=3 cm/s; the generic 1 %/tick slew is far too slow
+            # for a 10 cm move and would trip the 20 s watchdog.
+            joint.target = raw
+            joint.goal = raw
+        self.arm_motion = {
+            "start": start,
+            "end": {short: clamp(float(pct), 0.0, 100.0)
+                    for short, pct in end_pct.items()},
+            "duration": max(0.05, float(duration)),
+            "t0": time.monotonic(),
+        }
+        self.arm_busy = True
+        self.arm_action = action
+        self.arm_t0 = time.monotonic()
+
+    def _update_arm_motion_locked(self, now: float) -> None:
+        motion = self.arm_motion
+        if not self.arm_busy or motion is None:
+            return
+        elapsed = now - float(motion["t0"])
+        progress = clamp(elapsed / float(motion["duration"]), 0.0, 1.0)
+        eased = self._smoothstep(progress)
+        for short, start in motion["start"].items():
+            joint = self._arm_joint(short)
+            if joint is None:
+                continue
+            end = float(motion["end"][short])
+            raw = joint.pct_to_raw(start + (end - start) * eased)
+            joint.target = raw
+            joint.goal = raw
+
+    def _arm_settled_locked(self) -> bool:
+        for short in ARM_JOINTS:
+            joint = self._arm_joint(short)
+            if joint is None:
+                continue
+            # Goal must have been commanded and the measured raw position must
+            # have caught up; the latter matters in the demo backend where the
+            # simulated servo moves toward its goal over several ticks.
+            if abs(joint.goal - joint.target) > ARM_SETTLE_RAW:
+                return False
+            # Real servos keep a small following error under gravity; a fixed
+            # 1-count tolerance would leave the command "busy" until the 20 s
+            # watchdog fires.  Allow 0.5 % of travel (and the grace deadline in
+            # _arm_after_tick_locked) instead.
+            span = max(1, joint.hi - joint.lo)
+            tolerance = max(ARM_SETTLE_RAW * 2, int(round(span * ARM_SETTLE_FRAC)))
+            if abs(joint.raw - joint.target) > tolerance:
+                return False
+        return True
+
+    def _arm_after_tick_locked(self, now: float) -> None:
+        if not self.arm_busy:
+            return
+        if now - self.arm_t0 > ARM_WATCHDOG_S:
+            self._abort_arm_locked(
+                f"手臂动作超过 {ARM_WATCHDOG_S:.0f} s，已强制停止")
+            return
+        reason = self._arm_safety_error_locked()
+        if reason is not None:
+            self._abort_arm_locked(reason)
+            return
+        motion = self.arm_motion
+        if motion is not None and now - float(motion["t0"]) < float(motion["duration"]):
+            return
+        settled = self._arm_settled_locked()
+        if not settled and motion is not None:
+            grace = float(motion["duration"]) + ARM_SETTLE_GRACE_S
+            if now - float(motion["t0"]) >= grace:
+                # The profile is over and the servo is only chasing its own
+                # following error: stop reporting busy, keep the target as is.
+                self.log("arm: settle grace reached, treating as done", "warn")
+                settled = True
+        if settled:
+            self.arm_busy = False
+            self.arm_motion = None
+            self.arm_action = None
+            self.arm_t0 = 0.0
+
+    def _abort_arm_locked(self, reason: str) -> None:
+        self._cancel_arm_locked(stop=True)
+        self.arm_last_error = reason
+        self.log(reason, "error")
+
+    def _arm_state_locked(self) -> dict[str, Any]:
+        if any(self._arm_joint(short) is None for short in ARM_JOINTS):
+            return {
+                "ee": {"x": 0.0, "y": 0.0, "z": 0.0},
+                "gripper_mm": 0.0,
+                "roll_deg": 0.0,
+                "busy": False,
+                "frame": "base",
+                "gripper_max_mm": round(self.gripper_max_mm, 1),
+            }
+        pcts = self._arm_pcts_locked()
+        pose = forward_kinematics(pcts, self.gripper_max_mm)
+        return {
+            "ee": {"x": round(pose.x, 4), "y": round(pose.y, 4), "z": round(pose.z, 4)},
+            "gripper_mm": round(pose.gripper_mm, 1),
+            "roll_deg": round(pose.roll_deg, 1),
+            "busy": bool(self.arm_busy),
+            "frame": "base",
+            "gripper_max_mm": round(self.gripper_max_mm, 1),
+        }
+
+    def arm_state(self) -> dict[str, Any]:
+        with self.lock:
+            return self._arm_state_locked()
+
+    def move_delta(self, dx: float, dy: float, dz: float) -> dict[str, Any]:
+        """Move the end effector by a small base-frame delta (metres)."""
+        with self.lock:
+            ready = self._arm_ready_locked()
+            if ready is not None:
+                return {"ok": False, "message": ready}
+            if self.arm_busy:
+                return {"ok": False, "message": "手臂正在执行动作，请稍候（或发送 arm.stop）"}
+            safety = self._arm_safety_error_locked()
+            if safety is not None:
+                return {"ok": False, "message": safety}
+            try:
+                delta = (float(dx), float(dy), float(dz))
+            except (TypeError, ValueError):
+                return {"ok": False, "message": "移动参数必须是数字"}
+            if not all(math.isfinite(v) for v in delta):
+                return {"ok": False, "message": "移动参数必须是有限数字"}
+            distance = math.sqrt(sum(v * v for v in delta))
+            if distance <= 1e-9:
+                return {"ok": False, "message": "移动量为 0"}
+            if distance > ARM_MAX_DELTA_M + 1e-9:
+                return {"ok": False,
+                        "message": f"单次移动不能超过 10 cm（请求 {distance * 100:.1f} cm）"}
+
+            current = self._arm_pcts_locked()
+            result = inverse_kinematics(current, delta)
+            end = {short: result.target_pct[short] for short in IK_JOINTS}
+            self._start_arm_motion_locked(end, self._arm_duration(result.applied_norm), "move")
+            self.arm_last_error = None
+            return {
+                "ok": True,
+                "applied": {"x": round(result.applied[0], 4),
+                            "y": round(result.applied[1], 4),
+                            "z": round(result.applied[2], 4)},
+                "target": {"x": round(result.target_ee[0], 4),
+                           "y": round(result.target_ee[1], 4),
+                           "z": round(result.target_ee[2], 4)},
+                "reachable": result.reachable,
+                "message": result.message,
+            }
+
+    def set_gripper_width_mm(self, width_mm: float) -> dict[str, Any]:
+        """Command a gripper opening width in millimetres (0..max)."""
+        with self.lock:
+            ready = self._arm_ready_locked()
+            if ready is not None:
+                return {"ok": False, "message": ready}
+            if self.arm_busy:
+                return {"ok": False, "message": "手臂正在执行动作，请稍候（或发送 arm.stop）"}
+            safety = self._arm_safety_error_locked()
+            if safety is not None:
+                return {"ok": False, "message": safety}
+            try:
+                width = float(width_mm)
+            except (TypeError, ValueError):
+                return {"ok": False, "message": "夹爪宽度必须是数字"}
+            if not math.isfinite(width):
+                return {"ok": False, "message": "夹爪宽度必须是有限数字"}
+            if width < 0.0 or width > self.gripper_max_mm + 1e-9:
+                return {"ok": False,
+                        "message": f"夹爪宽度需在 0–{self.gripper_max_mm:.0f} mm 之间"}
+            pct = gripper_width_to_pct(width, self.gripper_max_mm)
+            joint = self._arm_joint("gripper")
+            span = abs(pct - joint.pct) / 100.0
+            duration = 0.15 + 0.75 * span
+            self._start_arm_motion_locked({"gripper": pct}, duration, "gripper")
+            self.arm_last_error = None
+            actual = gripper_pct_to_width(pct, self.gripper_max_mm)
+            return {
+                "ok": True,
+                "applied": {"width_mm": round(actual, 1)},
+                "message": f"夹爪开口 {actual:.0f} mm",
+            }
+
+    def rotate_roll(self, delta_deg: float) -> dict[str, Any]:
+        """Rotate the wrist roll by a contract-signed angle (positive = cw)."""
+        with self.lock:
+            ready = self._arm_ready_locked()
+            if ready is not None:
+                return {"ok": False, "message": ready}
+            if self.arm_busy:
+                return {"ok": False, "message": "手臂正在执行动作，请稍候（或发送 arm.stop）"}
+            safety = self._arm_safety_error_locked()
+            if safety is not None:
+                return {"ok": False, "message": safety}
+            try:
+                degrees = float(delta_deg)
+            except (TypeError, ValueError):
+                return {"ok": False, "message": "旋转角度必须是数字"}
+            if not math.isfinite(degrees):
+                return {"ok": False, "message": "旋转角度必须是有限数字"}
+            if abs(degrees) < 1e-9:
+                return {"ok": False, "message": "旋转角度为 0"}
+            if abs(degrees) > ARM_ROLL_MAX_DEG + 1e-9:
+                return {"ok": False, "message": "单次旋转不能超过 90°"}
+
+            joint = self._arm_joint("wrist_roll")
+            delta_pct = roll_delta_to_pct(degrees)
+            target_pct = joint.pct + delta_pct
+            if target_pct < -1e-6 or target_pct > 100.0 + 1e-6:
+                room_deg = ((100.0 - joint.pct) if delta_pct > 0 else joint.pct) / 100.0
+                room_deg *= 360.0 / max(abs(ROLL_SIGN), 1e-9)
+                return {
+                    "ok": False,
+                    "message": f"腕部旋转超出标定行程（当前方向最多 {room_deg:.1f}°）",
+                }
+            target_pct = clamp(target_pct, 0.0, 100.0)
+            duration = max(0.12, 0.9 * abs(degrees) / ARM_ROLL_MAX_DEG)
+            self._start_arm_motion_locked({"wrist_roll": target_pct}, duration, "roll")
+            self.arm_last_error = None
+            applied = (target_pct - joint.pct) * 360.0 / 100.0 * ROLL_SIGN
+            return {
+                "ok": True,
+                "applied": {"delta_deg": round(applied, 1),
+                            "roll_deg": round(roll_deg_from_pct(target_pct), 1)},
+                "message": f"腕部旋转 {applied:+.0f}°",
+            }
+
+    def arm_stop(self) -> dict[str, Any]:
+        """Immediately stop an arm command and clear its target."""
+        with self.lock:
+            was_busy = self.arm_busy
+            self._cancel_arm_locked(stop=True)
+            self.log("arm.stop: arm targets cleared", "info")
+            return {"ok": True, "busy": False, "was_busy": was_busy,
+                    "message": "手臂已停止"}
+
+    def arm_reset(self) -> dict[str, Any]:
+        """Return the arm to the home pose (mid-workspace, not mid-travel).
+
+        "All joints at 50 %" is close to full extension for this arm, which
+        leaves no room to move and makes the next 5 cm command fail.  Go to a
+        home pose that sits at ~70 % of the reach instead.
+        """
+        with self.lock:
+            ready = self._arm_ready_locked()
+            if ready is not None:
+                return {"ok": False, "message": ready}
+            if self.arm_busy:
+                return {"ok": False, "message": "手臂正在执行动作，请稍候（或先 arm.stop）"}
+            safety = self._arm_safety_error_locked()
+            if safety is not None:
+                return {"ok": False, "message": safety}
+
+            current = self._arm_pcts_locked()
+            pose = forward_kinematics(current, self.gripper_max_mm)
+            delta = (ARM_HOME_EE[0] - pose.x, ARM_HOME_EE[1] - pose.y,
+                     ARM_HOME_EE[2] - pose.z)
+            result = inverse_kinematics(current, delta)
+            if not result.reachable:
+                self.all_mid()
+                self.arm_busy = True
+                self.arm_action = "reset"
+                self.arm_motion = None
+                self.arm_t0 = time.monotonic()
+                self.arm_last_error = None
+                self.log("arm.reset: home unreachable, falling back to all_mid", "warn")
+                return {"ok": True, "message": "已回中位（home 不可达，使用 all_mid）"}
+            end = {short: result.target_pct[short] for short in IK_JOINTS}
+            self._start_arm_motion_locked(end, self._arm_duration(result.applied_norm), "reset")
+            self.arm_last_error = None
+            self.log("arm.reset: home pose", "info")
+            return {
+                "ok": True,
+                "applied": {"x": round(result.applied[0], 4),
+                            "y": round(result.applied[1], 4),
+                            "z": round(result.applied[2], 4)},
+                "target": {"x": round(result.target_ee[0], 4),
+                           "y": round(result.target_ee[1], 4),
+                           "z": round(result.target_ee[2], 4)},
+                "message": "已回到初始位姿",
+            }
+
+    def release_torque(self) -> None:  # pragma: no cover - overridden
+        raise NotImplementedError
+
+    def enable_torque(self) -> None:  # pragma: no cover - overridden
+        raise NotImplementedError
+
+    # -- loop ------------------------------------------------------------
+    def tick(self) -> None:
+        with self.lock:
+            if not self.connected:
+                return
+            now = time.monotonic()
+            if now - self.last_base_cmd > BASE_WATCHDOG_S:
+                self.base_cmd = (0.0, 0.0, 0.0)
+            self._update_arm_motion_locked(now)
+            self._tick_locked()
+            self._arm_after_tick_locked(now)
+
+    def _tick_locked(self) -> None:  # pragma: no cover - overridden
+        raise NotImplementedError
+
+    def refresh(self) -> None:
+        with self.lock:
+            if not self.connected:
+                return
+            self._refresh_locked()
+
+    def _refresh_locked(self) -> None:  # pragma: no cover - overridden
+        raise NotImplementedError
+
+    # -- state -----------------------------------------------------------
+    def state(self) -> dict[str, Any]:
+        with self.lock:
+            joints = [self.joints[name].as_dict() for _, names in self.groups for name in names]
+            return {
+                "mode": self.mode,
+                "connected": self.connected,
+                "torque": self.torque,
+                "estop": self.estop,
+                "error": self.error,
+                "groups": [{"group": group, "joints": [pretty(n) for n in names]}
+                           for group, names in self.groups],
+                "joints": joints,
+                "base": {
+                    "x": round(self.base_cmd[0], 3),
+                    "y": round(self.base_cmd[1], 3),
+                    "theta": round(self.base_cmd[2], 1),
+                },
+                "arm": self._arm_state_locked(),
+                "ts": time.time(),
+            }
+
+    def _set_all_targets_to_raw(self) -> None:
+        for joint in self.joints.values():
+            joint.target = joint.raw
+            joint.goal = joint.raw
+
+    def _apply_slew(self) -> dict[str, dict[str, int]]:
+        """Advance the goal toward target and return per-bus write dicts."""
+        changed: dict[str, dict[str, int]] = {}
+        for _, names in self.groups:
+            if names and names[0].startswith("base_"):
+                continue
+            bus_key = "bus1" if names and (names[0].startswith("left_arm_")
+                                           or names[0].startswith("head_")) else "bus2"
+            goals = {}
+            for name in names:
+                joint = self.joints[name]
+                span = max(1, joint.hi - joint.lo)
+                step = max(1.0, span * MAX_SLEW_FRAC)
+                delta = joint.target - joint.goal
+                if abs(delta) <= step:
+                    joint.goal = joint.target
+                else:
+                    joint.goal += int(np.sign(delta) * step)
+                goals[name] = int(joint.goal)
+            changed[bus_key] = goals
+        return changed
+
+
+# ---------------------------------------------------------------------------
+# real robot
+# ---------------------------------------------------------------------------
+class RealBackend(BaseBackend):
+    mode = "real"
+
+    def __init__(self, calibration_dir: Path | None = None) -> None:
+        super().__init__()
+        self.robot = None
+        self.calibration_dir = calibration_dir   # None = repo first, then cache
+        self._last_goal_written: dict[str, int] = {}
+        self._last_arm_health = 0.0
+        self._arm_health_registers_ok = True
+
+    def connect(self, port1: str, port2: str, robot_id: str = "my_xlerobot") -> None:
+        if self.connected:
+            return
+        from lerobot_robot_xlerobot import XLerobot, XLerobotConfig
+
+        calib_file, source = resolve_calibration(robot_id, self.calibration_dir)
+        if not calib_file.is_file():
+            candidates = calibration_candidates(robot_id)
+            raise RuntimeError(
+                "calibration file missing; checked:\n"
+                f"  repo : {candidates['repo']}\n"
+                f"  cache: {candidates['cache']}\n"
+                "Run `lerobot-calibrate --robot.type=xlerobot ...`, or "
+                "`tools/auto_calibrate.py ...` (it now exports this file automatically)."
+            )
+        self.log(f"calibration: {calib_file} (source: {source})")
+
+        def close_quietly(robot) -> None:
+            # Release any port a failed attempt may still hold. Never send commands:
+            # the wrong board may be attached to that bus.
+            for bus in (getattr(robot, "bus1", None), getattr(robot, "bus2", None)):
+                if bus is None:
+                    continue
+                try:
+                    bus.disconnect(disable_torque=False)
+                except Exception:
+                    pass
+
+        def open_robot(p1: str, p2: str):
+            cfg = XLerobotConfig(
+                id=robot_id,
+                port1=p1,
+                port2=p2,
+                calibration_dir=calib_file.parent,
+                use_degrees=True,
+                max_relative_target=None,   # this dashboard applies its own slew limit
+                cameras={},                 # cameras are handled by CameraManager
+            )
+            self.log(f"connecting {p1} + {p2} (id={robot_id})")
+            robot = XLerobot(cfg)
+            # XLerobot.connect() asks for ENTER to restore the calibration file;
+            # answer it non-interactively for the dashboard.
+            import builtins
+            original_input = builtins.input
+            builtins.input = lambda *a, **k: ""
+            try:
+                robot.connect(calibrate=False)
+            except Exception:
+                close_quietly(robot)
+                raise
+            finally:
+                builtins.input = original_input
+            return robot
+
+        try:
+            robot = open_robot(port1, port2)
+        except RuntimeError as exc:
+            # The two boards are indistinguishable by name; the wrong A/B order is
+            # caught by the motor-ID check before anything is written, so retry swapped.
+            if "motor check failed" not in str(exc):
+                raise
+            self.log("motor check failed -> retrying with Port A / Port B swapped", "warn")
+            robot = open_robot(port2, port1)
+
+        self.robot = robot
+        bus1, bus2 = robot.bus1, robot.bus2
+
+        def ranges(bus, names):
+            out = {}
+            for name in names:
+                cal = bus.calibration.get(name)
+                if cal is None:
+                    raise RuntimeError(
+                        f"no calibration entry for {name}; delete the JSON and recalibrate"
+                    )
+                out[name] = (int(cal.range_min), int(cal.range_max))
+            return out
+
+        self.groups = []
+        specs = [
+            ("left", robot.left_arm_motors, bus1),
+            ("right", robot.right_arm_motors, bus2),
+            ("head", robot.head_motors, bus1),
+        ]
+        self.joints = {}
+        for group, names, bus in specs:
+            self.groups.append((group, list(names)))
+            for name, (lo, hi) in ranges(bus, names).items():
+                self.joints[name] = Joint(name=name, group=group, lo=lo, hi=hi)
+
+        self.base_names = list(robot.base_motors)
+        self._raw: dict[str, int] = {}
+        self._refresh_locked()
+        self._set_all_targets_to_raw()
+        self.torque = True
+        self.connected = True
+        self.error = None
+        self.log("connected; torque enabled; cameras are managed separately")
+
+    def disconnect(self) -> None:
+        with self.lock:
+            if self.robot is not None:
+                try:
+                    self.robot.stop_base()
+                except Exception:
+                    pass
+                try:
+                    self.robot.disconnect()
+                except Exception as exc:
+                    self.log(f"disconnect warning: {exc}", "warn")
+            self.robot = None
+            self.connected = False
+            self.torque = False
+            self._cancel_arm_locked(stop=True)
+            self.log("disconnected")
+
+    # -- low level -------------------------------------------------------
+    def _read_raw(self) -> dict[str, int]:
+        bus1, bus2 = self.robot.bus1, self.robot.bus2
+        out = {}
+        out.update(bus1.sync_read("Present_Position",
+                                  self.robot.left_arm_motors + self.robot.head_motors,
+                                  normalize=False, num_retry=1))
+        out.update(bus2.sync_read("Present_Position", self.robot.right_arm_motors,
+                                  normalize=False, num_retry=1))
+        return out
+
+    def _poll_arm_health_locked(self) -> None:
+        """Best-effort load/temperature check for the arm command watchdog.
+
+        The LeRobot bus exposes these as standard STS3215 registers.  If a
+        firmware variant lacks one, disable the poll after the first failure
+        rather than breaking normal position control; the other safety checks
+        (E-stop / torque / error) still apply.
+        """
+        if not self._arm_health_registers_ok:
+            return
+        now = time.monotonic()
+        if now - self._last_arm_health < 1.0:
+            return
+        self._last_arm_health = now
+        motors = [self._arm_name(short) for short in ARM_JOINTS]
+        try:
+            loads = self.robot.bus1.sync_read(
+                "Present_Load", motors, normalize=False, num_retry=0)
+            temps = self.robot.bus1.sync_read(
+                "Present_Temperature", motors, normalize=False, num_retry=0)
+        except Exception as exc:  # noqa: BLE001 - optional diagnostic registers
+            self._arm_health_registers_ok = False
+            self.log(f"arm load/temperature poll unavailable: {exc}", "warn")
+            return
+        for name, value in loads.items():
+            if abs(int(value)) & 0x3FF > ARM_LOAD_STOP:
+                self.arm_safety_stop = f"负载超限: {name} load={int(value)} > {ARM_LOAD_STOP}"
+                break
+        if self.arm_safety_stop is None:
+            for name, value in temps.items():
+                if int(value) > ARM_TEMP_STOP_C:
+                    self.arm_safety_stop = (
+                        f"温度超限: {name} {int(value)}°C > {ARM_TEMP_STOP_C:.0f}°C")
+                    break
+        if self.arm_safety_stop is None or self.arm_safety_stop.startswith(("负载超限", "温度超限")):
+            # Clear a latched overload once the bus reports a healthy reading.
+            if all((abs(int(v)) & 0x3FF) <= ARM_LOAD_STOP for v in loads.values()) and \
+                    all(int(v) <= ARM_TEMP_STOP_C for v in temps.values()):
+                self.arm_safety_stop = None
+
+    def _refresh_locked(self) -> None:
+        if self.robot is None:
+            return
+        try:
+            raw = self._read_raw()
+            self._raw.update(raw)
+            for name, val in raw.items():
+                if name in self.joints:
+                    self.joints[name].raw = int(val)
+            self._poll_arm_health_locked()
+            wheel_raw = self.robot.bus2.sync_read(
+                "Present_Velocity", self.robot.base_motors, normalize=False, num_retry=1
+            )
+            body = self.robot._wheel_raw_to_body(
+                wheel_raw["base_left_wheel"], wheel_raw["base_back_wheel"], wheel_raw["base_right_wheel"]
+            )
+            self.base_feedback = {
+                "x": round(float(body["x.vel"]), 3),
+                "y": round(float(body["y.vel"]), 3),
+                "theta": round(float(body["theta.vel"]), 1),
+            }
+            self.error = None
+        except Exception as exc:
+            self.error = f"{type(exc).__name__}: {exc}"
+            self.log(self.error, "error")
+
+    def _write_goal(self, bus_key: str, goals: dict[str, int]) -> None:
+        bus = self.robot.bus1 if bus_key == "bus1" else self.robot.bus2
+        changed = {n: g for n, g in goals.items() if self._last_goal_written.get(n) != g}
+        if not changed:
+            return
+        bus.sync_write("Goal_Position", changed, normalize=False, num_retry=0)
+        self._last_goal_written.update(changed)
+
+    def _tick_locked(self) -> None:
+        if self.robot is None or not self.connected:
+            return
+        # joints: slew-limited goal tracking
+        for bus_key, goals in self._apply_slew().items():
+            try:
+                self._write_goal(bus_key, goals)
+            except Exception as exc:
+                self.error = f"write failed: {exc}"
+                self.log(self.error, "error")
+                return
+        if not self.torque:
+            return
+        # base: body velocities -> raw wheel speeds
+        try:
+            raw = self.robot._body_to_wheel_raw(*self.base_cmd)
+            self.robot.bus2.sync_write("Goal_Velocity", raw, normalize=False, num_retry=0)
+        except Exception as exc:
+            self.error = f"base write failed: {exc}"
+            self.log(self.error, "error")
+
+    def release_torque(self) -> None:
+        with self.lock:
+            if self.robot is None:
+                return
+            try:
+                self.robot.stop_base()
+                self.robot.bus1.disable_torque()
+                self.robot.bus2.disable_torque()
+            except Exception as exc:
+                self.log(f"release torque failed: {exc}", "error")
+                return
+            self.torque = False
+            self._set_all_targets_to_raw()
+            self.log("torque released (arms will sag; support them)", "warn")
+
+    def enable_torque(self) -> None:
+        with self.lock:
+            if self.robot is None:
+                return
+            try:
+                self.robot.bus1.enable_torque()
+                self.robot.bus2.enable_torque()
+            except Exception as exc:
+                self.log(f"enable torque failed: {exc}", "error")
+                return
+            self._refresh_locked()
+            self._set_all_targets_to_raw()
+            self.torque = True
+            self.estop = False
+            self.log("torque enabled; holding current pose")
+
+    def state(self) -> dict[str, Any]:
+        state = super().state()
+        state["base_feedback"] = getattr(self, "base_feedback", {"x": 0.0, "y": 0.0, "theta": 0.0})
+        return state
+
+
+# ---------------------------------------------------------------------------
+# demo robot
+# ---------------------------------------------------------------------------
+DEMO_LAYOUT = {
+    "left": [
+        ("left_arm_shoulder_pan", (600, 3280)),
+        ("left_arm_shoulder_lift", (300, 2700)),
+        ("left_arm_elbow_flex", (100, 2320)),
+        ("left_arm_wrist_flex", (45, 2380)),
+        ("left_arm_wrist_roll", (60, 3800)),
+        ("left_arm_gripper", (25, 1486)),
+    ],
+    "right": [
+        ("right_arm_shoulder_pan", (600, 3345)),
+        ("right_arm_shoulder_lift", (300, 2647)),
+        ("right_arm_elbow_flex", (150, 2385)),
+        ("right_arm_wrist_flex", (100, 2527)),
+        ("right_arm_wrist_roll", (60, 3900)),
+        ("right_arm_gripper", (12, 1487)),
+    ],
+    "head": [
+        ("head_motor_1", (209, 3069)),
+        ("head_motor_2", (400, 2820)),
+    ],
+}
+DEMO_BASE = ["base_left_wheel", "base_back_wheel", "base_right_wheel"]
+
+
+class DemoBackend(BaseBackend):
+    mode = "demo"
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.groups = []
+        for group, pairs in DEMO_LAYOUT.items():
+            names = []
+            for name, (lo, hi) in pairs:
+                self.joints[name] = Joint(name=name, group=group, lo=lo, hi=hi,
+                                          raw=(lo + hi) // 2, target=(lo + hi) // 2,
+                                          goal=(lo + hi) // 2)
+                names.append(name)
+            self.groups.append((group, names))
+        self.base_names = DEMO_BASE
+        self.base_feedback = {"x": 0.0, "y": 0.0, "theta": 0.0}
+        self.connected = True
+        self.torque = True
+        self._apply_demo_home()
+        self.t0 = time.monotonic()
+        self.log("demo mode: no hardware, joints move on their own")
+
+    def _apply_demo_home(self) -> None:
+        """Start the simulated arm at the same home pose arm.reset uses."""
+        pcts = {short: 50.0 for short in ARM_JOINTS}
+        try:
+            pose = forward_kinematics(pcts, self.gripper_max_mm)
+            result = inverse_kinematics(
+                pcts, (ARM_HOME_EE[0] - pose.x, ARM_HOME_EE[1] - pose.y,
+                       ARM_HOME_EE[2] - pose.z))
+        except Exception:  # noqa: BLE001 - demo must never fail to start
+            return
+        if not result.reachable:
+            return
+        for short, pct in result.target_pct.items():
+            joint = self.joints.get(self.arm_prefix + short)
+            if joint is None:
+                continue
+            raw = joint.pct_to_raw(pct)
+            joint.raw = raw
+            joint.target = raw
+            joint.goal = raw
+
+    def connect(self, **kwargs) -> None:
+        self.connected = True
+
+    def disconnect(self) -> None:
+        with self.lock:
+            self.connected = False
+            self.base_cmd = (0.0, 0.0, 0.0)
+            self._cancel_arm_locked(stop=True)
+
+    def _tick_locked(self) -> None:
+        for joint in self.joints.values():
+            span = max(1, joint.hi - joint.lo)
+            step = span * 0.03
+            delta = joint.target - joint.raw
+            if abs(delta) <= step:
+                joint.raw = joint.target
+            else:
+                joint.raw += int(np.sign(delta) * step)
+            # The demo has no separate goal/actual: the simulated raw position
+            # is both.  Keeping goal in sync lets the arm watchdog use the same
+            # "at target" test as the real backend.
+            joint.goal = joint.raw
+        self.base_feedback = {
+            "x": round(self.base_cmd[0], 3),
+            "y": round(self.base_cmd[1], 3),
+            "theta": round(self.base_cmd[2], 1),
+        }
+
+    def _refresh_locked(self) -> None:
+        pass
+
+    def release_torque(self) -> None:
+        with self.lock:
+            self.torque = False
+            self.log("demo: torque released")
+
+    def enable_torque(self) -> None:
+        with self.lock:
+            self.torque = True
+            self.estop = False
+            self.log("demo: torque enabled")
+
+    def state(self) -> dict[str, Any]:
+        state = super().state()
+        state["base_feedback"] = self.base_feedback
+        return state
+
+
+# ---------------------------------------------------------------------------
+# cameras
+# ---------------------------------------------------------------------------
+_INVENTORY_CACHE: dict[str, Any] = {"t": 0.0, "data": []}
+
+
+def camera_inventory(max_age: float = 2.0) -> list[dict[str, Any]]:
+    """Names + OpenCV indices for AVFoundation cameras (macOS).
+
+    OpenCV's AVFoundation backend enumerates cameras in the **opposite order**
+    from ``AVCaptureDevice.devicesWithMediaType``, so the OpenCV index is
+    ``n - 1 - pos``.  Verified empirically: ``ffmpeg -list_devices`` lists the
+    C920 last while ``cv2.VideoCapture(0)`` shows the C920.
+
+    The order can change when cameras are replugged, so callers that are about
+    to open a camera must re-check this inventory instead of caching it for a
+    long time (the capture loop does exactly that).
+
+    ``AVCaptureDeviceTypeBuiltInWideAngleCamera`` (and the MacBook/Desk
+    View/FaceTime names) are marked ``builtin`` so no code path can use them.
+
+    Results are cached for a couple of seconds because the capture loop and the
+    watchdog both ask for it.
+    """
+    now = time.monotonic()
+    if _INVENTORY_CACHE["data"] and now - _INVENTORY_CACHE["t"] < max_age:
+        return list(_INVENTORY_CACHE["data"])
+    try:
+        import objc  # type: ignore
+
+        objc.loadBundle("AVFoundation", globals(),
+                        bundle_path="/System/Library/Frameworks/AVFoundation.framework")
+        devices = AVCaptureDevice.devicesWithMediaType_("vide")  # noqa: F821
+        n = len(devices)
+        out = []
+        for pos, dev in enumerate(devices):
+            name = str(dev.localizedName())
+            try:
+                dtype = str(dev.deviceType())
+            except Exception:
+                dtype = ""
+            builtin = (
+                "BuiltIn" in dtype
+                or any(k in name for k in ("MacBook", "Desk View", "FaceTime"))
+            )
+            out.append({"index": n - 1 - pos, "name": name, "builtin": builtin})
+        _INVENTORY_CACHE.update(t=now, data=out)
+        return list(out)
+    except Exception:
+        return []
+
+
+def builtin_camera_indices(max_age: float = 2.0) -> set[int]:
+    """Indices that must never be shown on the monitor page."""
+    return {int(c["index"]) for c in camera_inventory(max_age) if c.get("builtin")}
+
+
+class CameraManager:
+    """Three independent UVC camera readers with MJPEG snapshots."""
+
+    def __init__(self, config: dict[str, int] | None = None, demo: bool = False) -> None:
+        self.lock = threading.RLock()
+        # Config values are camera *names* ("HD Pro Webcam C920"), not indices:
+        # macOS reshuffles OpenCV indices when cameras are replugged, so an
+        # index stored now may point at the built-in Mac camera later.
+        self.config: dict[str, str | None] = {"head": None, "left": None, "right": None}
+        self.auto_mode = config is None
+        self._active_index: dict[str, int | None] = {k: None for k in self.config}
+        self._active_uid: dict[str, str | None] = {k: None for k in self.config}
+        self._avf_captures: dict[str, Any] = {}
+        if config:
+            by_index = {}
+            for cam in camera_inventory(max_age=0.0):
+                if not cam.get("builtin"):
+                    by_index[int(cam["index"])] = str(cam["name"])
+            for key, value in config.items():
+                if isinstance(value, int):
+                    self.config[key] = by_index.get(value)
+                elif value:
+                    self.config[key] = str(value)
+        self.demo = demo
+        self.frames: dict[str, bytes | None] = {k: None for k in self.config}
+        self.info: dict[str, dict[str, Any]] = {
+            k: {"status": "stopped", "fps": 0.0, "width": 0, "height": 0, "error": None}
+            for k in self.config
+        }
+        self._threads: dict[str, threading.Thread] = {}
+        self._stop = threading.Event()
+        self._captures: dict[str, Any] = {}
+        self._counters: dict[str, int] = {k: 0 for k in self.config}
+        self._last_t: dict[str, float] = {k: 0.0 for k in self.config}
+        self._last_count: dict[str, int] = {k: 0 for k in self.config}
+        self._watchdog: threading.Thread | None = None
+        self.detected: list[int] = []
+        if self.auto_mode and not demo:
+            self.auto_assign()
+
+    # -- discovery -------------------------------------------------------
+    def auto_assign(self) -> bool:
+        """Bind channels to external camera *names*; the Mac built-in is never used."""
+        inv = camera_inventory(max_age=0.0)
+        external = [c for c in inv if not c.get("builtin")]
+        with self.lock:
+            names = [str(c["name"]) for c in external]
+            head = None
+            if len(names) >= 3:
+                for n in names:
+                    if any(k in n.lower() for k in ("c920", "pro webcam", "logitech")):
+                        head = n
+                        break
+                if head is None:
+                    uniq = [n for n in names if names.count(n) == 1]
+                    head = uniq[0] if uniq else None
+            wrists = list(names)
+            if head is not None and head in wrists:
+                wrists.remove(head)
+            if not names:
+                new = {"head": None, "left": None, "right": None}
+            elif len(names) == 1:
+                new = {"head": None, "left": names[0], "right": None}
+            elif len(names) == 2:
+                new = {"head": None, "left": names[0], "right": names[1]}
+            else:
+                new = {"head": head, "left": wrists[0], "right": wrists[1]}
+            changed = new != self.config
+            if changed:
+                self.config.update(new)
+                for name in self.config:
+                    self.frames[name] = None
+                    self.info[name] = {"status": "binding", "fps": 0.0,
+                                       "width": 0, "height": 0, "error": None}
+            self.detected = [int(c["index"]) for c in external]
+            return changed
+
+    def resolve_index(self, name: str, taken: set[int] | None = None) -> int | None:
+        """Map a camera *name* to the OpenCV index that carries it right now.
+
+        The inventory is always re-read (no cache): replugging cameras shuffles
+        OpenCV indices, and a stale mapping is exactly what used to put the
+        built-in Mac camera on the page.  Built-in devices are never returned.
+        """
+        taken = taken or set()
+        for cam in camera_inventory(max_age=0.0):
+            if cam.get("builtin"):
+                continue
+            if str(cam.get("name")) != name:
+                continue
+            index = int(cam["index"])
+            if index in taken:
+                continue
+            return index
+        return None
+
+    # -- lifecycle -------------------------------------------------------
+    def start(self) -> None:
+        self._stop.clear()
+        for name in self.config:
+            if name in self._threads and self._threads[name].is_alive():
+                continue
+            target = self._demo_loop if self.demo else self._capture_loop
+            thread = threading.Thread(target=target, args=(name,), daemon=True)
+            thread.start()
+            self._threads[name] = thread
+        if self._watchdog is None or not self._watchdog.is_alive():
+            self._watchdog = threading.Thread(target=self._watchdog_loop, daemon=True)
+            self._watchdog.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        for name, cap in list(self._captures.items()):
+            try:
+                cap.release()
+            except Exception:
+                pass
+        self._captures.clear()
+        for cap in list(self._avf_captures.values()):
+            try:
+                cap.stop()
+            except Exception:
+                pass
+        self._avf_captures.clear()
+
+    def reconfigure(self, config: dict[str, str]) -> None:
+        """Bind channels to camera names chosen in the UI."""
+        self.auto_mode = False
+        self.stop()
+        inv = camera_inventory(max_age=0.0)
+        builtin_names = {str(c["name"]) for c in inv if c.get("builtin")}
+        by_index = {int(c["index"]): str(c["name"]) for c in inv}
+        with self.lock:
+            for name, value in config.items():
+                if name not in self.config:
+                    continue
+                device = str(value or "").strip()
+                if not device:
+                    self.config[name] = None
+                    self._active_index[name] = None
+                    self._active_uid[name] = None
+                    continue
+                # tolerate the old numeric protocol: 3 -> that device's name
+                if device.lstrip("-").isdigit():
+                    device = by_index.get(int(device), "")
+                    if not device:
+                        self.log(f"{name}: index {value} not found, ignored", "warn")
+                        continue
+                if device in builtin_names:
+                    # Never let the Mac built-in camera into the monitor page.
+                    self.log(f"{name}: '{device}' is the built-in camera, refused", "warn")
+                    continue
+                self.config[name] = device
+            for name in self.config:
+                self.frames[name] = None
+                self.info[name] = {"status": "connecting", "fps": 0.0,
+                                   "width": 0, "height": 0, "error": None}
+        self.start()
+
+    # -- accessors -------------------------------------------------------
+    def frame(self, name: str) -> bytes | None:
+        with self.lock:
+            return self.frames.get(name)
+
+    def status(self) -> dict[str, dict[str, Any]]:
+        with self.lock:
+            return {name: dict(info) for name, info in self.info.items()}
+
+    # -- loops -----------------------------------------------------------
+    def _store(self, name: str, frame) -> None:
+        import cv2
+        ok, buf = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 78])
+        if not ok:
+            return
+        now = time.monotonic()
+        with self.lock:
+            self.frames[name] = buf.tobytes()
+            self.info[name].update(status="live", error=None,
+                                   width=int(frame.shape[1]), height=int(frame.shape[0]))
+            self._counters[name] += 1
+            if self._last_t[name] == 0.0:
+                self._last_t[name] = now
+                self._last_count[name] = self._counters[name]
+            elif now - self._last_t[name] >= 1.0:
+                self.info[name]["fps"] = round(
+                    (self._counters[name] - self._last_count[name]) / (now - self._last_t[name]), 1)
+                self._last_t[name] = now
+                self._last_count[name] = self._counters[name]
+
+    def _avf_devices(self) -> list[dict[str, Any]]:
+        return [d for d in avf_capture.list_devices() if not d.get("builtin")]
+
+    def _capture_loop(self, name: str) -> None:
+        if avf_capture.available():
+            return self._avf_capture_loop(name)
+        return self._cv2_capture_loop(name)
+
+    def _avf_capture_loop(self, name: str) -> None:
+        """Open the camera by device identity (UID), never by an index.
+
+        The Mac built-in camera is filtered out of ``_avf_devices`` and a device
+        already streaming on another channel is excluded by UID, so two
+        channels can never show the same camera.
+        """
+        while not self._stop.is_set():
+            dev_name = self.config.get(name)
+            if not dev_name:
+                with self.lock:
+                    self.info[name].update(status="disabled", error=None)
+                    self._active_uid[name] = None
+                self._stop.wait(2.0)
+                continue
+            # Pick *and reserve* the device UID under one lock: two channels
+            # that share the name "HD Camera" must never grab the same camera.
+            with self.lock:
+                used = {uid for other, uid in self._active_uid.items()
+                        if other != name and uid}
+                entry = next((d for d in self._avf_devices()
+                              if d["name"] == dev_name and d["uid"] not in used), None)
+                if entry is not None:
+                    self._active_uid[name] = entry["uid"]
+            if entry is None:
+                with self.lock:
+                    self.info[name].update(status="not found",
+                                           error=f"camera '{dev_name}' not connected")
+                self._stop.wait(2.0)
+                continue
+            capture = avf_capture.Capture(entry["uid"], lambda arr, n=name: self._store(n, arr))
+            try:
+                capture.start()
+            except Exception as exc:  # noqa: BLE001 - retry, keep the loop alive
+                with self.lock:
+                    self.info[name].update(status="not found", error=str(exc))
+                    if self._active_uid.get(name) == entry["uid"]:
+                        self._active_uid[name] = None
+                self._stop.wait(2.0)
+                continue
+            with self.lock:
+                self._active_index[name] = None
+                self.info[name].update(status="live", error=None)
+            self._avf_captures[name] = capture
+            self.log(f"camera {name}: {dev_name} ({entry['uid']})", "info")
+            while not self._stop.is_set():
+                if self.config.get(name) != dev_name:
+                    break
+                self._stop.wait(0.2)
+                # a camera that stops delivering frames was unplugged
+                if capture.frames and time.monotonic() - capture.last_frame_at > 3.0:
+                    break
+            capture.stop()
+            self._avf_captures.pop(name, None)
+            with self.lock:
+                if self.config.get(name) == dev_name:
+                    self.info[name].update(status="not found", error="camera stopped")
+                    self._active_uid[name] = None
+
+    def _cv2_capture_loop(self, name: str) -> None:
+        import cv2
+        while not self._stop.is_set():
+            dev_name = self.config.get(name)
+            if not dev_name:
+                with self.lock:
+                    self.info[name].update(status="disabled", error=None)
+                    self._active_index[name] = None
+                self._stop.wait(2.0)
+                continue
+            # Resolve *and reserve* under the same lock: two channels that share
+            # a device name ("HD Camera") must never both grab the same camera.
+            with self.lock:
+                taken = {idx for other, idx in self._active_index.items()
+                         if other != name and idx is not None}
+                index = self.resolve_index(str(dev_name), taken)
+                if index is not None:
+                    self._active_index[name] = index
+            if index is None:
+                with self.lock:
+                    self.info[name].update(status="not found",
+                                           error=f"camera '{dev_name}' not connected")
+                    self._active_index[name] = None
+                self._stop.wait(2.0)
+                continue
+            if int(index) in builtin_camera_indices(max_age=0.2):
+                with self.lock:
+                    self.info[name].update(status="blocked",
+                                           error="built-in camera refused")
+                    self._active_index[name] = None
+                self._stop.wait(2.0)
+                continue
+            with self.lock:
+                self._active_index[name] = int(index)
+            cap = _open_capture(int(index))
+            if not cap.isOpened():
+                with self.lock:
+                    self.info[name].update(status="not found", error="cannot open index")
+                cap.release()
+                self._stop.wait(2.0)
+                continue
+            cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+            cap.set(cv2.CAP_PROP_FPS, 20)
+            self._captures[name] = cap
+            with self.lock:
+                self.info[name].update(status="live", error=None)
+            while not self._stop.is_set():
+                ok, frame = cap.read()
+                if not ok or frame is None:
+                    with self.lock:
+                        self.info[name].update(status="error", error="frame read failed")
+                    break
+                self._store(name, frame)
+            cap.release()
+            self._captures.pop(name, None)
+            self._stop.wait(1.0)
+
+    def _watchdog_loop(self) -> None:
+        """Every 3 s, if a camera is down, rescan and auto-remap its index.
+
+        Camera indices on macOS are not stable across replug/reboot; the old
+        capture thread keeps retrying the stale index forever.  This watcher
+        only scans when something is not live, skips indices used by live
+        cameras, and moves a failed camera to the first free working index.
+        """
+        while not self._stop.is_set():
+            self._stop.wait(3.0)
+            if self._stop.is_set():
+                break
+            with self.lock:
+                bad = [n for n in self.config if self.info[n].get("status") != "live"]
+                used = {self.config[n] for n in self.config
+                        if self.info[n].get("status") == "live"}
+            if not bad:
+                continue
+            if self.auto_mode:
+                # A channel is missing: re-enumerate (hot-plug) and re-assign.
+                # auto_assign() only ever picks non-built-in cameras, and the
+                # capture loop refuses a built-in index even if one slips in.
+                try:
+                    self.auto_assign()
+                except Exception as exc:  # noqa: BLE001 - keep the loop alive
+                    with self.lock:
+                        for name in bad:
+                            self.info[name]["error"] = f"rescan failed: {exc}"
+                continue
+            # Manual mapping: the capture loop re-resolves the device name on
+            # every retry, so just record which names are currently visible.
+            try:
+                inv = camera_inventory(max_age=0.0)
+            except Exception as exc:  # noqa: BLE001 - keep the loop alive
+                with self.lock:
+                    for name in bad:
+                        self.info[name]["error"] = f"scan failed: {exc}"
+                continue
+            with self.lock:
+                self.detected = [int(c["index"]) for c in inv if not c.get("builtin")]
+                for name in bad:
+                    dev = self.config.get(name)
+                    if dev and not any(c["name"] == dev and not c.get("builtin") for c in inv):
+                        self.info[name]["error"] = f"camera '{dev}' not connected"
+
+    def _demo_loop(self, name: str) -> None:
+        import cv2
+        t0 = time.monotonic()
+        colors = {"head": (40, 120, 200), "left": (60, 170, 90), "right": (180, 90, 60)}
+        while not self._stop.is_set():
+            import numpy as np
+            w, h = 640, 480
+            frame = np.zeros((h, w, 3), dtype=np.uint8)
+            base = colors.get(name, (90, 90, 90))
+            frame[:, :] = base
+            t = time.monotonic() - t0
+            cx = int(w / 2 + 120 * np.sin(t * 0.7))
+            cy = int(h / 2 + 80 * np.cos(t * 0.9))
+            cv2.circle(frame, (cx, cy), 60, (255, 255, 255), -1)
+            cv2.putText(frame, f"DEMO {name.upper()}", (20, 45),
+                        cv2.FONT_HERSHEY_SIMPLEX, 1.2, (255, 255, 255), 3)
+            cv2.putText(frame, time.strftime("%H:%M:%S"), (20, h - 20),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
+            self._store(name, frame)
+            self._stop.wait(1.0 / 15.0)
+
+
+# ---------------------------------------------------------------------------
+# discovery helpers
+# ---------------------------------------------------------------------------
+def _looks_like_robot_port(device: str) -> bool:
+    """True for USB-serial adapters (the two servo boards), not Bluetooth/debug."""
+    if device.startswith("/dev/cu.usbmodem"):
+        return True
+    return device.startswith("/dev/ttyACM") or device.startswith("/dev/ttyUSB")
+
+
+def list_serial_ports() -> list[dict[str, str]]:
+    out = []
+    seen = set()
+    try:
+        from serial.tools import list_ports
+        for p in list_ports.comports():
+            if not _looks_like_robot_port(p.device) or p.device in seen:
+                continue
+            seen.add(p.device)
+            out.append({"device": p.device, "description": p.description or ""})
+    except Exception:
+        pass
+    if not out:
+        for dev in sorted(glob.glob("/dev/cu.usbmodem*") + glob.glob("/dev/ttyACM*")
+                          + glob.glob("/dev/ttyUSB*")):
+            if dev not in seen:
+                seen.add(dev)
+                out.append({"device": dev, "description": ""})
+    return out
+
+
+def _open_capture(index: int):
+    """Open a UVC camera; AVFoundation is more reliable on macOS than default."""
+    import cv2
+    if sys.platform == "darwin":
+        cap = cv2.VideoCapture(index, cv2.CAP_AVFOUNDATION)
+        if cap.isOpened():
+            return cap
+        cap.release()
+    return cv2.VideoCapture(index)
+
+
+def scan_cameras(max_index: int = 6, exclude: set[int] | None = None) -> list[dict[str, Any]]:
+    import cv2
+    exclude = exclude or set()
+    # Never expose the Mac built-in camera to the dashboard/scan UI.
+    builtin = {c["index"] for c in camera_inventory() if c.get("builtin")}
+    found = []
+    for index in range(max_index):
+        if index in exclude or index in builtin:
+            continue
+        capture = _open_capture(index)
+        try:
+            if capture.isOpened():
+                ok, frame = capture.read()
+                if ok and frame is not None:
+                    found.append({"index": index, "width": int(frame.shape[1]),
+                                  "height": int(frame.shape[0])})
+        finally:
+            capture.release()
+    return found

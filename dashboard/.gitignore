@@ -1,0 +1,7 @@
+.pydeps/
+__pycache__/
+calibration_state.json
+qa/artifacts/
+tools/_scratch/
+
+.dashboard.lock

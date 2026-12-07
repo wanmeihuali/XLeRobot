@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XLeRobot bring-up console</title>
+<script>
+/* Tab / mock bootstrap. Runs before the monitor script so:
+   - ?tab=calibration can hide the monitor view from the very first paint;
+   - ?mock=1 keeps the monitor page from touching the network (file:// screenshots). */
+(function () {
+  var q = new URLSearchParams(location.search);
+  var tab = q.get("tab") === "calibration" ? "calibration" : "monitor";
+  window.__XL_TAB = tab;
+  window.__XL_MOCK = q.get("mock") === "1";
+  window.__XL_JOINT = q.get("joint") || "";
+  window.__XL_STATIC_BASE = location.protocol === "file:" ? "" : "/static/";
+  if (tab === "calibration") document.documentElement.classList.add("tab-calibration");
+  // collect uncaught errors / console.error for the headless self-test (?debug=1)
+  window.__XL_ERRORS = [];
+  window.addEventListener("error", function (event) {
+    window.__XL_ERRORS.push(String(event.message || event.error || "error") +
+      (event.filename ? " @ " + event.filename + ":" + event.lineno : ""));
+  });
+  window.addEventListener("unhandledrejection", function (event) {
+    window.__XL_ERRORS.push("unhandledrejection: " + String(event.reason));
+  });
+  var origError = console.error.bind(console);
+  console.error = function () {
+    window.__XL_ERRORS.push(Array.prototype.map.call(arguments, String).join(" "));
+    origError.apply(console, arguments);
+  };
+  if (window.__XL_MOCK) {
+    // Local demo must work with no backend: stub the monitor page's WS and its
+    // /api/* calls, but keep local asset fetches (3D URDF/STL) working.
+    window.WebSocket = function () { this.readyState = 3; this.send = function () {}; this.close = function () {}; };
+    var realFetch = window.fetch ? window.fetch.bind(window) : null;
+    window.fetch = function (input, init) {
+      var url = typeof input === "string" ? input : ((input && input.url) || "");
+      if (/\/api\//.test(url)) return Promise.reject(new Error("mock mode: /api disabled"));
+      if (realFetch) return realFetch(input, init);
+      return Promise.reject(new Error("mock mode: fetch unavailable"));
+    };
+  }
+})();
+</script>
+<link rel="stylesheet" href="/static/app.css?v=20261204m"
+      onerror="this.onerror=null;this.href='app.css';">
+<!-- calibration tab assets. /static/* is served by dashboard/server.py; the inline
+     onerror fallbacks keep direct file:// opening (screenshots) and a plain
+     `python -m http.server` of dashboard/static working too.
+     ?v= is a cache-buster: StaticFiles sends Last-Modified but no Cache-Control, so
+     Chrome can keep a heuristic-fresh copy for hours after an edit. Bump the number
+     whenever calibration.css / calibration.js changes. -->
+<link rel="stylesheet" href="/static/calibration.css?v=20261204h" onload="this.dataset.loaded='1'"
+      onerror="this.onerror=null;this.href='calibration.css';this.onload=function(){this.dataset.loaded='1'}">
+<script src="/static/vendor/three.min.js"
+        onerror="var s=document.createElement('script');s.src='vendor/three.min.js';s.async=false;document.head.appendChild(s);"></script>
+<script defer src="/static/robot3d.js?v=20261204h"
+        onerror="var s=document.createElement('script');s.src='robot3d.js';s.async=false;document.head.appendChild(s);"></script>
+<script defer src="/static/calibration.js?v=20261206a"
+        onerror="var s=document.createElement('script');s.src='calibration.js';document.head.appendChild(s);"></script>
+<script defer src="/static/arm_console.js?v=20261204m"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">XLeRobot<span>bring-up console</span></div>
+  <nav class="tabs" id="mainTabs">
+    <a href="?tab=monitor" data-tab="monitor" class="active">监控</a>
+    <a href="?tab=calibration" data-tab="calibration">标定</a>
+  </nav>
+  <div class="status mon-only">
+    <span class="chip" id="chipConn">未连接</span>
+    <span class="chip" id="chipMode">--</span>
+    <span class="chip bad hidden" id="chipEstop">E-STOP</span>
+    <span class="chip" id="chipTorque">力矩 --</span>
+  </div>
+  <div class="status cal-only">
+    <span class="chip" id="calChipA">A 板未连接</span>
+    <span class="chip" id="calChipB">B 板未连接</span>
+    <span class="chip" id="calChipMode">--</span>
+  </div>
+  <div class="actions mon-only">
+    <button class="btn" id="btnClearEstop">解除急停</button>
+    <button class="btn warn" id="btnRelease">松力矩</button>
+    <button class="btn" id="btnEnable">上力矩</button>
+    <button class="btn danger" id="btnEstop">急停 E-STOP</button>
+  </div>
+  <div class="actions cal-only">
+    <button class="btn" id="calBtnTopExport">导出 JSON</button>
+    <button class="btn" id="calBtnReplayAll">全部重放</button>
+    <button class="btn" id="calBtnMechanical">我动过机械</button>
+    <button class="btn danger" id="calBtnEstop">急停 E-STOP</button>
+  </div>
+</header>
+
+<main id="viewMonitor">
+  <div class="mon-left">
+    <section class="panel cams">
+      <div class="panel-head">
+        <h2>摄像头</h2>
+        <div class="panel-tools">
+          <div class="cam-idx">
+            <label>HEAD<select id="camIdx-head"></select></label>
+            <label>LEFT<select id="camIdx-left"></select></label>
+            <label>RIGHT<select id="camIdx-right"></select></label>
+            <button class="btn small" id="btnApplyCams">应用</button>
+          </div>
+          <button class="btn small" id="btnScanCams">扫描相机</button>
+        </div>
+      </div>
+      <div class="panel-body cam-body">
+        <div class="cam-grid">
+          <figure class="cam">
+            <img id="cam-head" src="/camera/head" alt="head camera">
+            <figcaption><span><span class="dot" id="dot-head"></span>HEAD</span><span class="cam-meta" id="meta-head">--</span></figcaption>
+          </figure>
+          <figure class="cam">
+            <img id="cam-left" src="/camera/left" alt="left wrist camera">
+            <figcaption><span><span class="dot" id="dot-left"></span>LEFT WRIST</span><span class="cam-meta" id="meta-left">--</span></figcaption>
+          </figure>
+          <figure class="cam">
+            <img id="cam-right" src="/camera/right" alt="right wrist camera">
+            <figcaption><span><span class="dot" id="dot-right"></span>RIGHT WRIST</span><span class="cam-meta" id="meta-right">--</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel joints-panel">
+      <div class="panel-head">
+        <h2>关节</h2>
+        <div class="panel-tools">
+          <button class="btn small" id="btnMid">全部中位</button>
+          <button class="btn small" id="btnSavePose">保存姿态</button>
+          <button class="btn small" id="btnGoPose">回到姿态</button>
+        </div>
+      </div>
+      <div class="panel-body joints-body">
+        <div class="joints-empty" id="jointsEmpty">
+          <span>未连接 · 连接后在这里显示 14 个关节</span>
+          <button class="btn small" id="btnJointsConnect">连接设置</button>
+        </div>
+        <div class="groups" id="jointGroups"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="mon-right">
+    <section class="panel base-panel" id="controlPanel" data-mode="base">
+      <div class="panel-head">
+        <div class="seg" id="controlTabs" role="tablist" aria-label="控制对象">
+          <button class="seg-btn active" type="button" data-mode="base" role="tab" aria-selected="true">底盘</button>
+          <button class="seg-btn" type="button" data-mode="cmd" role="tab" aria-selected="false">指令</button>
+          <button class="seg-btn" type="button" data-mode="connect" role="tab" aria-selected="false">连接</button>
+        </div>
+        <div class="panel-tools" id="baseTools">
+          <span class="micro" id="baseSpeedVal">1.0x</span>
+          <button class="btn small" id="btnBaseStop">停止</button>
+        </div>
+      </div>
+      <div class="panel-body base-body" id="basePane">
+        <div class="dpad">
+          <button class="blank"></button><button data-dir="forward">前</button><button class="blank"></button>
+          <button data-dir="left">左</button><button data-dir="stop">停</button><button data-dir="right">右</button>
+          <button data-dir="rotate_left">左转</button><button data-dir="backward">后</button><button data-dir="rotate_right">右转</button>
+        </div>
+        <div class="speed">
+          <span>速度</span>
+          <input id="baseSpeed" type="range" min="0.4" max="1.6" step="0.1" value="1">
+        </div>
+        <div class="telemetry">
+          <div><small>指令线速度</small><b><span id="baseX">0.00</span> / <span id="baseY">0.00</span><em>m/s</em></b></div>
+          <div><small>回馈线速度</small><b><span id="fbX">0.00</span> / <span id="fbY">0.00</span></b></div>
+          <div><small>指令角速度</small><b><span id="baseT">0</span><em>°/s</em></b></div>
+          <div><small>回馈角速度</small><b><span id="fbT">0</span><em>°/s</em></b></div>
+        </div>
+        <p class="hint">键盘 WASD 平移 · QE 旋转 · Shift 加速</p>
+      </div>
+      <div class="panel-body cmd-pane" id="cmdPane">
+        <div class="dock-cmd" id="monCmdHost"></div>
+      </div>
+      <div class="panel-body connect-pane" id="connectPane">
+        <div class="connect-grid">
+          <label class="field"><span>Port A · 左臂 + 头</span><input id="port1" list="portList" placeholder="/dev/cu.usbmodem…"></label>
+          <label class="field"><span>Port B · 右臂 + 轮</span><input id="port2" list="portList" placeholder="/dev/cu.usbmodem…"></label>
+          <label class="field wide"><span>Robot ID（标定文件名）</span><input id="robotId" value="my_xlerobot"></label>
+        </div>
+        <p class="hint" id="connectHint">先接两块板，选好串口</p>
+        <div class="btn-row">
+          <button class="btn primary" id="btnConnect">连接</button>
+          <button class="btn" id="btnDisconnect">断开</button>
+        </div>
+        <datalist id="portList"></datalist>
+      </div>
+    </section>
+  </div>
+</main>
+
+<main id="viewCalibration" aria-label="标定 Calibration">
+  <aside class="rail">
+    <section class="panel cal-connect">
+      <div class="panel-head"><h2>连接</h2><span class="chip" id="calChipSimCard">REAL</span></div>
+      <div class="panel-body">
+        <label class="field"><span>串口 · 一次连接一块板</span><input id="calPort" list="portList" placeholder="/dev/cu.usbmodem…"></label>
+        <label class="field cal-sim-only"><span>SIM 目标板</span><select id="calBoardSelect"><option value="A">A 板 · 8 舵机</option><option value="B">B 板 · 9 舵机</option></select></label>
+        <div class="btn-row">
+          <button class="btn primary" id="calBtnConnect">连接单板</button>
+          <button class="btn" id="calBtnIdentify" title="逐个打开串口，按 8/9 个舵机识别 A/B 板">识别 A/B 板</button>
+        </div>
+        <label class="field" id="calPortPickWrap" hidden>
+          <span>识别到的板子（点选会自动填上面的串口）</span>
+          <select id="calPortPick"></select>
+        </label>
+        <p class="hint" id="calConnectHint">尚未连接</p>
+        <details><summary>高级</summary><p class="hint">仅对选中关节切换 EEPROM 模式。</p><select id="calModeSelect" aria-label="舵机模式"><option value="0">位置模式</option><option value="1">速度模式</option></select></details>
+      </div>
+    </section>
+    <section class="panel list-panel">
+      <div class="panel-head"><h2>关节 <span class="count" id="calListCount">0/14</span></h2></div>
+      <div class="meter"><i id="calListBar"></i></div>
+      <div class="cal-table-wrap"><table class="cal-table"><tbody id="calMotorBody"></tbody></table></div>
+      <div class="list-foot"><span class="micro" id="calListSummary">轮子不参与位置标定</span></div>
+    </section>
+  </aside>
+  <section class="stage-col"><section class="panel stage-panel">
+    <div class="panel-head"><h2>3D 姿态</h2><div class="panel-tools"><span class="chip" id="calChip3d">3D 未就绪</span><button class="btn small" id="calBtnResetView">复位视角</button></div></div>
+    <div class="stage cal-stage" id="calStage"><div id="cal3d" class="cal-3d"></div><div class="cal-3d-placeholder" id="cal3dPlaceholder"><b>3D 未就绪</b><small id="cal3dPlaceholderMsg">正在加载模型；关节表与标定操作仍可使用。</small></div><div class="cal-legend">拖动旋转 · 滚轮缩放 · 点击关节选中</div></div>
+  </section></section>
+  <aside class="action-col"><section class="panel" id="calJointCard" aria-live="polite"></section></aside>
+</main>
+
+
+<section class="logbar mon-only" id="monLogBar">
+  <div class="logbar-head">
+    <button class="logbar-toggle" type="button" data-logbar="monLogBar" aria-expanded="false">
+      <span class="logbar-title">日志</span>
+      <span class="logbar-last" id="monLogLast">—</span>
+      <span class="logbar-chev">▴</span>
+    </button>
+    <button class="btn tiny" id="btnClearLog">清空</button>
+  </div>
+  <div class="logbar-body"><pre id="log"></pre></div>
+</section>
+
+<section class="logbar cal-only" id="calLogBar">
+  <div class="logbar-head">
+    <button class="logbar-toggle" type="button" data-logbar="calLogBar" aria-expanded="false">
+      <span class="logbar-title">标定日志</span>
+      <span class="logbar-last" id="calLogLast">—</span>
+      <span class="logbar-chev">▴</span>
+    </button>
+    <button class="btn tiny" id="calBtnClearLog">清空</button>
+  </div>
+  <div class="logbar-body"><pre id="calLog"></pre></div>
+</section>
+
+<script>
+/* Bottom log drawer: expand/collapse + mirror the newest line into the bar. */
+(() => {
+  document.querySelectorAll(".logbar").forEach((bar) => {
+    const toggle = bar.querySelector(".logbar-toggle");
+    if (!toggle) return;
+    toggle.addEventListener("click", () => {
+      const open = bar.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (bar.id === "monLogBar") {
+        document.documentElement.classList.toggle("mon-log-open", open);
+      }
+    });
+  });
+  const mirror = (preId, outId) => {
+    const pre = document.getElementById(preId);
+    const out = document.getElementById(outId);
+    if (!pre || !out) return;
+    const sync = () => {
+      const last = pre.lastElementChild;
+      out.textContent = last ? last.textContent : "—";
+      const level = last ? (last.className.split(" ")[1] || "") : "";
+      out.className = "logbar-last" + (level ? " " + level : "");
+    };
+    new MutationObserver(sync).observe(pre, { childList: true });
+    sync();
+  };
+  mirror("log", "monLogLast");
+  mirror("calLog", "calLogLast");
+
+  /* 控制面板：底盘 / 指令 / 连接 三个模式（都嵌在版面里，没有浮层） */
+  const controlPanel = document.getElementById("controlPanel");
+  const controlTabs = controlPanel ? [...controlPanel.querySelectorAll(".seg-btn")] : [];
+  const setControlMode = (mode) => {
+    if (!controlPanel) return;
+    controlPanel.dataset.mode = (mode === "cmd" || mode === "connect") ? mode : "base";
+    controlTabs.forEach((btn) => {
+      const on = btn.dataset.mode === controlPanel.dataset.mode;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  };
+  controlTabs.forEach((btn) => {
+    btn.addEventListener("click", () => setControlMode(btn.dataset.mode));
+  });
+  window.__controlMode = setControlMode;
+  const cta = document.getElementById("btnJointsConnect");
+  if (cta) cta.addEventListener("click", () => setControlMode("connect"));
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setControlMode("base");
+  });
+})();
+</script>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const state = { ws: null, last: null, dragging: {}, sliders: {}, jointsKey: "", pose: null, handlers: [] };
+  const BASE_SPEED = 0.15, ROT_SPEED = 30.0;
+
+  function toast(msg, isError) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.className = "show" + (isError ? " error" : "");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { el.className = ""; }, 2600);
+  }
+
+  function send(obj) {
+    if (state.ws && state.ws.readyState === WebSocket.OPEN) state.ws.send(JSON.stringify(obj));
+  }
+
+  function log(msg, level = "info") {
+    const pre = $("log");
+    const line = document.createElement("div");
+    line.className = "line " + level;
+    const ts = new Date().toLocaleTimeString("en-GB");
+    line.innerHTML = '<span class="ts">' + ts + "</span>  " + String(msg)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const stick = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 30;
+    pre.appendChild(line);
+    while (pre.childNodes.length > 300) pre.removeChild(pre.firstChild);
+    if (stick) pre.scrollTop = pre.scrollHeight;
+  }
+
+  // ---------------------------------------------------------------- socket
+  function connectWS() {
+    const url = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws";
+    const ws = new WebSocket(url);
+    state.ws = ws;
+    ws.onopen = () => log("WebSocket connected");
+    ws.onclose = () => {
+      $("chipConn").textContent = "未连接";
+      $("chipConn").className = "chip bad";
+      log("WebSocket closed; retrying in 1s", "warn");
+      setTimeout(connectWS, 1000);
+    };
+    ws.onerror = () => {};
+    ws.onmessage = (event) => {
+      let msg;
+      try { msg = JSON.parse(event.data); } catch (_) { return; }
+      // Some server broadcasts are double-encoded (json.dumps applied twice);
+      // unwrap nested JSON strings so both the monitor and calibration views work.
+      for (let depth = 0; depth < 3 && typeof msg === "string"; depth += 1) {
+        try { msg = JSON.parse(msg); } catch (_) { return; }
+      }
+      handle(msg);
+      // shared WS bridge: the calibration tab reuses this single connection
+      for (const fn of state.handlers) {
+        try { fn(msg); } catch (_) { /* ignore handler errors */ }
+      }
+    };
+  }
+
+  function handle(msg) {
+    switch (msg.type) {
+      case "hello":
+        $("chipMode").textContent = msg.demo ? "DEMO" : "REAL";
+        $("chipMode").className = "chip " + (msg.demo ? "warn" : "ok");
+        if (msg.defaults) {
+          if (msg.defaults.port1) $("port1").value = msg.defaults.port1;
+          if (msg.defaults.port2) $("port2").value = msg.defaults.port2;
+          if (msg.defaults.robot_id) $("robotId").value = msg.defaults.robot_id;
+          const map = msg.defaults.camera_map || {};
+          for (const name of ["head", "left", "right"]) {
+            if (map[name] !== undefined) $("camIdx-" + name).value = map[name];
+          }
+        }
+        setPorts(msg.ports || []);
+        if (msg.state) applyState(msg.state);
+        log(msg.demo ? "demo mode: 没有硬件，关节与相机为模拟数据" : "real robot mode");
+        break;
+      case "state":
+        applyState(msg);
+        break;
+      case "log":
+        log(msg.msg, msg.level || "info");
+        break;
+      case "connect_result":
+        log("连接: " + (msg.message || (msg.ok ? "ok" : "failed")), msg.ok ? "info" : "error");
+        if (!msg.ok) toast(msg.message || "连接失败", true);
+        break;
+      case "camera_scan":
+        fillCameraOptions(msg.cameras || []);
+        log("扫描到相机: " + (msg.cameras || [])
+          .map(c => `${c.name}${c.builtin ? "（内置，禁用）" : ""}`).join(" · "));
+        if (!msg.cameras || !msg.cameras.length) log("没有扫描到可用相机", "warn");
+        break;
+      case "error":
+        log("错误: " + msg.message, "error");
+        toast(msg.message, true);
+        break;
+      case "pong":
+        break;
+    }
+  }
+
+  // ---------------------------------------------------------------- state
+  function applyState(st) {
+    state.last = st;
+    $("chipConn").textContent = st.connected ? "已连接" : "未连接";
+    $("chipConn").className = "chip " + (st.connected ? "ok" : "bad");
+    $("chipEstop").classList.toggle("hidden", !st.estop);
+    $("chipTorque").textContent = "力矩 " + (st.torque ? "ON" : "OFF");
+    $("chipTorque").className = "chip " + (st.torque ? "ok" : "warn");
+
+    if (st.groups && st.joints) buildJoints(st);
+    for (const joint of st.joints || []) updateJoint(joint);
+
+    const b = st.base || {};
+    const fb = st.base_feedback || {};
+    $("baseX").textContent = (b.x ?? 0).toFixed(2);
+    $("baseY").textContent = (b.y ?? 0).toFixed(2);
+    $("baseT").textContent = Math.round(b.theta ?? 0);
+    $("fbX").textContent = (fb.x ?? 0).toFixed(2);
+    $("fbY").textContent = (fb.y ?? 0).toFixed(2);
+    $("fbT").textContent = Math.round(fb.theta ?? 0);
+
+    if (st.camera_map) {
+      for (const name of ["head", "left", "right"]) {
+        const input = $("camIdx-" + name);
+        if (input && document.activeElement !== input &&
+            st.camera_map[name] !== undefined) {
+          input.value = Number(st.camera_map[name]) < 0 ? "" : st.camera_map[name];
+        }
+      }
+    }
+    // keep the camera selects in sync with the mapping the server actually uses
+    const camMap = st.camera_map || {};
+    for (const name of ["head", "left", "right"]) {
+      const box = $("camIdx-" + name);
+      if (!box || document.activeElement === box) continue;
+      if (camMap[name] !== undefined) box.value = camMap[name] || "";
+    }
+
+    for (const [name, info] of Object.entries(st.cameras || {})) {
+      const dot = $("dot-" + name), meta = $("meta-" + name);
+      if (!dot || !meta) continue;
+      dot.className = "dot " + (info.status === "live" ? "live" : (info.status === "error" ? "error" : ""));
+      meta.textContent = info.status === "live"
+        ? `${info.width}x${info.height} ${info.fps || 0}fps`
+        : (info.status === "disabled" ? "未连接（未启用）"
+          : (info.status === "binding" ? "检测中" : info.status));
+    }
+  }
+
+  const JOINT_CN = {
+    left_arm_shoulder_pan: "肩部回转", left_arm_shoulder_lift: "肩部抬升",
+    left_arm_elbow_flex: "肘部", left_arm_wrist_flex: "腕部俯仰",
+    left_arm_wrist_roll: "腕部回转", left_arm_gripper: "夹爪",
+    right_arm_shoulder_pan: "肩部回转", right_arm_shoulder_lift: "肩部抬升",
+    right_arm_elbow_flex: "肘部", right_arm_wrist_flex: "腕部俯仰",
+    right_arm_wrist_roll: "腕部回转", right_arm_gripper: "夹爪",
+    head_motor_1: "pan", head_motor_2: "tilt",
+  };
+
+  function buildJoints(st) {
+    const key = st.joints.map(j => j.name).join(",");
+    if (key === state.jointsKey) return;
+    state.jointsKey = key;
+    const groups = $("jointGroups");
+    groups.innerHTML = "";
+    state.sliders = {};
+    const groupNames = { left: "左臂", right: "右臂", head: "头部" };
+    for (const group of st.groups) {
+      const names = group.joints;
+      const names2 = st.joints.filter(j => j.group === group.group).map(j => j.name);
+      const order = names2.length ? names2 : names;
+      const wrap = document.createElement("div");
+      wrap.className = "jgroup";
+      const title = document.createElement("div");
+      title.className = "group-title";
+      title.textContent = groupNames[group.group] || group.group;
+      wrap.appendChild(title);
+      for (const name of order) {
+        const joint = st.joints.find(j => j.name === name);
+        if (!joint) continue;
+        const row = document.createElement("div");
+        row.className = "joint";
+        row.innerHTML = `
+          <span class="joint-name"></span>
+          <button class="jnudge" data-nudge="-1" title="−1%（按住 Shift 为 −5%）">−</button>
+          <input type="range" min="0" max="100" step="0.5" value="${joint.pct}">
+          <button class="jnudge" data-nudge="1" title="+1%（按住 Shift 为 +5%）">+</button>
+          <span class="joint-val"><b data-pct>--</b>%</span>`;
+        const label = JOINT_CN[joint.name] || joint.pretty;
+        row.querySelector(".joint-name").textContent = label;
+        row.title = joint.name;
+        const slider = row.querySelector("input[type=range]");
+        slider.addEventListener("pointerdown", () => { state.dragging[name] = true; });
+        const stopDrag = () => { state.dragging[name] = false; };
+        slider.addEventListener("pointerup", stopDrag);
+        slider.addEventListener("pointercancel", stopDrag);
+        slider.addEventListener("change", stopDrag);
+        slider.addEventListener("input", () => {
+          send({ type: "joint", name, pct: parseFloat(slider.value) });
+        });
+        row.querySelectorAll("button[data-nudge]").forEach(btn => {
+          btn.addEventListener("click", (event) => {
+            const delta = parseFloat(btn.dataset.nudge) * (event.shiftKey ? 5 : 1);
+            send({ type: "nudge", name, delta });
+          });
+        });
+        state.sliders[name] = { slider, pct: row.querySelector("[data-pct]"), row };
+        wrap.appendChild(row);
+      }
+      groups.appendChild(wrap);
+    }
+    const empty = document.getElementById("jointsEmpty");
+    if (empty) empty.hidden = groups.children.length > 0;
+  }
+
+  function updateJoint(joint) {
+    const ui = state.sliders[joint.name];
+    if (!ui) return;
+    const active = document.activeElement === ui.slider;
+    if (!state.dragging[joint.name] && !active) ui.slider.value = joint.pct;
+    ui.slider.style.setProperty("--tgt", (joint.target_pct || 0) + "%");
+    if (ui.pct) ui.pct.textContent = joint.pct.toFixed(1);
+    if (ui.row) ui.row.title = `raw ${joint.raw} / ${joint.lo}-${joint.hi}`;
+  }
+
+  function setPorts(ports) {
+    const list = $("portList");
+    list.innerHTML = "";
+    for (const p of ports) {
+      const option = document.createElement("option");
+      option.value = p.device;
+      option.label = p.description || p.device;
+      list.appendChild(option);
+    }
+    // leave no empty boxes when the boards are detected: A/B can still be swapped by hand
+    const devices = ports.map((p) => p.device);
+    if (!$("port1").value.trim() && devices[0]) $("port1").value = devices[0];
+    if (!$("port2").value.trim() && devices[1]) $("port2").value = devices[1];
+  }
+
+  // ---------------------------------------------------------------- base
+  let baseTimer = null;
+  let baseDir = null;
+  const baseFactor = () => parseFloat($("baseSpeed").value || "1");
+
+  function baseVector(direction) {
+    const f = baseFactor();
+    const map = {
+      forward: [BASE_SPEED * f, 0, 0], backward: [-BASE_SPEED * f, 0, 0],
+      left: [0, BASE_SPEED * f, 0], right: [0, -BASE_SPEED * f, 0],
+      rotate_left: [0, 0, ROT_SPEED * f], rotate_right: [0, 0, -ROT_SPEED * f],
+      stop: [0, 0, 0],
+    };
+    return map[direction] || [0, 0, 0];
+  }
+
+  function sendBase(direction) {
+    if (direction === "stop") { send({ type: "base_stop" }); return; }
+    const [x, y, theta] = baseVector(direction);
+    send({ type: "base", x, y, theta });
+  }
+
+  function startBase(direction) {
+    if (baseDir === direction) return;
+    baseDir = direction;
+    sendBase(direction);
+    if (baseTimer) clearInterval(baseTimer);
+    baseTimer = setInterval(() => sendBase(direction), 100);
+    document.querySelectorAll(".dpad button[data-dir]").forEach(b => {
+      b.classList.toggle("active", b.dataset.dir === direction);
+    });
+  }
+
+  function stopBase() {
+    baseDir = null;
+    if (baseTimer) clearInterval(baseTimer);
+    baseTimer = null;
+    send({ type: "base_stop" });
+    document.querySelectorAll(".dpad button[data-dir]").forEach(b => b.classList.remove("active"));
+  }
+
+  document.querySelectorAll(".dpad button[data-dir]").forEach(btn => {
+    const direction = btn.dataset.dir;
+    btn.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      btn.setPointerCapture(event.pointerId);
+      if (direction === "stop") { stopBase(); }
+      else { startBase(direction); }
+    });
+    btn.addEventListener("pointerup", () => { if (direction !== "stop") stopBase(); });
+    btn.addEventListener("pointercancel", () => { if (direction !== "stop") stopBase(); });
+  });
+  $("btnBaseStop").addEventListener("click", stopBase);
+  $("baseSpeed").addEventListener("input", () => {
+    $("baseSpeedVal").textContent = baseFactor().toFixed(1) + "x";
+  });
+
+  const keys = new Set();
+  const keyDir = { w: "forward", s: "backward", a: "left", d: "right", q: "rotate_left", e: "rotate_right" };
+  let keyTimer = null;
+  function updateKeyBase() {
+    const dir = [...keys].map(k => keyDir[k]).find(Boolean);
+    if (dir) startBase(dir); else stopBase();
+  }
+  window.addEventListener("keydown", (event) => {
+    const key = event.key.toLowerCase();
+    if (!(key in keyDir) || event.metaKey || event.ctrlKey) return;
+    if (document.activeElement && ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+    keys.add(key);
+    if (!keyTimer) keyTimer = setInterval(updateKeyBase, 100);
+    updateKeyBase();
+  });
+  window.addEventListener("keyup", (event) => {
+    keys.delete(event.key.toLowerCase());
+    if (!keys.size && keyTimer) { clearInterval(keyTimer); keyTimer = null; }
+    updateKeyBase();
+  });
+
+  // ---------------------------------------------------------------- panels
+  $("btnConnect").addEventListener("click", () => {
+    const port1 = $("port1").value.trim();
+    const port2 = $("port2").value.trim();
+    if (!port1 || !port2) {
+      toast("请先填写 Port A 和 Port B 两个串口", true);
+      log("连接需要两个串口：A=左臂+头（8 舵机），B=右臂+轮（9 舵机）", "warn");
+      return;
+    }
+    send({ type: "connect", port1, port2,
+           robot_id: $("robotId").value.trim() || "my_xlerobot" });
+    log("连接请求已发送");
+  });
+  $("btnDisconnect").addEventListener("click", () => send({ type: "disconnect" }));
+  $("btnEstop").addEventListener("click", () => { send({ type: "estop" }); log("E-STOP", "error"); });
+  $("btnClearEstop").addEventListener("click", () => send({ type: "clear_estop" }));
+  $("btnRelease").addEventListener("click", () => {
+    if (confirm("松力矩后手臂会因重力下垂，确认支撑好再继续？")) send({ type: "release" });
+  });
+  $("btnEnable").addEventListener("click", () => send({ type: "enable" }));
+  $("btnMid").addEventListener("click", () => send({ type: "all_mid" }));
+
+  $("btnSavePose").addEventListener("click", () => {
+    if (!state.last) return;
+    state.pose = {};
+    for (const joint of state.last.joints) state.pose[joint.name] = joint.pct;
+    try { localStorage.setItem("xlerobot_pose", JSON.stringify(state.pose)); } catch (_) {}
+    log("已保存当前姿态");
+  });
+  $("btnGoPose").addEventListener("click", () => {
+    let pose = state.pose;
+    if (!pose) {
+      try { pose = JSON.parse(localStorage.getItem("xlerobot_pose") || "null"); } catch (_) {}
+    }
+    if (!pose) { toast("还没有保存过姿态", true); return; }
+    for (const [name, pct] of Object.entries(pose)) send({ type: "joint", name, pct });
+    log("回到保存姿态");
+  });
+
+  async function identifyPorts(auto) {
+    if (state.connected) return;
+    const btn = $("calBtnIdentify");
+    const hint = $("calConnectHint");
+    if (btn) { btn.disabled = true; btn.textContent = "识别中…"; }
+    if (hint) hint.textContent = "正在逐个打开串口，识别 A/B 板…";
+    try {
+      const res = await fetch("/api/ports/identify", { method: "POST" });
+      const data = await res.json();
+      const ports = data.ports || [];
+      const known = ports.filter((p) => p.board === "A" || p.board === "B");
+      const pick = $("calPortPick");
+      const wrap = $("calPortPickWrap");
+      if (pick && wrap) {
+        pick.innerHTML = "";
+        for (const port of known) {
+          const opt = document.createElement("option");
+          opt.value = port.device;
+          opt.textContent = port.board + " 板（" + (port.ids || []).length + " 舵机） · " + port.device;
+          pick.appendChild(opt);
+        }
+        wrap.hidden = known.length === 0;
+        if (known.length) {
+          const preferred = known.find((p) => p.board === "A") || known[0];
+          pick.value = preferred.device;
+          if ($("calPort")) $("calPort").value = preferred.device;
+          log("识别到 " + known.map((p) => p.board + " 板 " + p.device + "（" + (p.ids || []).length + "）").join("；"), "ok");
+        }
+      }
+      for (const port of ports.filter((p) => p.board === "unknown")) {
+        log("端口 " + port.device + " 有 " + (port.ids || []).length + " 个舵机，无法判定 A/B；请检查连线", "warn");
+      }
+      for (const port of ports.filter((p) => p.error)) {
+        log("端口 " + port.device + " 识别失败：" + port.error, "warn");
+      }
+      if (!known.length) {
+        if (hint) hint.textContent = "没有识别到 A/B 板；确认 USB 线、板子供电后点“识别 A/B 板”重试";
+        if (!auto) toast("没有识别到 A/B 板", true);
+      } else if (hint) {
+        hint.textContent = "已识别：" + known.map((p) => p.board + " 板 · " + p.device).join("；");
+      }
+    } catch (err) {
+      if (hint) hint.textContent = "识别失败：" + err;
+      log("串口识别失败：" + err, "warn");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "识别 A/B 板"; }
+    }
+  }
+
+  $("calBtnIdentify").addEventListener("click", () => identifyPorts(false));
+  $("calPortPick").addEventListener("change", () => {
+    if ($("calPort")) $("calPort").value = $("calPortPick").value;
+  });
+
+  // Camera channels are bound by *device name*: macOS reshuffles OpenCV
+  // indices when cameras are replugged, names stay meaningful.
+  function fillCameraOptions(cameras) {
+    const usable = cameras.filter(c => !c.builtin);
+    for (const name of ["head", "left", "right"]) {
+      const box = $("camIdx-" + name);
+      if (!box) continue;
+      const current = box.value;
+      const seen = new Set();
+      const opts = ['<option value="">—</option>'];
+      for (const cam of usable) {
+        // two wrist cameras share the name "HD Camera": keep both entries
+        const label = cam.name + (seen.has(cam.name) ? " (2)" : "");
+        seen.add(cam.name);
+        opts.push(`<option value="${cam.name}">${label}</option>`);
+      }
+      box.innerHTML = opts.join("");
+      if (current) box.value = current;
+    }
+  }
+
+  $("btnApplyCams").addEventListener("click", () => {
+    const map = {};
+    for (const name of ["head", "left", "right"]) map[name] = $("camIdx-" + name).value || "";
+    send({ type: "cameras", map });
+    log("应用相机映射: " + JSON.stringify(map));
+  });
+  $("btnScanCams").addEventListener("click", () => send({ type: "scan_cameras" }));
+  $("btnClearLog").addEventListener("click", () => { $("log").innerHTML = ""; });
+
+  // periodic port refresh so a newly plugged board shows up
+  async function refreshPorts() {
+    try {
+      const response = await fetch("/api/ports");
+      const data = await response.json();
+      setPorts(data.ports || []);
+    } catch (_) {}
+  }
+
+  async function refreshPreflight() {
+    try {
+      const id = $("robotId").value.trim() || "my_xlerobot";
+      const response = await fetch("/api/preflight?robot_id=" + encodeURIComponent(id));
+      const data = await response.json();
+      const parts = [];
+      if (data.calibration_exists) {
+        parts.push("✓ 标定文件（" + (data.calibration_source || "?") + "）");
+      } else {
+        parts.push("✗ 标定文件缺失（repo / cache 都没有）");
+      }
+      parts.push((data.ports || []).length + " 个串口");
+      if (!data.plugin_ok) parts.push("插件导入失败: " + data.plugin_error);
+      $("connectHint").textContent = parts.join(" · ");
+      $("connectHint").title = data.calibration_file || "";
+      $("connectHint").className = "hint" + (data.calibration_exists && data.plugin_ok ? "" : " warn-text");
+    } catch (_) {}
+  }
+  refreshPorts();
+  refreshPreflight();
+  fetch("/api/cameras/scan", { method: "POST" })
+    .then(r => r.json())
+    .then(d => fillCameraOptions(d.cameras || []))
+    .catch(() => {});
+  setInterval(refreshPorts, 5000);
+  setInterval(refreshPreflight, 5000);
+  $("robotId").addEventListener("change", refreshPreflight);
+
+  // The calibration tab reuses this single /ws connection (no 2nd WebSocket):
+  // it can send commands and receives every server message through onMessage().
+  window.__xlWs = {
+    send: (message) => send(message),
+    isOpen: () => !!(state.ws && state.ws.readyState === WebSocket.OPEN),
+    onMessage: (fn) => { if (typeof fn === "function") state.handlers.push(fn); },
+  };
+  connectWS();
+})();
+</script>
+</body>
+</html>

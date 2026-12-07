@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>标定逻辑流程 · 示意</title>
+<style>
+  :root{--bg:#f3f6f8;--card:#fff;--line:#e2e8ee;--text:#16222c;--muted:#6b7a88;
+    --accent:#0f766e;--accent-weak:#d7efec;--warn:#b45309;--danger:#dc2626;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);padding:20px 26px 40px}
+  h1{font-size:17px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:12px;margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,24,32,.04)}
+  .card h2{font-size:14px;margin:0 0 12px}
+  .flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+  .node{border:1px solid var(--line);background:#fbfdfe;border-radius:11px;padding:10px 12px;min-width:150px;flex:1}
+  .node b{display:block;font-size:12px;margin-bottom:2px}
+  .node small{color:var(--muted);font-size:11px;line-height:1.5;display:block}
+  .node.hl{background:var(--accent-weak);border-color:#b6e3dc}
+  .node.now{background:#fff7ed;border-color:#fdba74}
+  .node.safe{background:#f0fdf4;border-color:#bbf7d0}
+  .arrow{display:flex;align-items:center;color:#94a3b8;font-size:18px;padding:0 6px}
+  .row2{display:flex;gap:10px;flex-wrap:wrap}
+  .row2 .col{flex:1;min-width:280px}
+  .chip{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:#eef2f5;color:var(--muted);margin:2px 4px 2px 0}
+  .chip.ok{background:var(--accent-weak);color:#0b5b53}
+  .chip.warn{background:#fef3c7;color:#92400e}
+  .chip.bad{background:#fee2e2;color:#991b1b}
+  .machine{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+  .st{border:1px solid var(--line);background:#fbfdfe;border-radius:999px;padding:7px 12px;font-size:11.5px;white-space:nowrap}
+  .st.done{background:var(--accent-weak);border-color:#b6e3dc}
+  .st.now{background:#fff7ed;border-color:#fdba74;color:#c2410c;font-weight:700}
+  .st.err{background:#fee2e2;border-color:#fecaca;color:#991b1b}
+  .arr{color:#94a3b8;font-size:14px}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
+  th{text-align:left;color:var(--muted);font-size:11px;padding:6px 8px;border-bottom:1px solid var(--line);font-weight:600}
+  td{padding:6px 8px;border-bottom:1px dashed #edf1f5;vertical-align:top}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#0b5b53;background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+  .note{color:var(--muted);font-size:11px;line-height:1.6;margin:8px 0 0}
+  .foot{color:var(--muted);font-size:11px}
+</style>
+</head>
+<body>
+<h1>Calibration Tab · 逻辑流程示意</h1>
+<p class="sub">目标：把 auto_calibrate.py 的黑盒流程拆成“可见、可单关节、可回退”的步骤；所有硬件写入都有回读校验和安全护栏。</p>
+
+<div class="card">
+  <h2>① 整体流程（页面级）</h2>
+  <div class="flow">
+    <div class="node hl"><b>1. 连接单板</b><small>选串口 → 识别 8 / 9 个舵机；只连 A 或 B 都可以</small></div>
+    <div class="arrow">→</div>
+    <div class="node hl"><b>2. 选择关节</b><small>电机表格 / 3D 模型里点选；右侧显示状态</small></div>
+    <div class="arrow">→</div>
+    <div class="node now"><b>3. 单关节标定</b><small>7 步向导：置中→零点→下限→上限→限位→验证</small></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>4. 保存到工作区</b><small>web_state.json 记录每个关节的进度，可中途退出</small></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>5. 导出</b><small>合并成 calibration/lerobot/my_xlerobot.json + cache</small></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>② 单关节状态机（一个关节的完整生命周期）</h2>
+  <div class="machine">
+    <span class="st">未标定</span><span class="arr">→</span>
+    <span class="st">读取状态<br><small>pos / homing / limits / load / temp</small></span><span class="arr">→</span>
+    <span class="st done">上力矩 + 置中</span><span class="arr">→</span>
+    <span class="st done">记录零点<br><small>写 Homing_Offset + 回读</small></span><span class="arr">→</span>
+    <span class="st now">测量下限</span><span class="arr">→</span>
+    <span class="st">测量上限</span><span class="arr">→</span>
+    <span class="st">写 Min/Max 限位</span><span class="arr">→</span>
+    <span class="st">验证（往返 + 跟随误差）</span><span class="arr">→</span>
+    <span class="st done">已完成</span>
+  </div>
+  <div class="machine" style="margin-top:8px">
+    <span class="st err">超程 / 过载 / 温度 / 跟随误差超限</span><span class="arr">→</span>
+    <span class="st err">自动中止 → 保持当前位 / 松力矩 → 回滚到上一步</span>
+  </div>
+  <p class="note">每一步都落盘（web_state.json），所以你可以今天标 A 板、明天标 B 板；中断后从上次的状态继续，不会“跑一半什么都不知道”。</p>
+</div>
+
+<div class="row2">
+  <div class="col card">
+    <h2>③ 安全护栏（每一步都生效）</h2>
+    <table>
+      <tr><td>写入前</td><td>二次确认；Lock(0x37)=0 才能写 EEPROM，写完恢复 1</td></tr>
+      <tr><td>运动时</td><td>限速（每 tick 最多 1% 行程）、输出力矩限制 ~70%</td></tr>
+      <tr><td>测量时</td><td>负载 / 电流 / 温度超限 → 立即停；超程 → 停并记录</td></tr>
+      <tr><td>异常时</td><td>E-STOP 保持当前姿态；松力矩前提示先托住手臂</td></tr>
+      <tr><td>回读</td><td>每次写 homing / limits 后立即回读比对，不一致则报错</td></tr>
+    </table>
+  </div>
+  <div class="col card">
+    <h2>④ 数据写到哪（不丢不重）</h2>
+    <table>
+      <tr><td>舵机 EEPROM</td><td>Homing_Offset、Min/Max_Position_Limit（硬件侧最终值）</td></tr>
+      <tr><td>页面工作区</td><td><span class="mono">dashboard/calibration_state.json</span>：每关节当前步、测量值、时间戳</td></tr>
+      <tr><td>仓库标定文件</td><td><span class="mono">calibration/lerobot/my_xlerobot.json</span>：17 个电机的 id/homing/range/drive_mode</td></tr>
+      <tr><td>LeRobot cache</td><td><span class="mono">~/.cache/huggingface/lerobot/calibration/robots/xlerobot/</span></td></tr>
+    </table>
+    <p class="note">Web 版和现有 <span class="mono">tools/auto_calibrate.py</span> 写同一份 JSON；CLI 保留作为全自动备用方案。</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>⑤ 和现在脚本的区别</h2>
+  <table>
+    <tr><th style="width:22%">现在（auto_calibrate.py）</th><th>Web 标定 Tab</th></tr>
+    <tr><td>一次跑一整块板，黑盒</td><td>逐关节、每一步可见；随时停</td></tr>
+    <tr><td>失败只看到日志最后几行</td><td>哪个关节、哪一步、当前读数一目了然</td></tr>
+    <tr><td>不能只标一个关节</td><td>可只标某个关节，或只复核不写入</td></tr>
+    <tr><td>看不到运动过程</td><td>3D 模型 + 实时角度 + 活动范围可视化</td></tr>
+    <tr><td>中断后要重来</td><td>进度落盘，可继续</td></tr>
+  </table>
+</div>
+
+<div class="foot">静态示意 · 具体交互（按钮/快捷键/手柄）可以再调整；3D 用 URDF + meshes 现成资产渲染。</div>
+</body>
+</html>
