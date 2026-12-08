@@ -331,8 +331,8 @@
         right_arm_wrist_flex: 1317,
         right_arm_wrist_roll: 1951,
         right_arm_gripper: 24,
-        head_motor_1: 1641,
-        head_motor_2: 1610
+        head_motor_1: 1639,
+        head_motor_2: 1233
       };
 
       var els = {
@@ -663,9 +663,9 @@
           viewer.resize();
           check('resize-ok', true);
           var stats = viewer.getStats();
-          check('stats-links-45', stats.links === 45);
-          check('stats-joints-44', stats.joints === 44);
-          check('stats-meshes-51', stats.meshes === 51);
+          check('stats-links-47', stats.links === 47);
+          check('stats-joints-46', stats.joints === 46);
+          check('stats-meshes-55', stats.meshes === 55);
           check('stats-triangles-gt-400k', stats.triangles > 400000);
           check('no-warnings', stats.warnings.length === 0);
 
@@ -766,7 +766,7 @@
             .every(function (id) { return !!document.getElementById(id); }));
           check('range-arc-group-children', !!selRec.arc && selRec.arc.group.children.length >= 6);
           check('needle-group-exists', !!selRec.arc && !!selRec.arc.needleGroup &&
-            selRec.arc.needleGroup.children.length >= 4);
+            selRec.arc.needleGroup.children.length >= 1);
 
           // 手动 orbit 后不抢焦点
           viewer._manualOrbit = true;

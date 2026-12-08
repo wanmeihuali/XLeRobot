@@ -114,7 +114,7 @@
     Wrist_Pitch_L: 0.12, Wrist_Roll_L: 0.10, Jaw_L: 0.075,
     Rotation_R: 0.16, Pitch_R: 0.15, Elbow_R: 0.14,
     Wrist_Pitch_R: 0.12, Wrist_Roll_R: 0.10, Jaw_R: 0.075,
-    head_pan_joint: 0.14, head_tilt_joint: 0.11,
+    head_pan_joint: 0.055, head_tilt_joint: 0.045,
     left_wheel_joint: 0.18, right_wheel_joint: 0.18
   };
 
@@ -389,7 +389,8 @@
       var lower = limitEl ? parseFloat(limitEl.getAttribute('lower')) : NaN;
       var upper = limitEl ? parseFloat(limitEl.getAttribute('upper')) : NaN;
       if (type === 'continuous') { lower = -Math.PI; upper = Math.PI; }
-      var axis = vec3(axisEl && axisEl.getAttribute('axis'), [1, 0, 0]);
+      // URDF 的 <axis> 用 xyz 属性（不是 axis）；旧代码读错导致所有关节都退化成 [1,0,0]。
+      var axis = vec3(axisEl && (axisEl.getAttribute('xyz') || axisEl.getAttribute('axis')), [1, 0, 0]);
       joints.push({
         name: jname,
         type: type,

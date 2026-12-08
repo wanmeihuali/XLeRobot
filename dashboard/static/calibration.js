@@ -36,7 +36,7 @@
     right_arm_shoulder_pan:1414, right_arm_shoulder_lift:1200,
     right_arm_elbow_flex:47, right_arm_wrist_flex:1317,
     right_arm_wrist_roll:1951, right_arm_gripper:24,
-    head_motor_1:1641, head_motor_2:1610,
+    head_motor_1:1377, head_motor_2:1233,
   };
   const state = {mock:MOCK, tab:params.get("tab") === "calibration" ? "calibration":"monitor",
     activated:false, connected:false, board:null, sim:MOCK, motors:new Map(), selected:null,

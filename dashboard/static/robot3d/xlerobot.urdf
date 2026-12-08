@@ -79,6 +79,14 @@
         <sphere radius="0.02" />
       </geometry>
     </collision>
+    <!-- RASKOG top tray: matches the visual top surface (world z .757-.775)
+         so the arm cups sit on the same plane as the collision. -->
+    <collision>
+      <origin xyz="-0.002 0 0.386" rpy="0 0 0" />
+      <geometry>
+        <box size="0.392 0.467 0.018" />
+      </geometry>
+    </collision>
     <inertial>
       <origin xyz="0 0 -0.38" rpy="0 0 0" />
       <mass value="10" />
@@ -821,13 +829,42 @@
   </link>
 
   <link name="top_base_link">
+    <!-- 0.3.0 printed mast / base: placed in tools/extract_xl030_meshes.py,
+         vertices are already baked into this link frame (mm). -->
     <visual>
-      <origin xyz="-0.44 -0.005 -0.6" rpy="0 0 0" />
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="meshes/xlerobot/assets/topbase1.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="meshes/xlerobot/assets/xl030/topbase_mast.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="top_base_link_mat">
-        <color rgba="0.30196471 0.30196471 0.30196471 1.00000000"/>
+      <material name="topbase_mast_mat">
+        <color rgba="0.2196078 0.2313726 0.2509804 1.0"/>
+      </material>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/xlerobot/assets/xl030/topbase_plate.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/xlerobot/assets/xl030/mast_spacer.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="mast_spacer_mat">
+        <color rgba="0.1019608 0.1098039 0.1215686 1.0"/>
+      </material>
+    </visual>
+      <material name="topbase_plate_mat">
+        <color rgba="0.1215686 0.1294118 0.1411765 1.0"/>
+      </material>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/xlerobot/assets/xl030/topbase_box.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="topbase_box_mat">
+        <color rgba="0.1764706 0.1882353 0.2039216 1.0"/>
       </material>
     </visual>
     <inertial>
@@ -839,12 +876,12 @@
 
   <link name="top_base_link_geom_1">
     <visual>
-      <origin xyz="-0.298 0.006 -0.715" rpy="0 0 3.14" />
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="meshes/xlerobot/assets/topbase2.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="meshes/xlerobot/assets/xl030/head_base_plate.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="top_base_link_geom_1_mat">
-        <color rgba="0.10196471 0.10196471 0.10196471 1.00000000"/>
+        <color rgba="0.2980392 0.3137255 0.3372549 1.0"/>
       </material>
     </visual>
     <inertial>
@@ -855,15 +892,8 @@
   </link>
 
   <link name="head_pan_link">
-    <visual>
-      <origin xyz="-0.335 -0.005 -0.923" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="meshes/xlerobot/assets/tophead1.stl" scale="0.001 0.001 0.001" />
-      </geometry>
-      <material name="head_pan_link_mat">
-        <color rgba="0.30196471 0.30196471 0.30196471 1.00000000"/>
-      </material>
-    </visual>
+    <!-- obj80/79 is the tilt housing; the pan bracket is rendered through
+         head_pan_link_geom_1 so this link stays deliberately visual-free. -->
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <mass value="0.2556" />
@@ -873,12 +903,12 @@
 
   <link name="head_pan_link_geom_1">
     <visual>
-      <origin xyz="1.17 -0.009 0.262" rpy="-3.141592 -1.57 -3.141592" />
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="meshes/xlerobot/assets/tophead4.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="meshes/xlerobot/assets/xl030/head_pan_bracket.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="head_pan_link_geom_1_mat">
-        <color rgba="0.10196471 0.10196471 0.10196471 1.00000000"/>
+        <color rgba="0.4627451 0.4823529 0.5098039 1.0"/>
       </material>
     </visual>
     <inertial>
@@ -890,12 +920,12 @@
 
   <link name="head_tilt_link">
     <visual>
-      <origin xyz="0.16265 -0.006 -1.16815" rpy="0 0 0" />
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="meshes/xlerobot/assets/tophead5.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="meshes/xlerobot/assets/xl030/head_tilt_housing.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="head_tilt_link_mat">
-        <color rgba="0.30196471 0.30196471 0.30196471 1.00000000"/>
+        <color rgba="0.1921569 0.2039216 0.2235294 1.0"/>
       </material>
     </visual>
     <inertial>
@@ -907,12 +937,12 @@
 
   <link name="head_tilt_link_geom_1">
     <visual>
-      <origin xyz="0.16265 -0.006 -1.16815" rpy="0 0 0" />
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="meshes/xlerobot/assets/tophead6.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="meshes/xlerobot/assets/xl030/head_camera_fork.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="head_tilt_link_geom_1_mat">
-        <color rgba="0.10196471 0.10196471 0.10196471 1.00000000"/>
+        <color rgba="0.5647059 0.5843137 0.6117647 1.0"/>
       </material>
     </visual>
     <inertial>
@@ -923,6 +953,28 @@
   </link>
 
   <link name="head_camera_link">
+    <!-- Verified C920 camera body (obj21/20).  Visual transform is baked so the
+         body centreline sits on the tilt axis (camera link is +25/+30 mm) and
+         the lens looks along +X = robot forward (-world X) at zero pan/tilt.
+         obj74/73 was inspected and is the head pan/tilt bracket, not a shell. -->
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/xlerobot/assets/xl030/head_camera_shell.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="head_camera_shell_mat">
+        <color rgba="0.2862745 0.3019608 0.3254902 1.0"/>
+      </material>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/xlerobot/assets/xl030/head_camera_lens.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="head_camera_lens_mat">
+        <color rgba="0.0313725 0.0470588 0.0705882 1.0"/>
+      </material>
+    </visual>
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <mass value="0" />
@@ -1263,7 +1315,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="meshes/xlerobot/assets/arm_cup.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="meshes/xlerobot/assets/xl030/arm_cup_bracket_L.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="ArmCup_mat">
         <color rgba="0.12 0.12 0.12 1.00000000"/>
@@ -1280,7 +1332,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="meshes/xlerobot/assets/arm_cup.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="meshes/xlerobot/assets/xl030/arm_cup_bracket_R.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="ArmCup_mat">
         <color rgba="0.12 0.12 0.12 1.00000000"/>

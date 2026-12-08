@@ -1,0 +1,597 @@
+{
+  "source": "hardware/XLeRobot_0_3_0.3mf",
+  "source_sha256": "4b41ae03895144ffff0a22b0d1a76e02d4ff0db0bc5ff0066ab528df8ce4fa4d",
+  "units": "mm",
+  "note": "STL vertices are baked into the URDF link frame; visual origin 0 0 0, scale 0.001.",
+  "parts": [
+    {
+      "name": "topbase_mast",
+      "urdf_link": "top_base_link",
+      "object_id": 16,
+      "leaf_objects": [
+        "15"
+      ],
+      "triangles": 7026,
+      "bbox_mm": {
+        "min": [
+          -145.0,
+          -50.0,
+          45.0
+        ],
+        "max": [
+          -61.0,
+          50.0,
+          284.0
+        ],
+        "size": [
+          84.0,
+          100.0,
+          239.0
+        ]
+      },
+      "transform_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -103.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          164.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "file": "xl030/topbase_mast.stl",
+      "note": "obj16/leaf15 mast 84x100x239; bottom at top_base z=+45 mm (RASKOG top tray), centred on head pan axis x=-103 mm"
+    },
+    {
+      "name": "topbase_plate",
+      "urdf_link": "top_base_link",
+      "object_id": 38,
+      "leaf_objects": [
+        "37"
+      ],
+      "triangles": 42400,
+      "bbox_mm": {
+        "min": [
+          -209.45,
+          -107.93,
+          43.5
+        ],
+        "max": [
+          3.45,
+          107.93,
+          46.5
+        ],
+        "size": [
+          212.91,
+          215.86,
+          3.0
+        ]
+      },
+      "transform_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -103.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          45.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "file": "xl030/topbase_plate.stl",
+      "note": "obj38/leaf37 3 mm logo plate 212.9x215.9; sits on tray around mast"
+    },
+    {
+      "name": "topbase_box",
+      "urdf_link": "top_base_link",
+      "object_id": 12,
+      "leaf_objects": [
+        "11"
+      ],
+      "triangles": 8448,
+      "bbox_mm": {
+        "min": [
+          -189.5,
+          -69.0,
+          46.05
+        ],
+        "max": [
+          -16.5,
+          69.0,
+          110.95
+        ],
+        "size": [
+          173.0,
+          138.0,
+          64.9
+        ]
+      },
+      "transform_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -103.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          78.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "file": "xl030/topbase_box.stl",
+      "note": "obj12/leaf11 storage/base box 173x138x65; mast passes through it"
+    },
+    {
+      "name": "head_base_plate",
+      "urdf_link": "top_base_link",
+      "object_id": 82,
+      "leaf_objects": [
+        "81"
+      ],
+      "triangles": 752,
+      "bbox_mm": {
+        "min": [
+          -128.5,
+          -21.0,
+          284.0
+        ],
+        "max": [
+          -77.5,
+          21.0,
+          291.6
+        ],
+        "size": [
+          51.0,
+          42.0,
+          7.6
+        ]
+      },
+      "transform_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -103.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          287.8
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "file": "xl030/head_base_plate.stl",
+      "note": "obj82/leaf81 51x7.6x42 plate laid horizontal on mast top"
+    },
+    {
+      "name": "head_pan_bracket",
+      "urdf_link": "head_pan_link",
+      "object_id": 88,
+      "leaf_objects": [
+        "87"
+      ],
+      "triangles": 17036,
+      "bbox_mm": {
+        "min": [
+          -17.83,
+          -38.91,
+          -11.15
+        ],
+        "max": [
+          17.83,
+          38.91,
+          51.15
+        ],
+        "size": [
+          35.66,
+          77.83,
+          62.3
+        ]
+      },
+      "transform_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          20.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "file": "xl030/head_pan_bracket.stl",
+      "note": "obj88/leaf87 35.7x77.8x62.3 pan bracket, carries the tilt stack"
+    },
+    {
+      "name": "head_camera_shell",
+      "urdf_link": "head_camera_link",
+      "object_id": 21,
+      "leaf_objects": [
+        21
+      ],
+      "triangles": 43684,
+      "bbox_mm": {
+        "min": [
+          -41.08,
+          -60.12,
+          -55.61
+        ],
+        "max": [
+          -8.92,
+          60.12,
+          -4.39
+        ],
+        "size": [
+          32.15,
+          120.24,
+          51.22
+        ]
+      },
+      "transform_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -25.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -30.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "file": "xl030/head_camera_shell.stl",
+      "note": "obj21/leaf20 verified C920 shell 32.2x120.2x51.2 (hardware/custom/c920_reference); lens +x, body centred on the tilt axis (camera link is +25/+30 mm, compensated visually)"
+    },
+    {
+      "name": "head_camera_fork",
+      "urdf_link": "head_tilt_link",
+      "object_id": 84,
+      "leaf_objects": [
+        "83"
+      ],
+      "triangles": 8038,
+      "bbox_mm": {
+        "min": [
+          -33.65,
+          -71.07,
+          -53.1
+        ],
+        "max": [
+          33.65,
+          71.07,
+          -28.6
+        ],
+        "size": [
+          67.3,
+          142.15,
+          24.5
+        ]
+      },
+      "transform_mm": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -40.85
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "file": "xl030/head_camera_fork.stl",
+      "note": "obj84/leaf83 142.1x67.3x24.5 C920 fork; long axis along tilt Y, top face 3 mm below the camera AABB"
+    },
+    {
+      "name": "head_tilt_housing",
+      "urdf_link": "head_tilt_link",
+      "object_id": 80,
+      "leaf_objects": [
+        "79"
+      ],
+      "triangles": 6696,
+      "bbox_mm": {
+        "min": [
+          -42.1,
+          -29.9,
+          -75.0
+        ],
+        "max": [
+          42.1,
+          29.9,
+          -29.0
+        ],
+        "size": [
+          84.2,
+          59.8,
+          46.0
+        ]
+      },
+      "transform_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -52.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "file": "xl030/head_tilt_housing.stl",
+      "note": "obj80/leaf79 84.2x59.8x46 tilt housing/clamp around the fork; unverified obj27 (52k tris) removed"
+    },
+    {
+      "name": "arm_cup_bracket_L",
+      "urdf_link": "arm_cup_L",
+      "object_id": 53,
+      "leaf_objects": [
+        "51",
+        "52"
+      ],
+      "triangles": 21106,
+      "bbox_mm": {
+        "min": [
+          -60.0,
+          -63.9,
+          -41.5
+        ],
+        "max": [
+          60.0,
+          63.9,
+          41.5
+        ],
+        "size": [
+          120.0,
+          127.81,
+          83.0
+        ]
+      },
+      "transform_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "file": "xl030/arm_cup_bracket_L.stl",
+      "note": "obj53 (cup 51 + bracket 52), 120x127.8x83; assembly bbox is centred like the old arm_cup.stl so the fixed_arm_cup origin is unchanged"
+    },
+    {
+      "name": "arm_cup_bracket_R",
+      "urdf_link": "arm_cup_R",
+      "object_id": 56,
+      "leaf_objects": [
+        "54",
+        "55"
+      ],
+      "triangles": 21106,
+      "bbox_mm": {
+        "min": [
+          -60.0,
+          -63.9,
+          -41.5
+        ],
+        "max": [
+          60.0,
+          63.9,
+          41.5
+        ],
+        "size": [
+          120.0,
+          127.81,
+          83.0
+        ]
+      },
+      "transform_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "file": "xl030/arm_cup_bracket_R.stl",
+      "note": "obj56 (cup 54 + bracket 55), mirror of obj53; fixed origin unchanged"
+    },
+    {
+      "name": "head_camera_lens",
+      "urdf_link": "head_camera_link",
+      "object_id": null,
+      "leaf_objects": [],
+      "triangles": 192,
+      "bbox_mm": {
+        "min": [
+          -9.0,
+          -10.5,
+          -40.5
+        ],
+        "max": [
+          1.0,
+          10.5,
+          -19.5
+        ]
+      },
+      "transform_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "file": "xl030/head_camera_lens.stl",
+      "note": "procedural lens barrel on the C920 +x face, axis on the tilt axis (camera-link frame x=-4, z=-30)"
+    }
+  ]
+}
