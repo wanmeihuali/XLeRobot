@@ -39,7 +39,7 @@
     head_motor_1:1377, head_motor_2:1233,
   };
   const state = {mock:MOCK, tab:params.get("tab") === "calibration" ? "calibration":"monitor",
-    activated:false, connected:false, board:null, sim:MOCK, motors:new Map(), selected:null,
+    activated:false, connected:false, board:null, sim:MOCK, identifying:false, motors:new Map(), selected:null,
     recording:null, pending:null, busy:null, queue:[], queueTotal:0, results:{}, error:"",
     viewer:null, viewerStatus:"idle", framing:"full", last3dJoint:null, viewerCalibCalls:0};
   const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -77,16 +77,31 @@
     document.documentElement.classList.toggle("cal-sim",state.sim);
     for(const b of ["A","B"]) {const e=$("calChip"+b);e.textContent=b+" 板 · "+(state.connected&&state.board===b?"已连 · "+motors.filter(m=>m.online&&m.board===b).length+" 舵机":"未连接");e.className="chip";}
     $("calChipMode").textContent=MOCK?"MOCK":state.sim?"SIM":"REAL";
-    $("calChipSimCard").textContent=MOCK?"MOCK":state.sim?"SIM":"REAL";
-    $("calBtnConnect").textContent=state.connected?"断开":"连接单板";
-    $("calConnectHint").textContent=state.connected?state.board+" 板 · "+motors.filter(m=>m.online).length+" 舵机 · 电压 "+(state.voltage==null?"—":state.voltage+" V"):"先连接单板；松力矩前托住手臂";
+    const onlineCount=motors.filter(m=>m.online).length;
+    const portSel=$("calPort");
+    const portOpt=portSel?.selectedOptions?.[0];
+    const hasPort=!!(portSel&&portSel.value&&portOpt&&!portOpt.disabled);
+    $("calBtnConnect").textContent=state.connected?"断开":"连接";
+    $("calBtnConnect").disabled=locked||!!state.recording||(!state.connected&&!state.sim&&!hasPort);
+    $("calBtnIdentify").disabled=state.connected||locked||state.identifying;
+    $("calBtnIdentify").textContent=state.identifying?"识别中…":"重新识别";
+    if(state.connected){
+      $("calConnectHint").textContent=state.board+" 板已连接 · "+onlineCount+" 舵机 · 电压 "+(state.voltage==null?"—":state.voltage+" V");
+    }else if(state.sim){
+      $("calConnectHint").textContent="SIM 模式：选择目标板后连接";
+    }else if(state.identifying){
+      $("calConnectHint").textContent="正在识别 A/B 板…";
+    }else if(!hasPort){
+      $("calConnectHint").textContent="未发现串口；检查 USB 后点“重新识别”";
+    }else{
+      $("calConnectHint").textContent="一次只连一块板；连接后先读取状态，松力矩前托住手臂";
+    }
     const missing=motors.filter(m=>m.kind!=="velocity"&&m.status!=="calibrated"&&!m.verified_session);
     $("calBtnTopExport").disabled=locked||!!state.recording||missing.length>0;
     $("calBtnTopExport").title=missing.length?"尚未写入："+missing.map(m=>m.cn).join("、"):"导出14个位置关节与固定轮子配置";
     $("calBtnReplayAll").disabled=locked||!!state.recording||!motors.some(m=>m.online&&m.status==="calibrated"&&m.kind!=="velocity");
     $("calBtnReplayAll").textContent=state.queueTotal?"重放 "+(state.queueTotal-state.queue.length)+"/"+state.queueTotal:"全部重放";
     $("calBtnMechanical").disabled=locked||!!state.recording;
-    $("calBtnConnect").disabled=locked||!!state.recording;
     $("calBoardSelect").disabled=state.connected||locked;
     $("calPort").disabled=state.connected||locked;
     $("calModeSelect").disabled=locked||!!state.recording||!selected||!selected.online;
@@ -213,7 +228,9 @@
     const m=state.motors.get(state.selected);
     if(act==='connect'){
       const target=(state.sim||MOCK)?$("calBoardSelect").value:null;
-      const payload={port:$("calPort").value};
+      const port=$("calPort")?.value||"";
+      if(!state.connected&&!state.sim&&!port){toast("还没有可用的串口，先点“重新识别”",true);return;}
+      const payload={port};
       if(target)payload.board=target;
       cmd(state.connected?'disconnect':'connect',payload);
       return;
@@ -527,6 +544,72 @@
   }
 
 
+  function setCalPortOptions(ports) {
+    const sel=$("calPort"); if(!sel) return;
+    const current=sel.value;
+    sel.replaceChildren();
+    const list=(ports||[]).filter(p=>p&&p.device);
+    if(!list.length){
+      const opt=document.createElement("option");
+      opt.value=""; opt.textContent="未发现串口";
+      sel.appendChild(opt); sel.value=""; sel.disabled=true; return;
+    }
+    for(const p of list){
+      const opt=document.createElement("option");
+      opt.value=p.device;
+      if(p.board==="A"||p.board==="B"){
+        opt.textContent=p.board+" 板 · "+(p.ids||[]).length+" 舵机 · "+p.device;
+      }else if(p.board==="unknown"){
+        opt.textContent="未识别（"+(p.ids||[]).length+" 舵机） · "+p.device;
+      }else{
+        opt.textContent=(p.error?"不可用 · ":"串口 · ")+p.device;
+        if(p.error) opt.disabled=true;
+      }
+      sel.appendChild(opt);
+    }
+    sel.disabled=state.connected;
+    let preferred=current&&list.some(p=>p.device===current&&!p.error)?current:null;
+    if(!preferred){
+      const pick=list.find(p=>p.board==="A"&&!p.error)||list.find(p=>p.board==="B"&&!p.error)||list.find(p=>!p.error);
+      preferred=pick?pick.device:null;
+    }
+    if(preferred)sel.value=preferred;
+  }
+
+  async function identifyPorts(auto) {
+    if(state.connected||state.sim||MOCK) return;
+    state.identifying=true; renderAll();
+    try {
+      const res=await fetch("/api/ports/identify",{method:"POST"});
+      const data=await res.json();
+      const ports=data.ports||[];
+      setCalPortOptions(ports);
+      const known=ports.filter(p=>p.board==="A"||p.board==="B");
+      if(known.length){
+        log("识别到 "+known.map(p=>p.board+" 板 "+p.device+"（"+(p.ids||[]).length+"）").join("；"),"ok");
+      }else{
+        for(const p of ports.filter(p=>p.error))log("串口 "+p.device+" 识别失败："+p.error,"warn");
+        if(!auto)toast("没有识别到 A/B 板",true);
+      }
+    }catch(err){
+      log("串口识别失败："+err,"warn");
+    }finally{
+      state.identifying=false; renderAll();
+    }
+  }
+
+  async function refreshPorts() {
+    if(state.connected||state.sim||MOCK) return;
+    try {
+      const res=await fetch("/api/ports");
+      const data=await res.json();
+      setCalPortOptions((data.ports||[]).map(p=>({...p,board:null})));
+    }catch(_) {
+      setCalPortOptions([]);
+    }
+    await identifyPorts(true);
+  }
+
   function activateCalibration() {
     if(state.activated)return;
     state.activated=true;renderAll();
@@ -534,7 +617,7 @@
     else {
       if(window.__xlWs?.onMessage)window.__xlWs.onMessage(handleMessage);
       let wasOpen=false;setInterval(()=>{const open=!!window.__xlWs?.isOpen();if(open&&!wasOpen)window.__xlWs.send({type:'cal.get_state'});wasOpen=open;},500);
-      fetch('/api/ports').then(r=>r.json()).then(data=>{if(data.ports?.[0])$("calPort").value=data.ports[0].device;}).catch(()=>log('无法读取串口列表，请手动填写','warn'));
+      refreshPorts();
     }
     scheduleViewerInit();
   }
@@ -545,6 +628,8 @@
     $("viewCalibration").addEventListener('click',event=>{const button=event.target.closest('[data-act]');if(button&&!button.disabled)performAction(button.dataset.act);const row=event.target.closest('[data-joint]');if(row)selectJoint(row.dataset.joint);});
     $("calMotorBody").addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();selectJoint(event.target.closest('[data-joint]')?.dataset.joint);}});
     for(const [id,act] of Object.entries({calBtnConnect:'connect',calBtnTopExport:'export',calBtnReplayAll:'replay-all',calBtnMechanical:'mechanical',calBtnEstop:'estop'}))$(id).addEventListener('click',()=>performAction(act));
+    $("calBtnIdentify").addEventListener('click',()=>identifyPorts(false));
+    $("calPort").addEventListener('change',()=>renderAll());
     $("calBtnClearLog").addEventListener('click',()=>$("calLog").replaceChildren());
     $("calBtnResetView").addEventListener('click',()=>state.viewer?.resetView());ensureFramingButton();
     window.addEventListener('resize',()=>state.viewer?.resize());

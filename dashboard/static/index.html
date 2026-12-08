@@ -201,20 +201,25 @@
 <main id="viewCalibration" aria-label="标定 Calibration">
   <aside class="rail">
     <section class="panel cal-connect">
-      <div class="panel-head"><h2>连接</h2><span class="chip" id="calChipSimCard">REAL</span></div>
+      <div class="panel-head"><h2>连接</h2></div>
       <div class="panel-body">
-        <label class="field"><span>串口 · 一次连接一块板</span><input id="calPort" list="portList" placeholder="/dev/cu.usbmodem…"></label>
+        <label class="field cal-real-only">
+          <span>选择板子</span>
+          <select id="calPort" aria-label="选择要连接的 A 或 B 板">
+            <option value="">正在查找串口…</option>
+          </select>
+        </label>
         <label class="field cal-sim-only"><span>SIM 目标板</span><select id="calBoardSelect"><option value="A">A 板 · 8 舵机</option><option value="B">B 板 · 9 舵机</option></select></label>
         <div class="btn-row">
-          <button class="btn primary" id="calBtnConnect">连接单板</button>
-          <button class="btn" id="calBtnIdentify" title="逐个打开串口，按 8/9 个舵机识别 A/B 板">识别 A/B 板</button>
+          <button class="btn primary" id="calBtnConnect">连接</button>
+          <button class="btn quiet cal-real-only" id="calBtnIdentify" title="重新扫描串口并按 8/9 个舵机识别 A/B 板">重新识别</button>
         </div>
-        <label class="field" id="calPortPickWrap" hidden>
-          <span>识别到的板子（点选会自动填上面的串口）</span>
-          <select id="calPortPick"></select>
-        </label>
-        <p class="hint" id="calConnectHint">尚未连接</p>
-        <details><summary>高级</summary><p class="hint">仅对选中关节切换 EEPROM 模式。</p><select id="calModeSelect" aria-label="舵机模式"><option value="0">位置模式</option><option value="1">速度模式</option></select></details>
+        <p class="hint" id="calConnectHint" aria-live="polite">正在查找串口…</p>
+        <details class="cal-advanced">
+          <summary>高级 · 关节模式</summary>
+          <p class="hint">只切换选中关节的位置/速度模式，会写 EEPROM。</p>
+          <select id="calModeSelect" aria-label="舵机模式"><option value="0">位置模式</option><option value="1">速度模式</option></select>
+        </details>
       </div>
     </section>
     <section class="panel list-panel">
@@ -672,60 +677,6 @@
     if (!pose) { toast("还没有保存过姿态", true); return; }
     for (const [name, pct] of Object.entries(pose)) send({ type: "joint", name, pct });
     log("回到保存姿态");
-  });
-
-  async function identifyPorts(auto) {
-    if (state.connected) return;
-    const btn = $("calBtnIdentify");
-    const hint = $("calConnectHint");
-    if (btn) { btn.disabled = true; btn.textContent = "识别中…"; }
-    if (hint) hint.textContent = "正在逐个打开串口，识别 A/B 板…";
-    try {
-      const res = await fetch("/api/ports/identify", { method: "POST" });
-      const data = await res.json();
-      const ports = data.ports || [];
-      const known = ports.filter((p) => p.board === "A" || p.board === "B");
-      const pick = $("calPortPick");
-      const wrap = $("calPortPickWrap");
-      if (pick && wrap) {
-        pick.innerHTML = "";
-        for (const port of known) {
-          const opt = document.createElement("option");
-          opt.value = port.device;
-          opt.textContent = port.board + " 板（" + (port.ids || []).length + " 舵机） · " + port.device;
-          pick.appendChild(opt);
-        }
-        wrap.hidden = known.length === 0;
-        if (known.length) {
-          const preferred = known.find((p) => p.board === "A") || known[0];
-          pick.value = preferred.device;
-          if ($("calPort")) $("calPort").value = preferred.device;
-          log("识别到 " + known.map((p) => p.board + " 板 " + p.device + "（" + (p.ids || []).length + "）").join("；"), "ok");
-        }
-      }
-      for (const port of ports.filter((p) => p.board === "unknown")) {
-        log("端口 " + port.device + " 有 " + (port.ids || []).length + " 个舵机，无法判定 A/B；请检查连线", "warn");
-      }
-      for (const port of ports.filter((p) => p.error)) {
-        log("端口 " + port.device + " 识别失败：" + port.error, "warn");
-      }
-      if (!known.length) {
-        if (hint) hint.textContent = "没有识别到 A/B 板；确认 USB 线、板子供电后点“识别 A/B 板”重试";
-        if (!auto) toast("没有识别到 A/B 板", true);
-      } else if (hint) {
-        hint.textContent = "已识别：" + known.map((p) => p.board + " 板 · " + p.device).join("；");
-      }
-    } catch (err) {
-      if (hint) hint.textContent = "识别失败：" + err;
-      log("串口识别失败：" + err, "warn");
-    } finally {
-      if (btn) { btn.disabled = false; btn.textContent = "识别 A/B 板"; }
-    }
-  }
-
-  $("calBtnIdentify").addEventListener("click", () => identifyPorts(false));
-  $("calPortPick").addEventListener("change", () => {
-    if ($("calPort")) $("calPort").value = $("calPortPick").value;
   });
 
   // Camera channels are bound by *device name*: macOS reshuffles OpenCV
