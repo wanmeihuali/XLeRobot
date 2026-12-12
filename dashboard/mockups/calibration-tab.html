@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>标定 Tab · 界面示意</title>
+<style>
+  :root {
+    --bg: #f3f6f8; --card: #fff; --line: #e2e8ee; --text: #16222c; --muted: #6b7a88;
+    --accent: #0f766e; --accent-weak: #d7efec; --danger: #dc2626; --warn: #b45309;
+    --radius: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  button { font: inherit; cursor: pointer; }
+  .topbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px 22px;
+    background: rgba(255,255,255,.94); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+  .brand { font-weight: 700; font-size: 17px; }
+  .brand span { color: var(--muted); font-weight: 500; font-size: 12px; margin-left: 8px; }
+  .tabs { display: flex; gap: 4px; margin-left: 18px; }
+  .tabs a { text-decoration: none; color: var(--muted); font-size: 13px; padding: 7px 12px; border-radius: 9px; }
+  .tabs a.active { color: var(--accent); background: var(--accent-weak); font-weight: 700; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font-size: 12px; padding: 5px 10px; border-radius: 999px; background: #eef2f5; color: var(--muted); border: 1px solid var(--line); }
+  .chip.ok { background: var(--accent-weak); color: #0b5b53; border-color: #b6e3dc; }
+  .chip.warn { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+  .chip.bad { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+  .actions { margin-left: auto; display: flex; gap: 8px; }
+  .btn { border: 1px solid var(--line); background: #fff; color: var(--text); padding: 7px 12px; border-radius: 10px; font-size: 13px; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 700; }
+  .btn.warn { color: var(--warn); border-color: #fcd34d; background: #fffbeb; }
+  .btn.small { padding: 4px 9px; font-size: 12px; border-radius: 8px; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  main { max-width: 1500px; margin: 0 auto; padding: 16px; display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(420px, 1fr); gap: 16px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: 0 1px 2px rgba(16,24,32,.04); margin-bottom: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 14px; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .hint { color: var(--muted); font-size: 12px; margin: 8px 0 0; line-height: 1.55; }
+  .hint.warn { color: var(--warn); }
+  .steps { display: flex; gap: 8px; flex-wrap: wrap; }
+  .step { flex: 1; min-width: 160px; border: 1px solid var(--line); border-radius: 11px; padding: 9px 11px; background: #fbfdfe; }
+  .step b { display: block; font-size: 12px; }
+  .step small { color: var(--muted); font-size: 11px; }
+  .step.done { background: var(--accent-weak); border-color: #b6e3dc; }
+  .step.now { background: #fff7ed; border-color: #fdba74; }
+  .step .num { display: inline-flex; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px;
+    align-items: center; justify-content: center; margin-right: 6px; }
+  .step.now .num { background: #ea580c; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 11px; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 5px 8px; border-bottom: 1px dashed #edf1f5; font-variant-numeric: tabular-nums; }
+  tr.group td { background: #f8fafc; color: var(--muted); font-size: 11px; letter-spacing: .4px; padding-top: 7px; }
+  tr.sel td { background: #fff7ed; }
+  tr.sel td:first-child { box-shadow: inset 3px 0 0 #ea580c; }
+  .st { font-size: 11px; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+  .st.ok { background: var(--accent-weak); color: #0b5b53; }
+  .st.warn { background: #fef3c7; color: #92400e; }
+  .st.todo { background: #eef2f5; color: var(--muted); }
+  .st.err { background: #fee2e2; color: #991b1b; }
+  .mono { font-family: ui-monospace, Menlo, monospace; }
+
+  .stage { position: relative; background: radial-gradient(circle at 50% 30%, #1b2a36, #0b1218 70%); border-radius: 12px;
+    border: 1px solid #1e2a33; overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; }
+  .stage .legend { position: static; padding: 6px 10px 8px; display: flex; gap: 12px; font-size: 10px; color: #94a3b8; }
+  .stage .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  .stage .tag { position: absolute; right: 10px; top: 8px; font-size: 10px; color: #94a3b8; }
+  .jointline { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+  .kv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+  .kv div { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; }
+  .kv small { display: block; color: var(--muted); font-size: 10px; margin-bottom: 2px; }
+  .kv b { font-size: 15px; font-variant-numeric: tabular-nums; }
+  .rangebar { position: relative; height: 26px; margin: 14px 0 6px; }
+  .rangebar .track { position: absolute; left: 0; right: 0; top: 9px; height: 8px; border-radius: 99px; background: #edf2f6; }
+  .rangebar .fill { position: absolute; top: 9px; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #7dd3c7, #0f766e); }
+  .rangebar .tick { position: absolute; top: 2px; width: 2px; height: 22px; background: #94a3b8; }
+  .rangebar .tick.zero { background: #64748b; }
+  .rangebar .head { position: absolute; top: 5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #fff; border: 3px solid #ea580c; }
+  .rangebar .lab { position: absolute; top: 32px; font-size: 10px; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
+  .controls .sep { width: 1px; height: 26px; background: var(--line); margin: 0 4px; }
+  .log { background: #0f1720; color: #cbd5e1; border-radius: 10px; padding: 10px 12px; font-size: 11px; line-height: 1.6;
+    font-family: ui-monospace, Menlo, monospace; margin: 0; max-height: 130px; overflow: auto; }
+  .log .ts { color: #64748b; } .log .ok { color: #6ee7b7; } .log .warn { color: #fcd34d; }
+  .foot { max-width: 1500px; margin: 0 auto; padding: 0 16px 24px; color: var(--muted); font-size: 11px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">XLeRobot <span>bring-up console</span></div>
+  <nav class="tabs">
+    <a href="#">监控</a>
+    <a href="#" class="active">标定 Calibration</a>
+  </nav>
+  <div class="chips">
+    <span class="chip ok">A 板已连接 · 8 舵机</span>
+    <span class="chip warn">B 板未连接</span>
+    <span class="chip">REAL</span>
+  </div>
+  <div class="actions">
+    <button class="btn danger">急停 E-STOP</button>
+  </div>
+</header>
+
+<main>
+  <div class="col">
+    <div class="card">
+      <div class="card-head"><h2>标定流程</h2><span class="hint" style="margin:0">当前：逐关节标定</span></div>
+      <div class="steps">
+        <div class="step done"><b><span class="num">1</span>连接单板</b><small>选串口 → 识别 8/9 个舵机</small></div>
+        <div class="step now"><b><span class="num">2</span>逐关节标定</b><small>置中 · 记录零点 · 测行程</small></div>
+        <div class="step"><b><span class="num">3</span>导出 JSON</b><small>写 EEPROM + calibration/lerobot</small></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>电机一览（A 板 8 / B 板 9）</h2>
+        <div style="display:flex;gap:6px">
+          <button class="btn small">全部校验</button>
+          <button class="btn small">重置本板</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>板</th><th>ID</th><th>关节</th><th>当前</th><th>零偏</th><th>行程 min–max</th><th>模式</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr class="group"><td colspan="8">A 板 · 左臂 + 头部（/dev/cu.usbmodem…7361）</td></tr>
+          <tr><td>A</td><td>1</td><td>左臂 肩部回转</td><td>1147</td><td>-1100</td><td>0 – 2680</td><td>位置</td><td><span class="st ok">✓ 已标定</span></td></tr>
+          <tr><td>A</td><td>2</td><td>左臂 肩部抬升</td><td>50</td><td>-1466</td><td>30 – 2430</td><td>位置</td><td><span class="st ok">✓ 已标定</span></td></tr>
+          <tr class="sel"><td>A</td><td>3</td><td>左臂 肘部</td><td>1533</td><td>-864</td><td>0 – 2221</td><td>位置</td><td><span class="st warn">⚠ 待复核</span></td></tr>
+          <tr><td>A</td><td>4</td><td>左臂 腕部俯仰</td><td>951</td><td>-1372</td><td>45 – 2380</td><td>位置</td><td><span class="st ok">✓ 已标定</span></td></tr>
+          <tr><td>A</td><td>5</td><td>左臂 腕部回转</td><td>3294</td><td>651</td><td>60 – 3800</td><td>位置</td><td><span class="st ok">✓ 已标定</span></td></tr>
+          <tr><td>A</td><td>6</td><td>左臂 夹爪</td><td>241</td><td>-327</td><td>25 – 1486</td><td>位置</td><td><span class="st ok">✓ 已标定</span></td></tr>
+          <tr><td>A</td><td>7</td><td>头部 pan</td><td>1574</td><td>-1613</td><td>209 – 3069</td><td>位置</td><td><span class="st ok">✓ 已标定</span></td></tr>
+          <tr><td>A</td><td>8</td><td>头部 tilt</td><td>1994</td><td>1794</td><td>400 – 2820</td><td>位置</td><td><span class="st ok">✓ 已标定</span></td></tr>
+          <tr class="group"><td colspan="8">B 板 · 右臂 + 三轮底盘（未连接）</td></tr>
+          <tr><td>B</td><td>1</td><td>右臂 肩部回转</td><td>—</td><td>-1390</td><td>33 – 2778</td><td>位置</td><td><span class="st todo">○ 未标定</span></td></tr>
+          <tr><td>B</td><td>2</td><td>右臂 肩部抬升</td><td>—</td><td>-1758</td><td>28 – 2375</td><td>位置</td><td><span class="st todo">○ 未标定</span></td></tr>
+          <tr><td>B</td><td>3</td><td>右臂 肘部</td><td>—</td><td>642</td><td>50 – 2285</td><td>位置</td><td><span class="st err">✗ 超差</span></td></tr>
+          <tr><td>B</td><td>…</td><td>右臂 腕部 / 夹爪</td><td>—</td><td>…</td><td>…</td><td>位置</td><td><span class="st todo">○ 未标定</span></td></tr>
+          <tr><td>B</td><td>7-9</td><td>底盘 三轮</td><td>—</td><td>0</td><td>0 – 4095</td><td>速度</td><td><span class="st todo">○ 不参与位置标定</span></td></tr>
+        </tbody>
+      </table>
+      <p class="hint">点击任意一行 → 右侧显示该关节的 3D 高亮、实测/零点/行程和单关节操作。<b>B 板未连接时可以先标 A 板</b>，互不影响。</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>日志</h2><button class="btn small">清空</button></div>
+      <pre class="log"><span class="ts">00:12:03</span> <span class="ok">✓</span> A 板已连接：ids [1,2,3,4,5,6,7,8]
+<span class="ts">00:12:04</span> 读取标定文件 calibration/lerobot/my_xlerobot.json（17 项）
+<span class="ts">00:13:22</span> 选中关节：left_arm_elbow_flex（A/3），开始复核
+<span class="ts">00:13:41</span> <span class="warn">⚠</span> 实测行程上限 2221 vs 记录 2221（一致）</pre>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card">
+      <div class="card-head">
+        <h2>3D 姿态（three.js + URDF）</h2>
+        <span class="chip" style="font-size:11px">示意</span>
+      </div>
+      <div class="stage">
+        <span class="tag">URDF / meshes · 实时关节角</span>
+        <svg viewBox="0 0 560 400" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="#94a3b8"/>
+            </linearGradient>
+          </defs>
+          <!-- floor grid -->
+          <g stroke="#1f3242" stroke-width="1">
+            <path d="M40 360 L520 360" />
+            <path d="M80 340 L480 340" opacity=".5"/>
+            <path d="M120 320 L440 320" opacity=".25"/>
+          </g>
+          <!-- cart base -->
+          <g>
+            <rect x="200" y="318" width="160" height="34" rx="8" fill="#475569"/>
+            <rect x="214" y="300" width="132" height="20" rx="7" fill="#64748b"/>
+            <circle cx="220" cy="360" r="10" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="280" cy="362" r="10" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="340" cy="360" r="10" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+          </g>
+          <!-- torso / head -->
+          <rect x="262" y="242" width="36" height="62" rx="8" fill="url(#body)"/>
+          <g>
+            <circle cx="280" cy="222" r="20" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="272" cy="216" r="4" fill="#0f172a"/>
+            <circle cx="288" cy="216" r="4" fill="#0f172a"/>
+            <line x1="280" y1="242" x2="280" y2="252" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+          </g>
+          <!-- right arm (idle) -->
+          <g fill="none" stroke="#7dd3c7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M300 258 L348 218 L372 156 L370 128"/>
+          </g>
+          <g fill="#0f766e">
+            <circle cx="300" cy="258" r="5"/><circle cx="348" cy="218" r="5"/>
+            <circle cx="372" cy="156" r="5"/><circle cx="370" cy="128" r="5"/>
+          </g>
+          <g fill="none" stroke="#7dd3c7" stroke-width="5" stroke-linecap="round">
+            <path d="M362 118 L356 100 M378 118 L384 100"/>
+          </g>
+          <!-- left arm, elbow highlighted -->
+          <g fill="none" stroke="#e2e8f0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M260 258 L212 214 L188 150 L192 122"/>
+          </g>
+          <g fill="#94a3b8">
+            <circle cx="260" cy="258" r="5"/><circle cx="188" cy="150" r="5"/><circle cx="192" cy="122" r="5"/>
+          </g>
+          <!-- range arc at elbow -->
+          <path d="M198 168 A34 34 0 0 1 158 146" fill="none" stroke="#fb923c" stroke-width="3" stroke-dasharray="5 4"/>
+          <circle cx="212" cy="214" r="12" fill="none" stroke="#fb923c" stroke-width="3"/>
+          <circle cx="212" cy="214" r="4" fill="#fb923c"/>
+          <text x="150" y="185" fill="#fb923c" font-size="11">肘 ID3 · 活动范围</text>
+          <g fill="none" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round">
+            <path d="M184 112 L178 94 M200 112 L206 94"/>
+          </g>
+          <text x="238" y="282" fill="#94a3b8" font-size="11">左臂</text>
+          <text x="352" y="282" fill="#94a3b8" font-size="11">右臂</text>
+          <text x="196" y="392" fill="#64748b" font-size="10">示意：正式版用 three.js 加载 URDF + meshes，关节角来自串口实时读数</text>
+        </svg>
+        <div class="legend">
+          <span><i style="background:#fb923c"></i>当前选中关节</span>
+          <span><i style="background:#7dd3c7"></i>已标定</span>
+          <span><i style="background:#94a3b8"></i>待标定</span>
+        </div>
+      </div>
+      <p class="hint">选中关节会高亮并画出它的机械活动范围；拖动“细动”按钮时模型实时跟着动，方便确认方向和限位。</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>当前关节：左臂肘（A 板 · ID 3）</h2><span class="chip warn">待复核</span></div>
+      <div class="kv">
+        <div><small>当前位置 raw</small><b>1533</b></div>
+        <div><small>换算角度</small><b>47.3°</b></div>
+        <div><small>零偏 homing</small><b>-864</b></div>
+        <div><small>行程 raw</small><b>0 – 2221</b></div>
+      </div>
+      <div class="rangebar">
+        <div class="track"></div>
+        <div class="fill" style="left:0%;right:22%"></div>
+        <div class="tick zero" style="left:39%"></div>
+        <div class="head" style="left:69%"></div>
+        <div class="lab" style="left:0">min 0</div>
+        <div class="lab" style="left:56%">max 2221</div>
+        <div class="lab" style="left:34%">zero</div>
+      </div>
+      <div class="controls">
+        <button class="btn small primary">上力矩</button>
+        <button class="btn small warn">松力矩</button>
+        <span class="sep"></span>
+        <button class="btn small">-10</button>
+        <button class="btn small">-1</button>
+        <button class="btn small">+1</button>
+        <button class="btn small">+10</button>
+      </div>
+      <div class="controls">
+        <button class="btn small">记录零点</button>
+        <button class="btn small">记录下限</button>
+        <button class="btn small">记录上限</button>
+        <button class="btn small primary">写入限位</button>
+        <button class="btn small">回读校验</button>
+      </div>
+      <p class="hint warn">⚠ 松力矩前先托住手臂；写入 EEPROM 前会二次确认。标定过程中关节目标限速、超程/过载自动中止。</p>
+    </div>
+  </div>
+</main>
+
+<div class="foot">静态示意图 · 实际界面在此基础上实现；数值为当前真实读数示例。</div>
+</body>
+</html>

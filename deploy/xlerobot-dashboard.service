@@ -1,0 +1,23 @@
+[Unit]
+Description=XLeRobot dashboard (robot host)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=andrew
+WorkingDirectory=/home/andrew/robotics/XLeRobot-bringup
+Environment=PYTHONUNBUFFERED=1
+
+# USB 枚举比服务启动慢：等两个串口符号链接都出现（最多 60 秒）
+ExecStartPre=/bin/sh -c 'i=0; while [ $i -lt 60 ]; do [ -e /dev/xlerobot_a ] && [ -e /dev/xlerobot_b ] && exit 0; i=$((i+1)); sleep 1; done; echo servo-buses-missing; exit 1'
+
+ExecStart=/home/andrew/miniforge3/envs/xlerobot/bin/python dashboard/server.py --host 0.0.0.0 --port 8090 --port1 /dev/xlerobot_a --port2 /dev/xlerobot_b --auto-connect
+
+Restart=on-failure
+RestartSec=10
+StartLimitBurst=5
+StartLimitIntervalSec=300
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>XLeRobot 3D 姿态 · 独立自测页</title>
+<style>
+  :root {
+    --bg: #0a1018;
+    --panel: #101a28;
+    --panel-2: #0c1420;
+    --line: #22314a;
+    --text: #dbe6f5;
+    --muted: #8ba0bd;
+    --accent: #54e1ff;
+    --warn: #ffb347;
+    --err: #ff5f6d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex;
+    flex-direction: column;
+    color: var(--text);
+    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #121e2e, #0c1520);
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  header button { white-space: nowrap; }
+  @media (max-width: 1180px) {
+    header .sub, header .hint { display: none; }
+    header { gap: 8px; padding: 8px 10px; }
+    header h1 { font-size: 14px; }
+    header button { padding: 4px 8px; }
+  }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
+  header .sub { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  #status {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    background: #0b1420;
+    white-space: nowrap;
+  }
+  #status.ready { color: #7ef0b0; border-color: #23503c; background: #0c2018; }
+  #status.error { color: var(--err); border-color: #5a2430; background: #241016; }
+  #status.loading { color: var(--warn); border-color: #5a4a24; background: #221c0f; }
+  header .spacer { flex: 1 1 auto; }
+  header .hint { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  button {
+    font: inherit;
+    font-size: 12px;
+    color: var(--text);
+    background: #17263a;
+    border: 1px solid #2b3f5e;
+    border-radius: 7px;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  button:hover { background: #1d3150; border-color: #3c5880; }
+  button:active { transform: translateY(1px); }
+
+  main { flex: 1 1 auto; display: flex; min-height: 0; }
+
+  #view {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 52% 38%, #1b2f4c 0%, #101c2c 45%, #0a1018 78%),
+      var(--bg);
+    overflow: hidden;
+  }
+  #view::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 120px 20px rgba(0, 0, 0, .55);
+  }
+  #loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: .04em;
+    pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  #loading .bar { width: 180px; height: 3px; background: #1b2b42; border-radius: 2px; overflow: hidden; }
+  #loading .bar i { display: block; height: 100%; width: 0%; background: var(--accent); transition: width .15s linear; }
+  #loading.hidden { opacity: 0; }
+
+  #panel {
+    flex: 0 0 332px;
+    width: 332px;
+    border-left: 1px solid var(--line);
+    background: linear-gradient(180deg, #111c2c, #0c1420);
+    overflow-y: auto;
+    padding: 12px 12px 30px;
+  }
+  #panel .sel {
+    font-size: 12px;
+    color: var(--muted);
+    border: 1px dashed #2a3b57;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  #panel .sel b { color: var(--accent); font-weight: 600; }
+  .group { margin-bottom: 14px; }
+  .group > h2 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    color: var(--muted);
+    margin: 0 0 6px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+  }
+  .group > h2 span { color: #5d7599; letter-spacing: 0; text-transform: none; }
+  .joint {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 5px 7px 7px;
+    margin-bottom: 3px;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .joint:hover { background: rgba(84, 225, 255, .04); }
+  .joint.active { background: rgba(84, 225, 255, .09); border-color: rgba(84, 225, 255, .38); }
+  .joint.unmapped { opacity: .5; }
+  .joint-head { display: flex; align-items: baseline; gap: 6px; font-size: 12px; }
+  .joint-head .jname { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11.5px; color: #c9d8ec; }
+  .joint-head .jid { font-size: 10px; color: #64789a; }
+  .joint-head .jraw { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--accent); font-size: 11.5px; }
+  .joint input[type=range] {
+    width: 100%;
+    margin: 5px 0 2px;
+    accent-color: var(--accent);
+    height: 15px;
+    cursor: pointer;
+  }
+  .joint .joint-sub {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 10.5px;
+    color: #64789a;
+  }
+  .joint .joint-sub .angle { color: #9db6d6; font-variant-numeric: tabular-nums; }
+  .legend {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+    border-top: 1px solid var(--line);
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+  .legend kbd {
+    font-family: inherit;
+    font-size: 10px;
+    border: 1px solid #324663;
+    border-radius: 4px;
+    padding: 0 4px;
+    color: #a9bfdc;
+    background: #0e1826;
+  }
+  #error-banner {
+    display: none;
+    flex: 0 0 auto;
+    background: #2a1118;
+    border-bottom: 1px solid #6b2630;
+    color: #ffb3bd;
+    font-size: 12px;
+    padding: 8px 16px;
+    white-space: pre-wrap;
+    max-height: 120px;
+    overflow: auto;
+  }
+  #error-banner.show { display: block; }
+</style>
+</head>
+<body>
+  <div id="error-banner"></div>
+  <header>
+    <h1>XLeRobot · 3D 姿态</h1>
+    <span class="sub">URDF + STL · robot3d-demo</span>
+    <span id="status" class="loading">加载中…</span>
+    <span class="spacer"></span>
+    <button id="btn-reset-view" title="重置相机视角（上半身取景）">复位</button>
+    <button id="btn-focus" title="聚焦当前选中关节">聚焦</button>
+    <button id="btn-framing" title="切换上半身 / 整机取景">取景</button>
+    <button id="btn-reset-pose" title="所有关节回到标定范围中点">中点</button>
+    <button id="btn-random" title="在标定范围内随机生成姿态">随机</button>
+  </header>
+
+  <main>
+    <div id="view">
+      <div id="loading">
+        <div>正在加载 URDF / STL…</div>
+        <div class="bar"><i id="loading-bar"></i></div>
+        <div id="loading-msg" style="font-size:11px;color:#64789a"></div>
+      </div>
+    </div>
+    <aside id="panel">
+      <div class="sel" id="selected">未选中关节 · 点击模型中的连杆会选中最近的可动关节</div>
+      <div id="sliders"></div>
+      <section class="group" id="wheel-drive">
+        <h2><span style="color:#8ba0bd;letter-spacing:.09em">底盘驱动 · 3 轮全向</span><span>rad/s</span></h2>
+        <div class="joint" data-wheel="0">
+          <div class="joint-head"><span class="jname">wheel@150°</span><span class="jid">omni</span><span class="jraw" data-role="wspeed">0.0</span></div>
+          <input type="range" min="-12" max="12" step="0.1" value="0" data-wheel-index="0" />
+        </div>
+        <div class="joint" data-wheel="1">
+          <div class="joint-head"><span class="jname">wheel@-90°</span><span class="jid">omni</span><span class="jraw" data-role="wspeed">0.0</span></div>
+          <input type="range" min="-12" max="12" step="0.1" value="0" data-wheel-index="1" />
+        </div>
+        <div class="joint" data-wheel="2">
+          <div class="joint-head"><span class="jname">wheel@30°</span><span class="jid">omni</span><span class="jraw" data-role="wspeed">0.0</span></div>
+          <input type="range" min="-12" max="12" step="0.1" value="0" data-wheel-index="2" />
+        </div>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <button id="btn-wheel-stop" title="轮速归零">停止轮子</button>
+          <button id="btn-wheel-spin" title="给 3 个轮子一个示例速度">示例转动</button>
+        </div>
+        <div class="joint-sub" style="margin-top:5px;color:#64789a">
+          <span>vx/vy/ω 换算：<code style="font-size:10px">setBaseVelocity()</code></span>
+        </div>
+      </section>
+      <div class="legend">
+        拖拽旋转 · 滚轮缩放 · <kbd>Shift</kbd>/右键拖拽平移<br />
+        滑条为 LeRobot <b>raw</b> 值（0–4095），角度由标定 range 端点匹配计算。<br />
+        选中关节会高亮连杆（含 x-ray）并显示粗活动范围弧；默认上半身取景，
+        选中自动聚焦（手动拖拽后不再抢焦点）。
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    /* ---------- 错误采集（必须在任何其他脚本之前） ---------- */
+    window.__errors = [];
+    (function () {
+      try { document.body.dataset.errors = '0'; } catch (e) { /* ignore */ }
+      function report(kind, message) {
+        var text = '[' + kind + '] ' + message;
+        window.__errors.push(text);
+        document.body.dataset.errors = String(window.__errors.length);
+        var banner = document.getElementById('error-banner');
+        if (banner) {
+          banner.textContent = window.__errors.join('\n');
+          banner.classList.add('show');
+        }
+        var status = document.getElementById('status');
+        if (status) { status.className = 'error'; status.textContent = '错误 ×' + window.__errors.length; }
+      }
+      window.addEventListener('error', function (e) {
+        if (e && e.message) report('error', e.message + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0));
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        var r = e && e.reason;
+        report('unhandledrejection', (r && (r.message || r.stack)) || String(r));
+      });
+      var origError = console.error;
+      console.error = function () {
+        var parts = Array.prototype.map.call(arguments, function (a) {
+          if (a instanceof Error) return a.message;
+          try { return typeof a === 'object' ? JSON.stringify(a) : String(a); } catch (err) { return String(a); }
+        });
+        report('console.error', parts.join(' '));
+        origError.apply(console, arguments);
+      };
+    })();
+  </script>
+
+  <script src="./vendor/three.min.js"></script>
+  <script src="./robot3d.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var GROUPS = [
+        { title: '左臂 · Left Arm', note: '6 DOF', names: [
+          'left_arm_shoulder_pan', 'left_arm_shoulder_lift', 'left_arm_elbow_flex',
+          'left_arm_wrist_flex', 'left_arm_wrist_roll', 'left_arm_gripper'
+        ] },
+        { title: '右臂 · Right Arm', note: '6 DOF', names: [
+          'right_arm_shoulder_pan', 'right_arm_shoulder_lift', 'right_arm_elbow_flex',
+          'right_arm_wrist_flex', 'right_arm_wrist_roll', 'right_arm_gripper'
+        ] },
+        { title: '头部 · Head', note: '2 DOF', names: ['head_motor_1', 'head_motor_2'] },
+        { title: '轮子 · Wheels', note: '装饰 / 无后轮关节', names: [
+          'base_left_wheel', 'base_back_wheel', 'base_right_wheel'
+        ] }
+      ];
+      var ALL_NAMES = GROUPS.reduce(function (acc, g) { return acc.concat(g.names); }, []);
+
+      // demo 默认姿态：基于 calibration/initial_pose.json 微调
+      // - 肘/腕/夹爪/头部沿用 initial_pose（前臂伸展，不是标定中点那种折叠）
+      // - 肩部 pan 收窄、lift 降到 ~45°（不是 90° 全抬），双臂在车盘上方自然展开，
+      //   这样 3D 截图里两条手臂 + 头部 + 夹爪都能完整看到、不被小车遮挡
+      var DEFAULT_POSE_RAW = {
+        left_arm_shoulder_pan: 1100,
+        left_arm_shoulder_lift: 700,
+        left_arm_elbow_flex: 2,
+        left_arm_wrist_flex: 1217,
+        left_arm_wrist_roll: 1953,
+        left_arm_gripper: 25,
+        right_arm_shoulder_pan: 1100,
+        right_arm_shoulder_lift: 700,
+        right_arm_elbow_flex: 47,
+        right_arm_wrist_flex: 1317,
+        right_arm_wrist_roll: 1951,
+        right_arm_gripper: 24,
+        head_motor_1: 1639,
+        head_motor_2: 1233
+      };
+
+      var els = {
+        view: document.getElementById('view'),
+        sliders: document.getElementById('sliders'),
+        status: document.getElementById('status'),
+        selected: document.getElementById('selected'),
+        loading: document.getElementById('loading'),
+        loadingBar: document.getElementById('loading-bar'),
+        loadingMsg: document.getElementById('loading-msg')
+      };
+
+      var viewer = null;
+      var rows = {}; // name -> {row, input, rawEl, angleEl, active}
+      var ready = false;
+
+      function shortName(name) {
+        return name.replace(/^(left_arm_|right_arm_|head_|base_)/, '');
+      }
+
+      function fmtAngle(rad) {
+        if (rad === null || rad === undefined) return '—';
+        return (rad * 180 / Math.PI).toFixed(1) + '°';
+      }
+
+      function defaultRaw(name) {
+        var pose = (viewer && viewer.getDefaultPose) ? viewer.getDefaultPose() : {};
+        if (pose && typeof pose[name] === 'number') return Math.round(pose[name]);
+        return midRaw(name);
+      }
+
+      function midRaw(name) {
+        var cal = (viewer && viewer.calibration[name]) || Robot3D.DEFAULT_CALIBRATION[name] || {};
+        var lo = typeof cal.range_min === 'number' ? cal.range_min : 0;
+        var hi = typeof cal.range_max === 'number' ? cal.range_max : 4095;
+        return Math.round((lo + hi) / 2);
+      }
+
+      function updateRowDisplays(name) {
+        var r = rows[name];
+        if (!r) return;
+        var raw = parseFloat(r.input.value);
+        r.rawEl.textContent = String(Math.round(raw));
+        r.angleEl.textContent = r.active ? fmtAngle(viewer.getAngle(name)) : '无 URDF 关节';
+      }
+
+      function markSelected(name) {
+        Object.keys(rows).forEach(function (n) {
+          rows[n].row.classList.toggle('active', n === name);
+        });
+        if (name) {
+          var urdfName = Robot3D.LEROBOT_TO_URDF[name];
+          els.selected.innerHTML = '已选中 · <b>' + name + '</b>' +
+            (urdfName ? ' <span style="color:#64789a">→ URDF ' + urdfName + '</span>' : '') +
+            ' · ' + fmtAngle(viewer.getAngle(name));
+          if (rows[name] && rows[name].row.scrollIntoView) {
+            rows[name].row.scrollIntoView({ block: 'nearest' });
+          }
+        } else {
+          els.selected.textContent = '未选中关节 · 点击模型中的连杆会选中最近的可动关节';
+        }
+      }
+
+      function buildSliders() {
+        GROUPS.forEach(function (group) {
+          var sec = document.createElement('section');
+          sec.className = 'group';
+          var h = document.createElement('h2');
+          h.innerHTML = '<span style="color:#8ba0bd;letter-spacing:.09em">' + group.title + '</span><span>' + group.note + '</span>';
+          sec.appendChild(h);
+
+          group.names.forEach(function (name) {
+            var cal = viewer.calibration[name] || {};
+            var urdfName = Robot3D.LEROBOT_TO_URDF[name];
+            var active = !!urdfName;
+            var row = document.createElement('div');
+            row.className = 'joint' + (active ? '' : ' unmapped');
+            row.dataset.name = name;
+
+            var head = document.createElement('div');
+            head.className = 'joint-head';
+            var jname = document.createElement('span');
+            jname.className = 'jname';
+            jname.textContent = shortName(name);
+            jname.title = name;
+            var jid = document.createElement('span');
+            jid.className = 'jid';
+            jid.textContent = (typeof cal.id === 'number' ? '#' + cal.id : '');
+            var jraw = document.createElement('span');
+            jraw.className = 'jraw';
+            jraw.dataset.role = 'raw';
+            jraw.textContent = '—';
+            head.appendChild(jname);
+            head.appendChild(jid);
+            head.appendChild(jraw);
+
+            var input = document.createElement('input');
+            input.type = 'range';
+            input.min = '0';
+            input.max = '4095';
+            input.step = '1';
+            input.dataset.name = name;
+            input.value = String(defaultRaw(name));
+            input.disabled = !active;
+
+            var sub = document.createElement('div');
+            sub.className = 'joint-sub';
+            var angleEl = document.createElement('span');
+            angleEl.className = 'angle';
+            angleEl.dataset.role = 'angle';
+            angleEl.textContent = '—';
+            var note = document.createElement('span');
+            note.textContent = active ? ('URDF ' + urdfName) : 'URDF 无对应关节（仅标定项）';
+            sub.appendChild(angleEl);
+            sub.appendChild(note);
+
+            input.addEventListener('input', function () {
+              var raw = parseFloat(input.value);
+              if (active) {
+                var o = {};
+                o[name] = raw;
+                viewer.setJoints(o);
+              }
+              updateRowDisplays(name);
+              if (viewer.getSelection() === name) markSelected(name);
+            });
+
+            row.appendChild(head);
+            row.appendChild(input);
+            row.appendChild(sub);
+            sec.appendChild(row);
+            rows[name] = { row: row, input: input, rawEl: jraw, angleEl: angleEl, active: active };
+          });
+          els.sliders.appendChild(sec);
+        });
+      }
+
+      /** 应用一个 raw map 到所有相关滑条 + 3D */
+      function applyPoseValues(rawMap) {
+        var values = {};
+        Object.keys(rows).forEach(function (name) {
+          if (!rows[name].active) return;
+          var v = rawMap[name];
+          if (typeof v !== 'number' || !isFinite(v)) return;
+          rows[name].input.value = String(Math.round(v));
+          values[name] = Math.round(v);
+          updateRowDisplays(name);
+        });
+        viewer.setJoints(values);
+        var sel = viewer.getSelection();
+        if (sel) markSelected(sel);
+      }
+
+      function applyAllMidPose() {
+        var values = {};
+        Object.keys(rows).forEach(function (name) {
+          if (!rows[name].active) return;
+          values[name] = midRaw(name);
+        });
+        applyPoseValues(values);
+      }
+
+      function applyDefaultPose() {
+        var pose = viewer.getDefaultPose ? viewer.getDefaultPose() : {};
+        applyPoseValues(pose);
+        viewer.resetView();
+      }
+
+      function applyRandomPose() {
+        var values = {};
+        Object.keys(rows).forEach(function (name) {
+          var r = rows[name];
+          if (!r.active) return;
+          var cal = viewer.calibration[name] || {};
+          var lo = typeof cal.range_min === 'number' ? cal.range_min : 0;
+          var hi = typeof cal.range_max === 'number' ? cal.range_max : 4095;
+          var raw = Math.round(lo + Math.random() * (hi - lo));
+          r.input.value = String(raw);
+          values[name] = raw;
+          updateRowDisplays(name);
+        });
+        viewer.setJoints(values);
+        var sel = viewer.getSelection();
+        if (sel) markSelected(sel);
+      }
+
+      /** 从 URL 参数应用初始状态：?set=name:raw,name:raw&select=name */
+      function applyQuery() {
+        var params = new URLSearchParams(window.location.search);
+
+        // 取景模式（默认上半身；full = 整机，用于对比）
+        var framing = params.get('framing');
+        if (framing && viewer.setFraming) viewer.setFraming(framing);
+
+        var setStr = params.get('set');
+        if (setStr) {
+          setStr.split(',').forEach(function (pair) {
+            var idx = pair.lastIndexOf(':');
+            if (idx <= 0) return;
+            var name = pair.slice(0, idx).trim();
+            var raw = parseFloat(pair.slice(idx + 1));
+            var r = rows[name];
+            if (!r || !r.active || !isFinite(raw)) return;
+            r.input.value = String(raw);
+            r.input.dispatchEvent(new Event('input', { bubbles: true }));
+          });
+        }
+        var sel = params.get('select');
+        if (sel) {
+          if (viewer.selectJoint(sel)) {
+            markSelected(sel);
+            // focus=1：截图确定性用，立即聚焦（不等平滑动画）
+            var focus = params.get('focus');
+            if ((focus === '1' || focus === 'instant') && viewer.focusJoint) {
+              viewer.focusJoint(sel, { instant: true, render: false });
+            }
+          }
+        }
+        var wheelSpeeds = params.get('wheelspeeds');
+        if (wheelSpeeds && viewer.setWheelSpeeds) {
+          var ws = wheelSpeeds.split(',').map(parseFloat);
+          if (ws.length >= 3 && ws.every(isFinite)) syncWheelUI(viewer.setWheelSpeeds(ws));
+        }
+        var wheelAngles = params.get('wheelangles');
+        if (wheelAngles && viewer.setWheelAngles) {
+          var wa = wheelAngles.split(',').map(parseFloat);
+          if (wa.length >= 3 && wa.every(isFinite)) viewer.setWheelAngles(wa);
+        }
+        var lookat = params.get('lookat');
+        if (lookat && viewer.setView) {
+          var la = lookat.split(',').map(parseFloat);
+          if (la.length >= 3 && la.every(isFinite)) viewer.setView({ target: la });
+        }
+        var cam = params.get('cam');
+        if (cam && viewer.setView) {
+          var parts = cam.split(',').map(parseFloat);
+          if (parts.length >= 3 && parts.every(isFinite)) {
+            viewer.setView({ theta: parts[0], phi: parts[1], dist: parts[2] });
+          }
+        }
+        // ?refit=1：按当前姿态重算取景（调试/截图对比用）
+        if (params.get('refit') === '1' && viewer.refit) viewer.refit();
+        // headless 截图时同步刷新，避免依赖下一帧 rAF
+        if (viewer.renderNow) viewer.renderNow();
+      }
+
+      function wheelInputs() {
+        return Array.prototype.slice.call(document.querySelectorAll('input[data-wheel-index]'));
+      }
+
+      function syncWheelUI(speeds) {
+        var inputs = wheelInputs();
+        inputs.forEach(function (input, i) {
+          var v = speeds && typeof speeds[i] === 'number' ? speeds[i] : 0;
+          input.value = String(v);
+          var row = input.closest('.joint');
+          var label = row ? row.querySelector('[data-role="wspeed"]') : null;
+          if (label) label.textContent = v.toFixed(1);
+        });
+      }
+
+      function bindWheelDrive() {
+        wheelInputs().forEach(function (input) {
+          input.addEventListener('input', function () {
+            var speeds = wheelInputs().map(function (el) { return parseFloat(el.value) || 0; });
+            if (viewer && viewer.setWheelSpeeds) viewer.setWheelSpeeds(speeds);
+            syncWheelUI(speeds);
+          });
+        });
+        var stop = document.getElementById('btn-wheel-stop');
+        if (stop) stop.addEventListener('click', function () {
+          if (viewer && viewer.setWheelSpeeds) viewer.setWheelSpeeds([0, 0, 0]);
+          syncWheelUI([0, 0, 0]);
+        });
+        var spin = document.getElementById('btn-wheel-spin');
+        if (spin) spin.addEventListener('click', function () {
+          var speeds = [4, -2.5, -1.5];
+          if (viewer && viewer.setWheelSpeeds) viewer.setWheelSpeeds(speeds);
+          syncWheelUI(speeds);
+        });
+        syncWheelUI([0, 0, 0]);
+      }
+
+      function setStatus(kind, text) {
+        els.status.className = kind;
+        els.status.textContent = text;
+      }
+
+      /** ?test=1 时做一轮 API 自检，结果写入 body.dataset.apiTest（不改默认截图姿态） */
+      function runApiSelfTest() {
+        var result = { ok: true, checks: [] };
+        function check(name, cond) {
+          result.checks.push({ name: name, ok: !!cond });
+          if (!cond) result.ok = false;
+        }
+        try {
+          var before = viewer.getAngle('left_arm_elbow_flex');
+          var applied = viewer.setJoints({ left_arm_elbow_flex: 2221 });
+          var after = viewer.getAngle('left_arm_elbow_flex');
+          check('setJoints-applied', applied === 1);
+          check('setJoints-angle-changed', Math.abs(after - before) > 0.2);
+
+          check('selectJoint-urdf-name', viewer.selectJoint('Elbow_L') === true);
+          check('getSelection-lerobot-name', viewer.getSelection() === 'left_arm_elbow_flex');
+
+          check('unknown-joint-ignored', viewer.setJoints({ not_a_joint: 100 }) === 0);
+          check('unmapped-wheel-null', Robot3D.LEROBOT_TO_URDF.base_back_wheel === null);
+          // 全部 17 项（含无 URDF 关节的 base_back_wheel）一起喂入不应产生警告/异常
+          var allRaw = {};
+          Object.keys(Robot3D.DEFAULT_CALIBRATION).forEach(function (n) {
+            var c = Robot3D.DEFAULT_CALIBRATION[n];
+            allRaw[n] = (c.range_min + c.range_max) / 2;
+          });
+          check('setJoints-all-17-ok', viewer.setJoints(allRaw) >= 16);
+          // ui-dev 从 cal.state 拿到的是 {range:[lo,hi]} 格式，验证 setCalibration 兼容
+          viewer.setCalibration({ left_arm_elbow_flex: { range: [0, 2221], drive_mode: 0 } });
+          viewer.setJoints({ left_arm_elbow_flex: 2221 });
+          check('setCalibration-range-array', Math.abs(viewer.getAngle('left_arm_elbow_flex') - 3.14) < 1e-9);
+          check('selectJoint-unmapped-false', viewer.selectJoint('base_back_wheel') === false);
+          viewer.clearSelection();
+          check('calibration-17', Object.keys(Robot3D.DEFAULT_CALIBRATION).length === 17);
+
+          var rawMid = (Robot3D.DEFAULT_CALIBRATION.left_arm_elbow_flex.range_min +
+            Robot3D.DEFAULT_CALIBRATION.left_arm_elbow_flex.range_max) / 2;
+          viewer.setJoints({ left_arm_elbow_flex: rawMid });
+          check('endpoint-midpoint', Math.abs(viewer.getAngle('left_arm_elbow_flex') - 1.46) < 1e-9);
+
+          viewer.resize();
+          check('resize-ok', true);
+          var stats = viewer.getStats();
+          check('stats-links-47', stats.links === 47);
+          check('stats-joints-46', stats.joints === 46);
+          check('stats-meshes-55', stats.meshes === 55);
+          check('stats-triangles-gt-400k', stats.triangles > 400000);
+          check('no-warnings', stats.warnings.length === 0);
+
+          // ---- v2.1：3 轮全向底盘 ----
+          check('wheels-count-3', stats.wheels === 3);
+          check('wheel-triangles-gt-300k', stats.wheelTriangles > 300000);
+          check('wheel-speeds-default-zero', viewer.getWheelSpeeds().every(function (v) { return v === 0; }));
+
+          // 轮底贴地（world y ≈ floor）
+          var wheelBox = new THREE.Box3().setFromObject(viewer._wheelAssemblyFrame);
+          var floorY = viewer._floorY;
+          check('wheel-bottom-at-floor', Math.abs(wheelBox.min.y - floorY) < 0.01);
+
+          // 3 轮 120° 分布 + 半径一致
+          var centers = viewer._wheels.map(function (w) {
+            var v = new THREE.Vector3();
+            w.wheelNode.getWorldPosition(v);
+            return v;
+          });
+          var cx = 0, cz = 0;
+          centers.forEach(function (p) { cx += p.x; cz += p.z; });
+          cx /= 3; cz /= 3;
+          var radii = centers.map(function (p) { return Math.hypot(p.x - cx, p.z - cz); });
+          var rMean = radii.reduce(function (a, b) { return a + b; }, 0) / 3;
+          check('wheel-radii-equal', radii.every(function (r) { return Math.abs(r - rMean) < 0.01; }));
+          var angs = centers.map(function (p) { return (Math.atan2(p.z - cz, p.x - cx) * 180 / Math.PI + 360) % 360; })
+            .sort(function (a, b) { return a - b; });
+          var gaps = [angs[1] - angs[0], angs[2] - angs[1], 360 - (angs[2] - angs[0])];
+          check('wheels-120deg', gaps.every(function (g) { return Math.abs(g - 120) < 2; }));
+
+          // setWheelSpeeds / setBaseVelocity / setWheelAngles
+          viewer.setWheelSpeeds([1.5, -2, 0.5]);
+          check('setWheelSpeeds-roundtrip',
+            JSON.stringify(viewer.getWheelSpeeds()) === JSON.stringify([1.5, -2, 0.5]));
+          var speeds = viewer.setBaseVelocity(0.1, 0, 0);
+          check('setBaseVelocity-3-speeds', speeds.length === 3 && speeds.some(function (v) { return Math.abs(v) > 0.1; }));
+          var speedRot = viewer.setBaseVelocity(0, 0, 1.0);
+          check('setBaseVelocity-rotate-nonzero', speedRot.every(function (v) { return Math.abs(v) > 0.5; }));
+          var beforeQ = viewer._wheels[0].spinNode.quaternion.clone();
+          viewer.setWheelAngles([0.9, 0.9, 0.9]);
+          check('setWheelAngles-applied',
+            Math.abs(viewer._wheels[0].spinNode.quaternion.angleTo(beforeQ)) > 0.1);
+          check('demo-wheel-sliders', document.querySelectorAll('input[data-wheel-index]').length === 3);
+          // 恢复静止
+          viewer.setWheelSpeeds([0, 0, 0]);
+          viewer.setWheelAngles([0, 0, 0]);
+
+          // ---- v2：取景 / 聚焦 / 高亮 / 粗范围弧 ----
+          check('framing-default-upper', viewer.getFraming() === 'upper');
+          viewer.setJoints(viewer.getDefaultPose());
+          viewer.setFraming('upper');
+          var upperStats = viewer.getStats();
+          viewer.setFraming('full');
+          var fullStats = viewer.getStats();
+          check('framing-full-dist-larger', fullStats.dist > upperStats.dist * 1.05);
+          viewer.setFraming('base');
+          check('framing-base-mode', viewer.getFraming() === 'base');
+          // base 视角下 3 个轮组应完整落在画面内
+          (function () {
+            var box = viewer._baseBox || viewer._bbox;
+            var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            var v = new THREE.Vector3();
+            for (var i = 0; i < 8; i++) {
+              v.set((i & 1) ? box.max.x : box.min.x, (i & 2) ? box.max.y : box.min.y, (i & 4) ? box.max.z : box.min.z);
+              v.project(viewer.camera);
+              minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
+              minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+            }
+            check('framing-base-wheels-in-view',
+              minX > -1.02 && maxX < 1.02 && minY > -1.02 && maxY < 1.02);
+          })();
+          viewer.setFraming('upper');
+          check('framing-back-upper', viewer.getFraming() === 'upper' &&
+            Math.abs(viewer.getStats().dist - upperStats.dist) < 1e-6);
+          check('default-pose-applied', Math.abs(viewer.getAngle('left_arm_shoulder_lift') - 0.782) < 0.02);
+
+          check('autoFocus-default-on', viewer.autoFocus === true);
+          var homeDist = viewer.getStats().dist;
+          viewer.focusJoint('Elbow_L', { instant: true, render: false });
+          var focused = viewer.getStats();
+          check('focusJoint-instant-closer', focused.dist < homeDist - 1e-6);
+          check('focusJoint-target-moved', Math.abs(focused.target[1] - upperStats.target[1]) > 0.005);
+          viewer.resetView();
+          check('resetView-restores-home', Math.abs(viewer.getStats().dist - homeDist) < 1e-6);
+
+          viewer.selectJoint('left_arm_elbow_flex');
+          var selRec = viewer._selected;
+          check('highlight-emissive-strong', !!selRec && selRec.arc !== null &&
+            viewer._selectedMeshes.length > 0 &&
+            viewer._selectedMeshes[0].material.emissiveIntensity >= 0.8);
+          check('highlight-tint-orange', (function () {
+            var c = viewer._selectedMeshes[0].material;
+            return c.color.r > c.color.b + 0.15;
+          })());
+          check('range-arc-tube', !!selRec.arc && !!selRec.arc.tube &&
+            selRec.arc.tube.geometry.type === 'TubeGeometry');
+          check('demo-buttons-exist', ['btn-reset-view', 'btn-focus', 'btn-framing']
+            .every(function (id) { return !!document.getElementById(id); }));
+          check('range-arc-group-children', !!selRec.arc && selRec.arc.group.children.length >= 6);
+          check('needle-group-exists', !!selRec.arc && !!selRec.arc.needleGroup &&
+            selRec.arc.needleGroup.children.length >= 1);
+
+          // 手动 orbit 后不抢焦点
+          viewer._manualOrbit = true;
+          var beforeManual = viewer.getStats().target.slice();
+          viewer.clearSelection();
+          viewer.selectJoint('right_arm_shoulder_lift');
+          var afterManual = viewer.getStats().target;
+          check('no-autofocus-after-manual-orbit',
+            Math.abs(afterManual[0] - beforeManual[0]) < 0.2 &&
+            Math.abs(afterManual[1] - beforeManual[1]) < 0.2);
+          viewer._manualOrbit = false;
+          viewer.clearSelection();
+          viewer.resetView();
+          viewer.renderNow();
+        } catch (err) {
+          result.ok = false;
+          result.error = String(err && err.message || err);
+        }
+        document.body.dataset.apiTest = JSON.stringify(result);
+        if (typeof console.info === 'function') console.info('[robot3d-demo] apiTest ' + JSON.stringify(result));
+      }
+
+      /** ?click=x,y 时在 canvas 上合成一次点击，用于验证拾取/onSelect 链路 */
+      function runSyntheticClick(param) {
+        if (!viewer || !viewer.renderer) return;
+        var parts = param.split(',').map(parseFloat);
+        if (parts.length < 2 || !isFinite(parts[0]) || !isFinite(parts[1])) return;
+        var canvas = viewer.renderer.domElement;
+        var rect = canvas.getBoundingClientRect();
+        var x = rect.left + parts[0];
+        var y = rect.top + parts[1];
+        var opts = { pointerId: 77, pointerType: 'mouse', bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0, buttons: 1 };
+        try { canvas.dispatchEvent(new PointerEvent('pointerdown', opts)); } catch (e) { return; }
+        try { canvas.dispatchEvent(new PointerEvent('pointerup', opts)); } catch (e) { /* ignore */ }
+        if (viewer.renderNow) viewer.renderNow();
+        document.body.dataset.syntheticClick = parts[0] + ',' + parts[1];
+        if (typeof console.info === 'function') {
+          console.info('[robot3d-demo] syntheticClick @' + parts[0] + ',' + parts[1] +
+            ' -> selected=' + viewer.getSelection());
+        }
+      }
+
+      /** ?drag=x,y,dx,dy 时合成一次鼠标拖拽，用于验证 orbit 旋转链路 */
+      function runSyntheticDrag(param) {
+        if (!viewer || !viewer.renderer) return;
+        var parts = param.split(',').map(parseFloat);
+        if (parts.length < 4 || parts.some(function (v) { return !isFinite(v); })) return;
+        var canvas = viewer.renderer.domElement;
+        var rect = canvas.getBoundingClientRect();
+        var x0 = rect.left + parts[0], y0 = rect.top + parts[1];
+        var dx = parts[2], dy = parts[3];
+        var base = { pointerId: 91, pointerType: 'mouse', bubbles: true, cancelable: true, button: 0, buttons: 1 };
+        function fire(type, x, y, buttons) {
+          var o = Object.assign({}, base, { clientX: x, clientY: y, buttons: buttons === undefined ? 1 : buttons });
+          canvas.dispatchEvent(new PointerEvent(type, o));
+        }
+        fire('pointerdown', x0, y0);
+        for (var i = 1; i <= 6; i++) {
+          fire('pointermove', x0 + dx * i / 6, y0 + dy * i / 6);
+        }
+        fire('pointerup', x0 + dx, y0 + dy, 0);
+        if (viewer.renderNow) viewer.renderNow();
+        document.body.dataset.drag = param;
+        document.body.dataset.cameraAfter = viewer.camera.position.toArray().map(function (v) { return v.toFixed(3); }).join(',');
+        if (typeof console.info === 'function') {
+          console.info('[robot3d-demo] syntheticDrag ' + param + ' cameraAfter=' + document.body.dataset.cameraAfter);
+        }
+      }
+
+      /** ?pickgrid=1 时在 canvas 上做网格 raycast，报告命中的 link 名（验证拾取链路/找点击坐标） */
+      function runPickGrid() {
+        if (!viewer || !viewer.renderer) return;
+        var canvas = viewer.renderer.domElement;
+        var rect = canvas.getBoundingClientRect();
+        var raycaster = new THREE.Raycaster();
+        var ndc = new THREE.Vector2();
+        var canvasLocal = [];
+        for (var y = 20; y < rect.height; y += 40) {
+          for (var x = 20; x < rect.width; x += 40) {
+            ndc.set((x / rect.width) * 2 - 1, -(y / rect.height) * 2 + 1);
+            raycaster.setFromCamera(ndc, viewer.camera);
+            var hits = raycaster.intersectObjects(viewer._pickMeshes, false);
+            if (!hits.length) continue;
+            canvasLocal.push({ x: x, y: y, link: hits[0].object.userData.linkName });
+          }
+        }
+        // 汇总：每个 link 取一个可点击的 canvas 坐标
+        var byLink = {};
+        canvasLocal.forEach(function (it) { if (!byLink[it.link]) byLink[it.link] = { x: it.x, y: it.y }; });
+        document.body.dataset.pickgrid = JSON.stringify(byLink);
+        document.body.dataset.pickgridCount = String(canvasLocal.length);
+        if (typeof console.info === 'function') {
+          console.info('[robot3d-demo] pickgrid links=' + Object.keys(byLink).join(','));
+        }
+      }
+
+      /** ?probe=x,y 用与点击相同的相机/射线做一次拾取探测，记录命中 link 与解析出的关节 */
+      function runProbe(param) {
+        if (!viewer || !viewer.renderer) return;
+        var parts = param.split(',').map(parseFloat);
+        if (parts.length < 2 || !isFinite(parts[0]) || !isFinite(parts[1])) return;
+        var canvas = viewer.renderer.domElement;
+        var rect = canvas.getBoundingClientRect();
+        var ray = new THREE.Raycaster();
+        var ndc = new THREE.Vector2(
+          (parts[0] / rect.width) * 2 - 1,
+          -(parts[1] / rect.height) * 2 + 1
+        );
+        ray.setFromCamera(ndc, viewer.camera);
+        var hits = ray.intersectObjects(viewer._pickMeshes, false);
+        var info = { point: parts.slice(0, 2), rect: [rect.left, rect.top, rect.width, rect.height] };
+        if (hits.length) {
+          info.link = hits[0].object.userData.linkName;
+          info.distance = Math.round(hits[0].distance * 1000) / 1000;
+          var link = info.link, rec = viewer._linkParentJoint[link], guard = 0, chain = [];
+          while (rec && guard++ < 64) {
+            chain.push(rec.name + (rec.lrName ? '=>' + rec.lrName : ''));
+            if (rec.movable && rec.lrName) { info.joint = rec.lrName; break; }
+            link = rec.parentLink;
+            rec = viewer._linkParentJoint[link];
+          }
+          info.chain = chain;
+        } else {
+          info.link = null;
+        }
+        document.body.dataset.probe = JSON.stringify(info);
+        if (typeof console.info === 'function') console.info('[robot3d-demo] probe ' + JSON.stringify(info));
+      }
+
+      /** ?measure=1：输出上半身/整机 bbox 在当前画布的投影占比（用于验收数据） */
+      function runMeasureView() {
+        if (!viewer) return;
+        var canvas = viewer.renderer.domElement;
+        var rect = canvas.getBoundingClientRect();
+        function projectBox(box) {
+          var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+          for (var i = 0; i < 8; i++) {
+            var v = new THREE.Vector3(
+              (i & 1) ? box.max.x : box.min.x,
+              (i & 2) ? box.max.y : box.min.y,
+              (i & 4) ? box.max.z : box.min.z
+            );
+            v.project(viewer.camera);
+            var px = (v.x * 0.5 + 0.5) * rect.width;
+            var py = (-v.y * 0.5 + 0.5) * rect.height;
+            minX = Math.min(minX, px); maxX = Math.max(maxX, px);
+            minY = Math.min(minY, py); maxY = Math.max(maxY, py);
+          }
+          var w = Math.max(0, maxX - minX), h = Math.max(0, maxY - minY);
+          return {
+            x: Math.round(minX), y: Math.round(minY),
+            w: Math.round(w), h: Math.round(h),
+            areaPct: Math.round((w * h) / (rect.width * rect.height) * 1000) / 10,
+            heightPct: Math.round(h / rect.height * 1000) / 10
+          };
+        }
+        var out = { view: [Math.round(rect.width), Math.round(rect.height)], modes: {} };
+        var original = viewer.getFraming();
+        ['upper', 'full', 'base'].forEach(function (mode) {
+          viewer.setFraming(mode);
+          viewer.renderNow();
+          out.modes[mode] = {
+            framing: mode,
+            dist: Number(viewer.getStats().dist.toFixed(3)),
+            upper: projectBox(viewer._upperBox),
+            fit: viewer._upperFitBox ? projectBox(viewer._upperFitBox) : null,
+            baseBox: viewer._baseBox ? projectBox(viewer._baseBox) : null,
+            model: projectBox(viewer._bbox),
+            clipped: (function () {
+              var b = projectBox(viewer._upperBox);
+              return b.x < 0 || b.y < 0 || (b.x + b.w) > rect.width || (b.y + b.h) > rect.height;
+            })()
+          };
+        });
+        viewer.setFraming(original);
+        viewer.renderNow();
+        out.finalFraming = original;
+        document.body.dataset.measure = JSON.stringify(out);
+        if (typeof console.info === 'function') console.info('[robot3d-demo] measure ' + JSON.stringify(out));
+      }
+
+      /** ?armsearch=1 调试用：在页面内用真实 three.js 前向运动学搜索“自然举臂”姿态 */
+      function runArmSearch() {
+        if (!viewer || !ready) return;
+        function handPos(linkName) {
+          viewer.scene.updateMatrixWorld(true);
+          var v = new THREE.Vector3();
+          viewer._linkNodes[linkName].getWorldPosition(v);
+          return v;
+        }
+        function searchArm(prefix, urdfJaw, urdfElbow, target, wantZ) {
+          var best = null;
+          var pans = [], lifts = [], elbows = [], wfs = [800, 1100, 1400, 1700], wrs = [1200, 1950, 2700];
+          for (var p = 0; p <= 4095; p += 512) pans.push(p);
+          for (var l = 0; l <= 4095; l += 512) lifts.push(l);
+          for (var e = 0; e <= 2700; e += 450) elbows.push(e);
+          var pose = viewer.getDefaultPose();
+          for (var i = 0; i < pans.length; i++) {
+            for (var j = 0; j < lifts.length; j++) {
+              for (var k = 0; k < elbows.length; k++) {
+                for (var w = 0; w < wfs.length; w++) {
+                  for (var r = 0; r < wrs.length; r++) {
+                    var o = {};
+                    o[prefix + 'shoulder_pan'] = pans[i];
+                    o[prefix + 'shoulder_lift'] = lifts[j];
+                    o[prefix + 'elbow_flex'] = elbows[k];
+                    o[prefix + 'wrist_flex'] = wfs[w];
+                    o[prefix + 'wrist_roll'] = wrs[r];
+                    o[prefix + 'gripper'] = 25;
+                    viewer.setJoints(o);
+                    var h = handPos(urdfJaw);
+                    var el = handPos(urdfElbow);
+                    var d = h.distanceTo(target);
+                    // 惩罚：手不够高 / 手臂太低 / 手不在期望侧 / 手太靠内
+                    if (h.y < 0.95) d += (0.95 - h.y) * 4;
+                    if (el.y < 0.9) d += (0.9 - el.y) * 2;
+                    if (wantZ > 0 && h.z < 0.1) d += (0.1 - h.z) * 3;
+                    if (wantZ < 0 && h.z > -0.1) d += (h.z + 0.1) * 3;
+                    if (Math.abs(h.x) < 0.02) d += 0.05;
+                    if (!best || d < best.score) {
+                      best = { score: Math.round(d * 1000) / 1000,
+                               pan: pans[i], lift: lifts[j], elbow: elbows[k], wf: wfs[w], wr: wrs[r],
+                               hand: [Math.round(h.x * 1000) / 1000, Math.round(h.y * 1000) / 1000, Math.round(h.z * 1000) / 1000],
+                               elbowPos: [Math.round(el.x * 1000) / 1000, Math.round(el.y * 1000) / 1000, Math.round(el.z * 1000) / 1000] };
+                    }
+                  }
+                }
+              }
+            }
+          }
+          viewer.setJoints(pose);
+          return best;
+        }
+        var bl = searchArm('left_arm_', 'Fixed_Jaw', 'Lower_Arm', new THREE.Vector3(0.05, 1.02, 0.27), 1);
+        var br = searchArm('right_arm_', 'Fixed_Jaw_2', 'Lower_Arm_2', new THREE.Vector3(0.05, 1.02, -0.27), -1);
+        var out = { left: bl, right: br };
+        var pose = viewer.getDefaultPose();
+        ['left_arm_', 'right_arm_'].forEach(function (prefix) {
+          var b = prefix === 'left_arm_' ? bl : br;
+          pose[prefix + 'shoulder_pan'] = b.pan;
+          pose[prefix + 'shoulder_lift'] = b.lift;
+          pose[prefix + 'elbow_flex'] = b.elbow;
+          pose[prefix + 'wrist_flex'] = b.wf;
+          pose[prefix + 'wrist_roll'] = b.wr;
+          pose[prefix + 'gripper'] = 25;
+        });
+        viewer.setJoints(pose);
+        Object.keys(pose).forEach(function (n) {
+          if (rows[n]) { rows[n].input.value = String(Math.round(pose[n])); updateRowDisplays(n); }
+        });
+        viewer.refit();
+        viewer.renderNow();
+        document.body.dataset.armSearch = JSON.stringify(out);
+        if (typeof console.info === 'function') console.info('[robot3d-demo] armSearch ' + JSON.stringify(out));
+      }
+
+      function runTestHooks() {
+        if (!viewer || !ready) return;
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('measure') === '1') runMeasureView();
+        if (params.get('armsearch') === '1') runArmSearch();
+        if (params.get('buttons') === '1') {
+          var bt = { framingBefore: viewer.getFraming() };
+          document.getElementById('btn-framing').click();
+          bt.framingAfterClick = viewer.getFraming();
+          document.getElementById('btn-reset-view').click();
+          bt.distAfterReset = Number(viewer.getStats().dist.toFixed(3));
+          viewer.selectJoint('left_arm_elbow_flex');
+          var distBeforeFocus = viewer.getStats().dist;
+          document.getElementById('btn-focus').click();
+          bt.distBeforeFocus = Number(distBeforeFocus.toFixed(3));
+          bt.focusClicked = true;
+          document.body.dataset.buttonTest = JSON.stringify(bt);
+          viewer.clearSelection();
+          viewer.resetView();
+          viewer.renderNow();
+        }
+        var after = parseInt(params.get('after') || '', 10);
+        if (isFinite(after) && after > 0) {
+          setTimeout(function () {
+            var st = viewer.getStats();
+            document.body.dataset.camAfter = JSON.stringify({
+              dist: st.dist,
+              target: st.target,
+              camera: viewer.camera.position.toArray().map(function (v) { return Math.round(v * 1000) / 1000; }),
+              finite: st.target.every(isFinite) && isFinite(st.dist)
+            });
+            viewer.renderNow();
+          }, after);
+        }
+        if (params.get('test') === '1') runApiSelfTest();
+        var click = params.get('click');
+        if (click) runSyntheticClick(click);
+        var drag = params.get('drag');
+        if (drag) runSyntheticDrag(drag);
+        if (params.get('pickgrid') === '1') runPickGrid();
+        var probe = params.get('probe');
+        if (probe) runProbe(probe);
+      }
+
+      function boot() {
+        if (typeof THREE === 'undefined') {
+          setStatus('error', 'THREE 未加载');
+          console.error('three.min.js 未加载');
+          return;
+        }
+        if (typeof Robot3D === 'undefined') {
+          setStatus('error', 'robot3d.js 未加载');
+          console.error('robot3d.js 未加载');
+          return;
+        }
+
+        var bootParams = new URLSearchParams(window.location.search);
+        viewer = new Robot3D({
+          container: els.view,
+          baseUrl: './robot3d',
+          framing: bootParams.get('framing') === 'full' ? 'full' : 'upper',
+          autoFocus: bootParams.get('autofocus') !== '0',
+          defaultPose: DEFAULT_POSE_RAW
+        });
+        window.demoViewer = viewer;
+
+        viewer.onSelect(function (name) {
+          if (name) {
+            markSelected(name);
+            document.body.dataset.selected = name;
+          }
+        });
+
+        setStatus('loading', '加载中…');
+        viewer.init({
+          calibration: Robot3D.DEFAULT_CALIBRATION,
+          onProgress: function (loaded, total, message) {
+            var pct = total > 0 ? Math.round(loaded / total * 100) : 0;
+            els.loadingBar.style.width = pct + '%';
+            els.loadingMsg.textContent = message || (loaded + '/' + total);
+            setStatus('loading', '加载中 ' + pct + '% · ' + (message || ''));
+          }
+        }).then(function () {
+          buildSliders();
+          // 默认姿态已在 viewer.init 内应用；这里同步滑条显示（不重复改 pose）
+          Object.keys(rows).forEach(function (name) { updateRowDisplays(name); });
+          bindWheelDrive();
+          applyQuery();
+          els.loading.classList.add('hidden');
+          setTimeout(function () { els.loading.style.display = 'none'; }, 300);
+
+          var stats = viewer.getStats();
+          var kmesh = Math.round((stats.triangles || 0) / 1000);
+          setStatus('ready', '就绪 · ' + stats.links + ' links / ' + stats.movableJoints + ' 可动关节 / ' +
+            stats.meshes + ' meshes / ~' + kmesh + 'k 三角形');
+          ready = true;
+          window.__ROBOT3D_READY__ = true;
+          /* 诊断信息（供 headless 校验） */
+          try {
+            var canvas = viewer.renderer ? viewer.renderer.domElement : null;
+            var rect = canvas ? canvas.getBoundingClientRect() : { width: 0, height: 0 };
+            document.body.dataset.canvas = canvas ? (canvas.width + 'x' + canvas.height) : 'none';
+            document.body.dataset.canvasCss = Math.round(rect.width) + 'x' + Math.round(rect.height);
+            document.body.dataset.view = Math.round(els.view.clientWidth) + 'x' + Math.round(els.view.clientHeight);
+            document.body.dataset.camera = (viewer.camera.position.toArray().map(function (v) { return v.toFixed(2); }).join(','));
+            document.body.dataset.target = viewer._target.toArray().map(function (v) { return v.toFixed(2); }).join(',');
+            document.body.dataset.triangles = String(viewer.renderer.info.render.triangles);
+            document.body.dataset.calls = String(viewer.renderer.info.render.calls);
+            document.body.dataset.bbox = JSON.stringify(stats.bbox);
+            document.body.dataset.framing = viewer.getFraming();
+            document.body.dataset.dist = Number(stats.dist).toFixed(3);
+            document.body.dataset.homeDist = Number(viewer._home && viewer._home.dist).toFixed(3);
+            document.body.dataset.upperCenter = viewer._upperCenter
+              ? viewer._upperCenter.toArray().map(function (v) { return v.toFixed(3); }).join(',') : '';
+            document.body.dataset.upperRadius = Number(viewer._upperRadius).toFixed(3);
+            document.body.dataset.autoFocus = String(viewer.autoFocus);
+            try {
+              var wi = (viewer._wheels || []).map(function (w) {
+                var p = new THREE.Vector3();
+                w.wheelNode.getWorldPosition(p);
+                return { deg: w.angleDeg, pos: p.toArray().map(function (v) { return Math.round(v * 1000) / 1000; }) };
+              });
+              document.body.dataset.wheelInfo = JSON.stringify(wi);
+            } catch (e) { /* ignore */ }
+            var linkPos = {};
+            ['head_pan_link', 'head_tilt_link', 'Fixed_Jaw', 'Fixed_Jaw_2', 'Moving_Jaw',
+             'Moving_Jaw_2', 'top_base_link', 'Lower_Arm', 'Lower_Arm_2'].forEach(function (ln) {
+              var node = viewer._linkNodes[ln];
+              if (!node) return;
+              var v = new THREE.Vector3();
+              node.getWorldPosition(v);
+              linkPos[ln] = v.toArray().map(function (n) { return Math.round(n * 1000) / 1000; });
+            });
+            document.body.dataset.links = JSON.stringify(linkPos);
+            document.body.dataset.angles = JSON.stringify(viewer.getJointAngles());
+            document.body.dataset.selected = viewer.getSelection() || '';
+          } catch (diagErr) {
+            document.body.dataset.diagError = String(diagErr && diagErr.message);
+          }
+          document.body.dataset.ready = '1';
+          document.body.dataset.joints = String(Object.keys(rows).length);
+          document.body.dataset.activeJoints = String(Object.keys(rows).filter(function (n) { return rows[n].active; }).length);
+          document.body.dataset.meshes = String(stats.meshes);
+          document.body.dataset.warnings = String((stats.warnings || []).length);
+          updateFramingButton();
+
+          setTimeout(runTestHooks, 150);
+
+          if (typeof console.info === 'function') {
+            console.info('[robot3d-demo] ready ' + JSON.stringify({
+              links: stats.links,
+              joints: stats.joints,
+              movableJoints: stats.movableJoints,
+              meshes: stats.meshes,
+              triangles: Math.round(stats.triangles || 0),
+              bbox: stats.bbox,
+              warnings: stats.warnings,
+              angles: viewer.getJointAngles()
+            }));
+          }
+        }).catch(function (err) {
+          els.loading.classList.add('hidden');
+          setStatus('error', '初始化失败');
+          console.error('Robot3D 初始化失败：' + ((err && err.message) || err));
+        });
+      }
+
+      var FRAMING_LABEL = { upper: '上半身', full: '整机', base: '底盘' };
+      function updateFramingButton() {
+        var btn = document.getElementById('btn-framing');
+        if (!btn || !viewer) return;
+        var mode = viewer.getFraming();
+        btn.textContent = '取景:' + (FRAMING_LABEL[mode] || mode);
+        btn.title = '当前取景：' +
+          (mode === 'full' ? '整机（含底盘）' : mode === 'base' ? '底盘/轮组（3 轮全向）' : '上半身（双臂+头部）') +
+          '，点击切换';
+        document.body.dataset.framing = mode;
+      }
+
+      document.getElementById('btn-reset-view').addEventListener('click', function () {
+        if (viewer) viewer.resetView();
+      });
+      document.getElementById('btn-focus').addEventListener('click', function () {
+        if (!viewer) return;
+        var sel = viewer.getSelection();
+        if (sel) viewer.focusJoint(sel);
+        else markSelected(null);
+      });
+      document.getElementById('btn-framing').addEventListener('click', function () {
+        if (!viewer) return;
+        var order = { upper: 'full', full: 'base', base: 'upper' };
+        viewer.setFraming(order[viewer.getFraming()] || 'upper');
+        updateFramingButton();
+      });
+      document.getElementById('btn-reset-pose').addEventListener('click', function () {
+        if (viewer && ready) applyAllMidPose();
+      });
+      document.getElementById('btn-random').addEventListener('click', function () {
+        if (viewer && ready) applyRandomPose();
+      });
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

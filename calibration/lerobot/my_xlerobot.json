@@ -1,0 +1,121 @@
+{
+  "left_arm_shoulder_pan": {
+    "id": 1,
+    "drive_mode": 0,
+    "homing_offset": -1152,
+    "range_min": 0,
+    "range_max": 2680
+  },
+  "left_arm_shoulder_lift": {
+    "id": 2,
+    "drive_mode": 0,
+    "homing_offset": -1466,
+    "range_min": 30,
+    "range_max": 2430
+  },
+  "left_arm_elbow_flex": {
+    "id": 3,
+    "drive_mode": 0,
+    "homing_offset": -904,
+    "range_min": 40,
+    "range_max": 2243
+  },
+  "left_arm_wrist_flex": {
+    "id": 4,
+    "drive_mode": 0,
+    "homing_offset": -1412,
+    "range_min": 40,
+    "range_max": 2401
+  },
+  "left_arm_wrist_roll": {
+    "id": 5,
+    "drive_mode": 0,
+    "homing_offset": 1663,
+    "range_min": 40,
+    "range_max": 3866
+  },
+  "left_arm_gripper": {
+    "id": 6,
+    "drive_mode": 0,
+    "homing_offset": -134,
+    "range_min": 40,
+    "range_max": 1458
+  },
+  "head_motor_1": {
+    "id": 7,
+    "drive_mode": 0,
+    "homing_offset": -1296,
+    "range_min": 40,
+    "range_max": 2714
+  },
+  "head_motor_2": {
+    "id": 8,
+    "drive_mode": 0,
+    "homing_offset": 1794,
+    "range_min": 400,
+    "range_max": 2820
+  },
+  "right_arm_shoulder_pan": {
+    "id": 1,
+    "drive_mode": 0,
+    "homing_offset": -1390,
+    "range_min": 33,
+    "range_max": 2778
+  },
+  "right_arm_shoulder_lift": {
+    "id": 2,
+    "drive_mode": 0,
+    "homing_offset": -1758,
+    "range_min": 28,
+    "range_max": 2375
+  },
+  "right_arm_elbow_flex": {
+    "id": 3,
+    "drive_mode": 0,
+    "homing_offset": 642,
+    "range_min": 50,
+    "range_max": 2285
+  },
+  "right_arm_wrist_flex": {
+    "id": 4,
+    "drive_mode": 0,
+    "homing_offset": -1346,
+    "range_min": 40,
+    "range_max": 2396
+  },
+  "right_arm_wrist_roll": {
+    "id": 5,
+    "drive_mode": 0,
+    "homing_offset": -1533,
+    "range_min": 40,
+    "range_max": 3876
+  },
+  "right_arm_gripper": {
+    "id": 6,
+    "drive_mode": 0,
+    "homing_offset": -329,
+    "range_min": 40,
+    "range_max": 1547
+  },
+  "base_left_wheel": {
+    "id": 7,
+    "drive_mode": 0,
+    "homing_offset": 0,
+    "range_min": 0,
+    "range_max": 4095
+  },
+  "base_back_wheel": {
+    "id": 8,
+    "drive_mode": 0,
+    "homing_offset": 0,
+    "range_min": 0,
+    "range_max": 4095
+  },
+  "base_right_wheel": {
+    "id": 9,
+    "drive_mode": 0,
+    "homing_offset": 0,
+    "range_min": 0,
+    "range_max": 4095
+  }
+}
