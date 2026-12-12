@@ -27,8 +27,10 @@ from __future__ import annotations
 import argparse
 import asyncio
 import fcntl
+import ipaddress
 import json
 import os
+import socket
 from contextlib import asynccontextmanager
 import sys
 import threading
@@ -58,12 +60,61 @@ INDEX = STATIC_DIR / "index.html"
 CAL_PUSH_HZ = 2.0
 
 
+def _local_origin_hosts() -> frozenset[str]:
+    """This machine's own names, for same-origin WebSocket checks.
+
+    The dashboard is meant to be opened from the robot's LAN address
+    (http://xlerobot.local:8090), not only from loopback, so the allow-list
+    has to cover the host name as well as the loopback aliases.
+    """
+    hosts = {"127.0.0.1", "localhost", "::1", ""}
+    try:
+        name = socket.gethostname().lower()
+    except Exception:
+        return frozenset(hosts)
+    if name:
+        hosts.add(name)
+        hosts.add(f"{name}.local")
+    try:
+        fqdn = socket.getfqdn().lower()
+        if fqdn:
+            hosts.add(fqdn)
+    except Exception:
+        pass
+    try:
+        for ip in socket.gethostbyname_ex(name)[2]:
+            hosts.add(ip.lower())
+    except Exception:
+        pass
+    return frozenset(hosts)
+
+
+_WS_ORIGIN_HOSTS = _local_origin_hosts()
+
+
+def _is_local_host(host: str) -> bool:
+    """Loopback, this machine's names, private/LAN literals, and *.local."""
+    if not host:
+        return True
+    if host in _WS_ORIGIN_HOSTS:
+        return True
+    if host.endswith(".local"):
+        # Reserved for mDNS; no public site can hold a name in this suffix.
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return ip.is_loopback or ip.is_private or ip.is_link_local
+
+
 def _ws_origin_allowed(origin: str | None) -> bool:
-    """Only same-machine pages may talk to /ws (review P2-4).
+    """Only pages served from this machine's own addresses may use /ws (P2-4).
 
     Browsers always send an ``Origin`` header for WebSockets; non-browser
-    clients (python websockets, curl) send none.  Browsers cross-site
-    WebSocket attempts send the page's Origin, which must be a loopback host.
+    clients (python websockets, curl) send none.  A cross-site WebSocket
+    attempt carries the *attacker's* origin, which is neither a private
+    address nor a ``.local`` name, so it is still rejected here.
     """
     if not origin:
         return True
@@ -71,7 +122,7 @@ def _ws_origin_allowed(origin: str | None) -> bool:
         host = (urlparse(str(origin)).hostname or "").lower()
     except ValueError:
         return False
-    return host in ("127.0.0.1", "localhost", "::1")
+    return _is_local_host(host)
 
 
 def parse_cameras(spec: str) -> dict[str, int]:
@@ -277,6 +328,11 @@ class Service:
                 self.backend.nudge(data["name"], float(data.get("delta", 1.0)))
             elif kind == "all_mid":
                 self.backend.all_mid()
+            elif kind == "home":
+                out.append({"type": "home.result", **self.backend.home_pose()})
+            elif kind == "record_home":
+                out.append({"type": "record_home.result",
+                            **self.backend.record_home_pose()})
             elif kind in ("arm.move", "arm.gripper", "arm.roll",
                           "arm.stop", "arm.reset"):
                 out.append(self._handle_arm(data, kind))

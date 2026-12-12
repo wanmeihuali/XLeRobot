@@ -1,0 +1,20 @@
+{
+  "note": "由页面“记录为初始姿态”写入；回到初始姿态用的就是这里",
+  "saved": "2026-12-12 00:50:19",
+  "joints": {
+    "left_arm_shoulder_pan": 50.0,
+    "left_arm_shoulder_lift": 1.0,
+    "left_arm_elbow_flex": 99.9,
+    "left_arm_wrist_flex": 2.1,
+    "left_arm_wrist_roll": 51.5,
+    "left_arm_gripper": 0.6,
+    "right_arm_shoulder_pan": 50.2,
+    "right_arm_shoulder_lift": 0.3,
+    "right_arm_elbow_flex": 99.9,
+    "right_arm_wrist_flex": 0.0,
+    "right_arm_wrist_roll": 48.4,
+    "right_arm_gripper": 0.7,
+    "head_motor_1": 48.2,
+    "head_motor_2": 73.2
+  }
+}

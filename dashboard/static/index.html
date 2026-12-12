@@ -83,8 +83,7 @@
   </div>
   <div class="actions mon-only">
     <button class="btn" id="btnClearEstop">解除急停</button>
-    <button class="btn warn" id="btnRelease">松力矩</button>
-    <button class="btn" id="btnEnable">上力矩</button>
+    <button class="btn warn" id="btnTorque">松力矩</button>
     <button class="btn danger" id="btnEstop">急停 E-STOP</button>
   </div>
   <div class="actions cal-only">
@@ -132,7 +131,8 @@
       <div class="panel-head">
         <h2>关节</h2>
         <div class="panel-tools">
-          <button class="btn small" id="btnMid">全部中位</button>
+          <button class="btn small" id="btnHome">回到初始姿态</button>
+          <button class="btn small" id="btnRecordHome">记录为初始姿态</button>
           <button class="btn small" id="btnSavePose">保存姿态</button>
           <button class="btn small" id="btnGoPose">回到姿态</button>
         </div>
@@ -156,7 +156,7 @@
           <button class="seg-btn" type="button" data-mode="connect" role="tab" aria-selected="false">连接</button>
         </div>
         <div class="panel-tools" id="baseTools">
-          <span class="micro" id="baseSpeedVal">1.0x</span>
+          <span class="micro" id="baseSpeedVal">1.0x · 0.15 m/s</span>
           <button class="btn small" id="btnBaseStop">停止</button>
         </div>
       </div>
@@ -169,6 +169,7 @@
         <div class="speed">
           <span>速度</span>
           <input id="baseSpeed" type="range" min="0.4" max="1.6" step="0.1" value="1">
+          <span class="micro" id="baseSpeedReadout">0.15 m/s · 30 °/s</span>
         </div>
         <div class="telemetry">
           <div><small>指令线速度</small><b><span id="baseX">0.00</span> / <span id="baseY">0.00</span><em>m/s</em></b></div>
@@ -176,7 +177,7 @@
           <div><small>指令角速度</small><b><span id="baseT">0</span><em>°/s</em></b></div>
           <div><small>回馈角速度</small><b><span id="fbT">0</span><em>°/s</em></b></div>
         </div>
-        <p class="hint">键盘 WASD 平移 · QE 旋转 · Shift 加速</p>
+        <p class="hint">键盘 WASD 平移 · QE 旋转 · 速度用上面的滑块调（Shift 只影响关节点动的步长，不影响底盘速度）</p>
       </div>
       <div class="panel-body cmd-pane" id="cmdPane">
         <div class="dock-cmd" id="monCmdHost"></div>
@@ -430,6 +431,8 @@
     $("chipEstop").classList.toggle("hidden", !st.estop);
     $("chipTorque").textContent = "力矩 " + (st.torque ? "ON" : "OFF");
     $("chipTorque").className = "chip " + (st.torque ? "ok" : "warn");
+    $("btnTorque").textContent = st.torque ? "松力矩" : "上力矩";
+    $("btnTorque").className = "btn" + (st.torque ? " warn" : "");
 
     if (st.groups && st.joints) buildJoints(st);
     for (const joint of st.joints || []) updateJoint(joint);
@@ -615,9 +618,23 @@
     btn.addEventListener("pointercancel", () => { if (direction !== "stop") stopBase(); });
   });
   $("btnBaseStop").addEventListener("click", stopBase);
+  // 倍率只是相对值，操作者真正想知道的是"这一下会跑多快"，
+  // 所以同时显示换算后的线速度（m/s）和角速度（°/s）。
+  function refreshSpeedLabels() {
+    const f = baseFactor();
+    const lin = (BASE_SPEED * f).toFixed(2);
+    const rot = (ROT_SPEED * f).toFixed(0);
+    $("baseSpeedVal").textContent = f.toFixed(1) + "x · " + lin + " m/s";
+    $("baseSpeedReadout").textContent = lin + " m/s · " + rot + " °/s";
+  }
+  // 记住上次的倍率：否则刷新页面会悄悄回到 1.0x，又变成"不知道当前多快"
+  const savedSpeed = localStorage.getItem("xlerobot_base_speed");
+  if (savedSpeed !== null) $("baseSpeed").value = savedSpeed;
   $("baseSpeed").addEventListener("input", () => {
-    $("baseSpeedVal").textContent = baseFactor().toFixed(1) + "x";
+    try { localStorage.setItem("xlerobot_base_speed", $("baseSpeed").value); } catch (_) {}
+    refreshSpeedLabels();
   });
+  refreshSpeedLabels();
 
   const keys = new Set();
   const keyDir = { w: "forward", s: "backward", a: "left", d: "right", q: "rotate_left", e: "rotate_right" };
@@ -656,11 +673,24 @@
   $("btnDisconnect").addEventListener("click", () => send({ type: "disconnect" }));
   $("btnEstop").addEventListener("click", () => { send({ type: "estop" }); log("E-STOP", "error"); });
   $("btnClearEstop").addEventListener("click", () => send({ type: "clear_estop" }));
-  $("btnRelease").addEventListener("click", () => {
-    if (confirm("松力矩后手臂会因重力下垂，确认支撑好再继续？")) send({ type: "release" });
+  // 一个按钮按当前状态切换：有力矩时显示"松力矩"，没力矩时显示"上力矩"。
+  // 两个按钮并排时容易点错，而且"上力矩"在已经上着的时候点了没意义。
+  $("btnTorque").addEventListener("click", () => {
+    const on = !!(state.last && state.last.torque);
+    if (on) {
+      if (confirm("松力矩后手臂会因重力下垂，确认支撑好再继续？")) send({ type: "release" });
+    } else {
+      send({ type: "enable" });
+    }
   });
-  $("btnEnable").addEventListener("click", () => send({ type: "enable" }));
-  $("btnMid").addEventListener("click", () => send({ type: "all_mid" }));
+  $("btnRecordHome").addEventListener("click", () => {
+    if (!state.last) { toast("还没连上，读不到姿态", true); return; }
+    if (!confirm("把机器人现在的姿态记为初始姿态？\n\n建议先把手臂摆到位再点（松力矩状态下摆好，摆好后再点）。")) return;
+    send({ type: "record_home" });
+  });
+  $("btnHome").addEventListener("click", () => {
+    if (confirm("回到初始姿态：夹爪闭合、双臂前伸、头部居中。确认周围无遮挡？")) send({ type: "home" });
+  });
 
   $("btnSavePose").addEventListener("click", () => {
     if (!state.last) return;

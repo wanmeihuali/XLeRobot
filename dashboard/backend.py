@@ -49,10 +49,14 @@ from arm_kinematics import (
 
 REPO = Path(__file__).resolve().parents[1]
 LEROBOT_CALIB_DIR = REPO / "calibration" / "lerobot"            # source of truth (git)
+HOME_POSE_FILE = REPO / "calibration" / "home_pose.json"       # 由页面"记录为初始姿态"写入
 LEROBOT_CACHE_DIR = (Path.home() / ".cache" / "huggingface" / "lerobot"
                      / "calibration" / "robots" / "xlerobot")    # LeRobot CLI default
 
-MAX_SLEW_FRAC = 0.01      # of a joint's calibrated range, per control tick
+MAX_SLEW_FRAC = 0.005     # of a joint's calibrated range, per control tick
+                          # 0.005 @ CONTROL_HZ(30) = 15 %/s. 调试阶段用慢速：
+                          # 全行程约 6.7 s 走完，撞到东西也有时间反应。
+                          # 想要更慢就调小（0.0025 = 7.5 %/s）。
 CONTROL_HZ = 30.0
 BASE_WATCHDOG_S = 0.45
 BASE_SPEED = 0.15         # m/s, same ballpark as the plugin's slow speed level
@@ -60,6 +64,52 @@ ROT_SPEED = 30.0          # deg/s
 
 # -- arm command safety (ARM_COMMANDS.md section 5) -------------------------
 ARM_PREFIX = "left_arm_"          # the v1 arm command surface targets the left arm
+
+# 初始姿态：每个关节占其标定行程的百分比，由 calibration/initial_pose.json
+# 的原始计数换算而来（夹爪闭合、双臂前伸、头部略偏）。
+# 和"全部中位"的区别：中位是机械参考点（每个关节都 50% 行程），
+# 初始姿态是功能位——做坏了回到这里重新开始，比中位更有意义。
+HOME_POSE_PCT: dict[str, float] = {   # 出厂默认；calibration/home_pose.json 优先
+    "left_arm_shoulder_pan": 50.0,
+    "left_arm_shoulder_lift": 1.0,
+    "left_arm_elbow_flex": 99.9,
+    "left_arm_wrist_flex": 2.1,
+    "left_arm_wrist_roll": 51.5,
+    "left_arm_gripper": 0.6,
+    "right_arm_shoulder_pan": 50.2,
+    "right_arm_shoulder_lift": 0.3,
+    "right_arm_elbow_flex": 99.9,
+    "right_arm_wrist_flex": 0.0,
+    "right_arm_wrist_roll": 48.4,
+    "right_arm_gripper": 0.7,
+    "head_motor_1": 48.2,
+    "head_motor_2": 73.2,
+}
+
+
+def load_home_pose() -> dict[str, float]:
+    """读取记录过的初始姿态；没有文件则退回 HOME_POSE_PCT 默认值。"""
+    try:
+        raw = json.loads(HOME_POSE_FILE.read_text())
+        joints = raw.get("joints") or {}
+        out = {str(k): float(v) for k, v in joints.items() if isinstance(v, (int, float))}
+        if out:
+            return out
+    except (OSError, ValueError, TypeError):
+        pass
+    return dict(HOME_POSE_PCT)
+
+
+def save_home_pose(joints: dict[str, float]) -> None:
+    """把当前姿态写成 calibration/home_pose.json（跟着 git 走，不会丢）。"""
+    payload = {
+        "note": "由页面“记录为初始姿态”写入；回到初始姿态用的就是这里",
+        "saved": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "joints": {k: round(float(v), 1) for k, v in joints.items()},
+    }
+    HOME_POSE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    HOME_POSE_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+
 ARM_MAX_DELTA_M = 0.10            # one command may move at most 10 cm
 ARM_MAX_SPEED_MPS = 0.03          # end-effector speed cap, 3 cm/s
 ARM_WATCHDOG_S = 20.0             # one command may not stay busy longer than this
@@ -156,6 +206,8 @@ class BaseBackend:
         self.joints: dict[str, Joint] = {}
         self.groups: list[tuple[str, list[str]]] = []
         self.connected = False
+        self.home_pose_pct: dict[str, float] = load_home_pose()
+        self.torque_warn: list[str] = []
         self.estop = False
         self.torque = False
         self.error: str | None = None
@@ -219,6 +271,44 @@ class BaseBackend:
             for joint in self.joints.values():
                 joint.target = joint.pct_to_raw(50.0)
             self.estop = False
+
+    def home_pose(self) -> dict:
+        """把所有关节送回初始姿态（见 HOME_POSE_PCT）。
+
+        平移由控制循环的 slew 限制逐 tick 推进，所以不会一步跳到目标。
+        """
+        with self.lock:
+            self._cancel_arm_locked(stop=False)
+            if self.estop:
+                self.log("home: 急停处于激活状态，先解除再回初始姿态", "warn")
+                self.estop = False
+            applied, missing = [], []
+            for name, pct in self.home_pose_pct.items():
+                joint = self.joints.get(name)
+                if joint is None:
+                    missing.append(name)
+                    continue
+                joint.target = joint.pct_to_raw(pct)
+                applied.append(name)
+            self.log(f"回到初始姿态：{len(applied)} 个关节", "info")
+            return {"ok": not missing, "applied": len(applied), "missing": missing}
+
+    def record_home_pose(self) -> dict:
+        """把当前姿态记为初始姿态（写 calibration/home_pose.json）。
+
+        用法：松力矩 -> 手动摆好 -> 点“记录为初始姿态” -> 上力矩。
+        """
+        with self.lock:
+            if not self.joints:
+                return {"ok": False, "message": "还没连接，读不到关节位置"}
+            current = {name: round(j.pct, 1) for name, j in self.joints.items()}
+            try:
+                save_home_pose(current)
+            except OSError as exc:
+                return {"ok": False, "message": f"写入失败: {exc}"}
+            self.home_pose_pct = current
+            self.log(f"已记录初始姿态（{len(current)} 个关节）", "info")
+            return {"ok": True, "count": len(current), "joints": current}
 
     def set_base(self, x: float, y: float, theta: float) -> None:
         with self.lock:
@@ -693,7 +783,10 @@ class BaseBackend:
                 else:
                     joint.goal += int(np.sign(delta) * step)
                 goals[name] = int(joint.goal)
-            changed[bus_key] = goals
+            # 必须 merge，不能直接赋值：left_arm_* 和 head_* 都在 bus1 上，
+            # 直接赋值会让后处理的分组覆盖前一个分组的目标，
+            # 结果是左臂的目标每 tick 都被头部的目标顶掉、永远写不到总线。
+            changed.setdefault(bus_key, {}).update(goals)
         return changed
 
 
@@ -933,36 +1026,73 @@ class RealBackend(BaseBackend):
             self.error = f"base write failed: {exc}"
             self.log(self.error, "error")
 
+    def _torque_write_per_motor(self, bus, names: list[str], enable: bool) -> list[str]:
+        """逐个关节写力矩开关，带重试；返回最终失败的关节名。
+
+        lerobot 的 disable_torque() 会尽量逐个关但失败的不保证关掉，
+        而本机串口偶发失败（build_log 记录 20–30%），一次性调用经常
+        出现"部分关节还锁着"。逐关节重试可以把绝大部分瞬态错误吃掉。
+        """
+        failed: list[str] = []
+        for name in names:
+            ok = False
+            for attempt in range(3):
+                try:
+                    if enable:
+                        bus.enable_torque(name, num_retry=1)
+                    else:
+                        bus.disable_torque(name, num_retry=1)
+                    ok = True
+                    break
+                except Exception:
+                    if attempt < 2:
+                        time.sleep(0.03)
+            if not ok:
+                failed.append(name)
+        return failed
+
+    def _bus_motors(self) -> tuple[list[str], list[str]]:
+        bus1 = [n for n in self.joints if n.startswith(("left_arm_", "head_"))]
+        bus2 = [n for n in self.joints if n.startswith(("right_arm_", "base_"))]
+        return bus1, bus2
+
     def release_torque(self) -> None:
         with self.lock:
             if self.robot is None:
                 return
             try:
                 self.robot.stop_base()
-                self.robot.bus1.disable_torque()
-                self.robot.bus2.disable_torque()
             except Exception as exc:
-                self.log(f"release torque failed: {exc}", "error")
-                return
+                self.log(f"stop_base failed: {exc}", "error")
+            bus1, bus2 = self._bus_motors()
+            failed = (self._torque_write_per_motor(self.robot.bus1, bus1, False)
+                      + self._torque_write_per_motor(self.robot.bus2, bus2, False))
+            self.torque_warn = failed
+            if failed:
+                self.log("力矩释放部分失败：" + "、".join(failed)
+                         + "（这些关节可能还锁着，再点一次可重试）", "error")
+            else:
+                self.log("力矩已全部释放（手臂会下垂，注意支撑）", "warn")
             self.torque = False
             self._set_all_targets_to_raw()
-            self.log("torque released (arms will sag; support them)", "warn")
 
     def enable_torque(self) -> None:
         with self.lock:
             if self.robot is None:
                 return
-            try:
-                self.robot.bus1.enable_torque()
-                self.robot.bus2.enable_torque()
-            except Exception as exc:
-                self.log(f"enable torque failed: {exc}", "error")
-                return
+            bus1, bus2 = self._bus_motors()
+            failed = (self._torque_write_per_motor(self.robot.bus1, bus1, True)
+                      + self._torque_write_per_motor(self.robot.bus2, bus2, True))
+            self.torque_warn = failed
             self._refresh_locked()
             self._set_all_targets_to_raw()
+            if failed:
+                self.log("上力矩部分失败：" + "、".join(failed)
+                         + "（这些关节可能还是松的，再点一次可重试）", "error")
+            else:
+                self.log("力矩已全部上电，保持当前姿态")
             self.torque = True
             self.estop = False
-            self.log("torque enabled; holding current pose")
 
     def state(self) -> dict[str, Any]:
         state = super().state()
@@ -1540,6 +1670,20 @@ def _looks_like_robot_port(device: str) -> bool:
 def list_serial_ports() -> list[dict[str, str]]:
     out = []
     seen = set()
+    # udev 稳定符号链接优先（Linux 上的 /dev/xlerobot_a / _b）。
+    # 用它们而不是 /dev/ttyACM*：后者会随插拔/重启重排，
+    # 两块一模一样的板子很容易对调。
+    for link in sorted(glob.glob("/dev/xlerobot*")):
+        try:
+            target = os.path.realpath(link)
+        except OSError:
+            continue
+        if not _looks_like_robot_port(target):
+            continue
+        seen.add(link)
+        seen.add(target)
+        out.append({"device": link,
+                    "description": f"udev 稳定链接 → {os.path.basename(target)}"})
     try:
         from serial.tools import list_ports
         for p in list_ports.comports():
